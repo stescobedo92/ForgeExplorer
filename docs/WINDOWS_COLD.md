@@ -34,8 +34,8 @@ Exit 0 means the status query succeeded, including when the current boot is bloc
 
 Use an exclusive trusted checkout on local storage, PowerShell 7.3+ x64, Python 3.11+ and a private, unobscured Windows desktop. Keep the same PC, display, refresh rate, default renderer, system appearance, 1120 × 720 client at 96 DPI and initial Home dataset throughout. Use a trusted release already in `target/release/ferric-app.exe`. Close competing workloads. The default pin is V7, SHA-256 `1758adc65bbab1e3171d0eaef62409939141ac810565214e623b9bdc8586c08e`.
 
-1. On a **warm** session run `pwsh -NoProfile -File tests/diagnostics/cold_windows.ps1 -Calibrate` once. This checks the image before and after, proves a reversible F6 response on the app's own window and stores private reference hashes. Optional `-Feasibility` exercises calibration and one explicitly warm launch without saving timing evidence. Either command permanently excludes that boot from observation in this checkout.
-2. On each of 20 **separate, independently controlled full boots**, arrange independent cache and display observation before the first app launch. Run `pwsh -NoProfile -File tests/diagnostics/cold_windows.ps1 -Observe` once. Never prelaunch, inspect or hash the executable that session. The script reserves the boot, launches one process, matches the two calibrated states in memory, checks normal exit, then hashes the release. Post-exit hashing checks consistency in a trusted tree. It cannot establish pre-execution trust.
+1. Set `$sha` to the trusted digest for this series in each shell. If calibration is missing, run `pwsh -NoProfile -File tests/diagnostics/cold_windows.ps1 -Calibrate -ExpectedSha256 $sha` once in a **warm** session. This checks the image before and after, proves a reversible F6 response on the app's own window and stores private reference hashes. Optional `-Feasibility` exercises calibration and one explicitly warm launch without saving timing evidence. Either command permanently excludes that boot from observation in this checkout.
+2. On each of 20 **separate, independently controlled full boots**, arrange independent cache and display observation before the first app launch. Run `pwsh -NoProfile -File tests/diagnostics/cold_windows.ps1 -Observe -ExpectedSha256 $sha` once. Never prelaunch, inspect or hash the executable that session. The script reserves the boot, launches one process, matches the two calibrated states in memory, checks normal exit, then hashes the release. Post-exit hashing checks consistency in a trusted tree. It cannot establish pre-execution trust.
 3. Keep the private records in ignored `target/phase1-diag/cold-<sha256>/` and the shared reservations in `target/phase1-diag/cold-boots/`. Preserve failed attempts. An incomplete observation or additional trial invalidates this fixed series. Never remove a reservation to retry, pool samples across runs, or upload these directories. Raw boot digests, PID, QPC ticks and calibration hashes stay local.
 
 For a later trusted build, append `-ExpectedSha256 <sha256>` to each PowerShell command. Obtain the digest during the build or a warm session. Different builds can calibrate in the same warm session. Each build has its own series. Check the shell and dataset still match this protocol before reusing the probe.
@@ -47,6 +47,48 @@ The collector reads only the latest System log event 27 from Microsoft-Windows-K
 [PrintWindow](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-printwindow) detects client paint. [DwmFlush](https://learn.microsoft.com/windows/win32/api/dwmapi/nf-dwmapi-dwmflush) waits on the caller's work. [Composition timing](https://learn.microsoft.com/windows/compatibility/queued-present-model-is-being-deprecated) on current Windows takes a null window handle. [DXGI frame statistics](https://learn.microsoft.com/windows/win32/api/dxgi/nf-dxgi-idxgiswapchain-getframestatistics) require the app's swap chain. The unmodified release does not expose it. None of those observations from this external script identifies the first displayed response. No independent display observer was available during the local check.
 
 Use a private, independently verified observer that can tie the **first displayed focused frame** to this child, boot and F6, with timing uncertainty on the same Windows performance-counter clock (QPC). Suitable evidence can come from display telemetry proving actual display or a synchronized optical measurement of the app's focus indicator alone. A submission timestamp, title event, screenshot, generic refresh or client paint is insufficient. Keep the original independent records private and outside the series directory.
+
+## Check independent records one session at a time
+
+Use the [private importer](../tests/diagnostics/cold_import.py) when a separate observer has retained original evidence. On the current PC the selected series contains only its warm calibration. WPR, WPA and WPAExporter are available, but there is no qualifying first launch or independent recording to reconstruct for that boot. No trace was enabled.
+
+Keep the observer's files beside the series in `target/phase1-diag/cold-evidence-<sha256>/`. Use a private, local Windows checkout with a stable directory tree and no concurrent writers. This directory contains only the following files.
+
+| File | Contents |
+| --- | --- |
+| `setup.bin` | The same original setup record for all trials, covering machine, display, renderer and dataset. |
+| `01.cold` | Original independent record covering the full boot, first process creation, prelaunch reads and cold state through launch. |
+| `01.display` | Original child-specific display evidence connecting the first visible F6 response to the same QPC clock. |
+| `01.json` | The observer's session export described below. Continue with `02` through `20` in trial order. |
+
+The setup and each ASCII JSON record may occupy up to 64 KiB. Each nonempty raw proof may occupy up to 256 MiB. The importer streams proof hashes and rejects links, missing or extra files, mixed settings, repeated evidence and inconsistent times. It reads original artifacts without executing them or decoding private imagery. Keep unrelated screen content and system-wide telemetry out of the records. If a source cannot demonstrate a required fact, leave that session unqualified.
+
+Each session JSON contains the fields in the witness table below **except** `evidence_sha256`, plus these required fields. The observer binds its record to the exact collector bytes after acquisition. Retain original measurements and uncertainty bounds. Never substitute a paint timestamp, estimate an unavailable counter or convert a warm run into a cold trial.
+
+| Additional field | Required value |
+| --- | --- |
+| `format`, `trial`, `sha256` | `ferric-observer-v1`, the integer ordinal matching the filename, and the exact release digest. |
+| `cold_sha256`, `display_sha256` | SHA-256 of the two original proof files. The importer also checks `setup_sha256` against `setup.bin`. |
+| `prior_launches`, `prelaunch_image_reads` | Independent counts for this image since the full boot. Both must be measured as zero. An unknown count cannot qualify. |
+| `cache_check_qpc`, `process_start_qpc` | Positive integer QPC ticks. The cache check must precede process creation. Creation must fall inside the collector's launch-to-responsive interval. |
+
+After each complete three-file export, run the read-only check using the release digest from the [readiness command](#check-readiness-without-launching).
+
+```powershell
+python -I -B tests/diagnostics/cold_import.py --check --sha256 $sha
+```
+
+The output lists conservative display intervals in microseconds in trial order. It never certifies the cold state. A hash establishes which bytes were reviewed. Verify their origin, actual cache coverage and the synchronized first displayed frame against the originals yourself. After all 20 pairs have passed independent review, the operator can publish once and recheck before calculating ranks.
+
+```powershell
+python -I -B tests/diagnostics/cold_import.py --publish-reviewed --sha256 $sha
+python -I -B tests/diagnostics/cold_import.py --check --sha256 $sha
+python -I -B tests/diagnostics/cold_validate.py --reviewed --sha256 $sha
+```
+
+Stop on any error. The importer binds `evidence_sha256` to the exact session JSON that includes both proof digests. It checks all 20 pairs, rereads inputs before publication and uses a same-volume Windows rename that refuses an existing `witness.json`. A later `--check` compares the rebuilt export byte for byte. A slow result stays in the series. Only the separate reviewed validator reports the budget comparison.
+
+## Witness format and final validation
 
 The independent observer's export `witness.json` is one JSON array in the series directory, one object per boot, in trial order. All fields are required. Hashes are lowercase SHA-256 hex. Never invent a missing value.
 
@@ -64,4 +106,4 @@ Only after checking each original record and its digest against the export, run 
 
 The probe brackets its stopwatch origin just before process creation. Both ends of the display interval must follow dispatch and precede the close request. The validator subtracts the latest possible start from the earliest display, and the earliest start from the latest display. It rounds the interval outward in microseconds and ranks lower and upper endpoints independently. Exit 0 means both upper ranks fit, 2 means a lower rank exceeds the budget, 3 means uncertainty overlaps the limit and 1 means missing or inconsistent evidence. The aggregate contains individual interval bounds and ranks without local identifiers.
 
-Run `python -I -B tests/diagnostics/cold_tests.py -v` for synthetic, in-memory checks of rank boundaries, uncertainty, duplicate data, missing trials, release and state mismatches, malformed timings and replay.
+Run `python -I -B tests/diagnostics/cold_tests.py -v` for synthetic, in-memory checks of rank boundaries, uncertainty, duplicates, missing trials, release and state mismatches, malformed timings, original evidence hashes, replay and attempted replacement.

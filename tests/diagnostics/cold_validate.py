@@ -150,13 +150,33 @@ def validate(files, expected=IMAGE):
             "observations_us": times, **ranks, "limit_us": LIMIT, "comparison": status}
 
 
-def read_private(path):
+def read_private(path, *, proof=False):
+    """Read a small record or stream a bounded independent artifact into SHA-256."""
     meta = path.lstat()
     require(stat.S_ISREG(meta.st_mode) and not meta.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT)
-    require(meta.st_nlink == 1 and 0 < meta.st_size <= 65_536)
+    require(meta.st_nlink == 1 and 0 < meta.st_size <= (256 * 1024**2 if proof else 65_536))
+
+    def unchanged(other):
+        require(os.path.samestat(meta, other) and other.st_nlink == 1
+                and (meta.st_size, meta.st_mtime_ns) == (other.st_size, other.st_mtime_ns))
+
     with path.open("rb") as file:
-        data = file.read(65_537)
-    require(len(data) == meta.st_size)
+        unchanged(os.fstat(file.fileno()))
+        if proof:
+            hasher = hashlib.sha256()
+            remaining = meta.st_size
+            while remaining:
+                chunk = file.read(min(remaining, 1024**2))
+                require(chunk)
+                hasher.update(chunk)
+                remaining -= len(chunk)
+            data = hasher.hexdigest()
+        else:
+            data = file.read(65_537)
+            require(len(data) == meta.st_size)
+        require(not file.read(1))
+        unchanged(os.fstat(file.fileno()))
+        unchanged(path.lstat())
     return data
 
 

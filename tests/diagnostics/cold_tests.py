@@ -3,8 +3,10 @@ import json
 from pathlib import Path
 import runpy
 import unittest
+from unittest.mock import patch
 
 module = runpy.run_path(str(Path(__file__).with_name("cold_validate.py")))
+importer = runpy.run_path(str(Path(__file__).with_name("cold_import.py")))
 validate, digest = module["validate"], module["digest"]
 status, image = module["status"], module["IMAGE"]
 START = 1_000_000_000
@@ -48,6 +50,105 @@ def partial(candidates, witnessed):
     if witnessed:
         files["witness.json"] = encode(records[:witnessed])
     return files
+
+
+def independent(count):
+    files = partial(count, count)
+    setup = b"lab"
+    evidence = {"setup.bin": setup}
+    for n, record in enumerate(json.loads(files.pop("witness.json")), 1):
+        del record["evidence_sha256"]
+        record.update(format="ferric-observer-v1", trial=n, sha256=image,
+                      prior_launches=0, prelaunch_image_reads=0,
+                      cache_check_qpc=START - 100, process_start_qpc=START + 200)
+        for kind in ("cold", "display"):
+            raw = digest(f"synthetic-{n}-{kind}".encode())
+            evidence[f"{n:02}.{kind}"] = record[kind + "_sha256"] = raw
+        evidence[f"{n:02}.json"] = encode(record)
+    return files, evidence
+
+
+class IndependentExport(unittest.TestCase):
+    def test_one_trial_and_complete_roundtrip(self):
+        assemble = importer["assemble"]
+        for count in (1, 19, 20):
+            files, evidence = independent(count)
+            before = files.copy()
+            payload, intervals = assemble(files, evidence, image)
+            self.assertEqual(len(intervals), count)
+            self.assertEqual(files, before)
+            records = json.loads(payload)
+            self.assertEqual(records[0]["evidence_sha256"], digest(evidence["01.json"]))
+            self.assertNotIn("cache_check_qpc", records[0])
+            files["witness.json"] = payload
+            self.assertEqual(assemble(files, evidence, image), (payload, intervals))
+            if count < 20:
+                with self.assertRaises(ValueError):
+                    validate(files)
+            else:
+                self.assertEqual(validate(files)["p95_us"], [299_899, 300_000])
+
+    def test_mismatched_or_replayed_evidence(self):
+        files, evidence = independent(2)
+        trial = json.loads(evidence["01.json"])
+        for key, bad in (
+            ("trial", True), ("trial", 2), ("sha256", digest(b"other")), ("child_pid", 7),
+            ("full_boot", False), ("cold_cache", False), ("prior_launches", 1),
+            ("prelaunch_image_reads", 1), ("prelaunch_image_reads", False),
+            ("cache_check_qpc", START + 201), ("process_start_qpc", START),
+            ("process_start_qpc", START + 60_000), ("present_earliest", START + 100),
+            ("first_f6_displayed", False), ("source", "PrintWindow"), ("untrusted_path", "extra"),
+        ):
+            with self.subTest(key=key), self.assertRaises(importer["InvalidTrial"]):
+                importer["assemble"](files, evidence | {"01.json": encode(trial | {key: bad})}, image)
+        for changes in (
+            {"setup.bin": b"different"}, {"01.cold": digest(b"changed")}, {"01.display": digest(b"changed")},
+            {"01.json": evidence["01.json"].replace(b'"trial":1', b'"trial":1,"trial":1')},
+            {"01.cold": evidence["02.cold"], "01.json": encode(trial | {"cold_sha256": evidence["02.cold"]})},
+            {"01.display": evidence["01.cold"], "01.json": encode(trial | {"display_sha256": evidence["01.cold"]})},
+        ):
+            with self.assertRaises(ValueError):
+                importer["assemble"](files, evidence | changes, image)
+        del evidence["01.cold"]
+        with self.assertRaises(ValueError):
+            importer["assemble"](files, evidence, image)
+
+    def test_import_does_not_discard_slow_trials(self):
+        files, evidence = independent(20)
+        trial = json.loads(evidence["02.json"])
+        trial.update(present_earliest=START + 315_000, present_latest=START + 315_500)
+        evidence["02.json"] = encode(trial)
+        payload, intervals = importer["assemble"](files, evidence, image)
+        self.assertEqual(len(intervals), 20)
+        self.assertEqual(validate(files | {"witness.json": payload})["comparison"], "above")
+
+    def test_read_only_partial_stale_and_existing_destination(self):
+        process = importer["process"]
+        published = []
+
+        def publish(_destination, payload, recheck):
+            recheck()
+            published.append(payload)
+
+        files, sources = independent(19)
+        with patch.dict(process.__globals__, load=lambda _: (files, sources), publish=publish):
+            self.assertEqual(process(image, False)["matched"], 19)
+            with self.assertRaises(ValueError):
+                process(image, True)
+            files, sources = independent(20)
+            self.assertEqual(process(image, False)["verified_cold"], "not-assessed")
+            self.assertEqual(published, [])
+            self.assertTrue(process(image, True)["published"])
+            files["witness.json"] = published[0]
+            with self.assertRaises(ValueError):
+                process(image, True)
+            self.assertEqual(len(published), 1)
+        files, sources = independent(20)
+        loads = iter([(files, sources), (files, sources | {"setup.bin": b"changed"})])
+        with patch.dict(process.__globals__, load=lambda _: next(loads), publish=publish):
+            with self.assertRaises(ValueError):
+                process(image, True)
+        self.assertEqual(len(published), 1)
 
 
 class ColdStatus(unittest.TestCase):
