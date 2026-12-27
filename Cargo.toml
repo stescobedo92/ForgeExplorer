@@ -1,0 +1,47 @@
+[workspace]
+members = ["crates/*", "support/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.101"
+license = "LicenseRef-Ferric-Proprietary"
+publish = false
+
+[workspace.dependencies]
+warpui = { git = "https://github.com/warpdotdev/warp.git", rev = "1ee63fe1878495b0a28875e95e1531d5cbb349a5", default-features = false }
+warpui_core = { git = "https://github.com/warpdotdev/warp.git", rev = "1ee63fe1878495b0a28875e95e1531d5cbb349a5", default-features = false }
+pathfinder_color = "0.5"
+tracing = { version = "0.1", default-features = false, features = ["std"] }
+
+# Use only the two MIT UI crates from this repository. All adapters are
+# independent first-party implementations of the interfaces they consume.
+[patch."https://github.com/warpdotdev/warp.git"]
+command = { path = "support/command" }
+markdown_parser = { path = "support/markdown_parser" }
+string-offset = { path = "support/string-offset" }
+sum_tree = { path = "support/sum_tree" }
+warp_errors = { path = "support/warp_errors" }
+warp_util = { path = "support/warp_util" }
+
+# WarpUI's rstar 0.12 contract pulls in heapless 0.8 (RUSTSEC-2026-0574..0582).
+[patch.crates-io]
+rstar = { path = "support/rstar-compat" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+undocumented_unsafe_blocks = "deny"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+panic = "unwind"

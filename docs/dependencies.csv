@@ -1,0 +1,604 @@
+package,version,license expression,source,required by
+ab_glyph,0.2.33,Apache-2.0,crates.io,sctk-adwaita
+ab_glyph_rasterizer,0.1.10,Apache-2.0,crates.io,ab_glyph
+adler2,2.0.1,0BSD OR MIT OR Apache-2.0,crates.io,miniz_oxide
+ahash,0.8.17,MIT OR Apache-2.0,crates.io,winit
+aho-corasick,1.1.5,Unlicense OR MIT,crates.io,regex regex-automata
+aligned,0.4.3,MIT OR Apache-2.0,crates.io,av-scenechange
+aligned-vec,0.6.4,MIT,crates.io,rav1e v_frame
+allocator-api2,0.2.22,MIT OR Apache-2.0,crates.io,hashbrown
+android-activity,0.6.2,MIT OR Apache-2.0,crates.io,winit
+android_system_properties,0.1.7,MIT OR Apache-2.0,crates.io,android-activity iana-time-zone jni wgpu-hal
+anyhow,1.0.105,MIT OR Apache-2.0,crates.io,av-scenechange av1-grain warpui warpui_core
+arbitrary,1.5.0,MIT OR Apache-2.0,crates.io,libfuzzer-sys rav1e
+arboard,3.7.0,MIT OR Apache-2.0,crates.io,warpui warpui_core
+arg_enum_proc_macro,0.3.4,MIT,crates.io,av-scenechange rav1e
+arrayref,0.3.9,BSD-2-Clause,crates.io,tiny-skia tiny-skia-path
+arrayvec,0.7.9,MIT OR Apache-2.0,crates.io,av-scenechange av1-grain avif-serialize kurbo naga polycool rav1e tiny-skia wgpu wgpu-core wgpu-hal
+as-raw-xcb-connection,1.0.1,MIT OR Apache-2.0,crates.io,x11rb
+as-slice,0.2.1,MIT OR Apache-2.0,crates.io,aligned
+ascii,1.1.0,Apache-2.0 OR MIT,crates.io,native-dialog
+ash,0.38.0+1.3.281,MIT OR Apache-2.0,crates.io,gpu-allocator wgpu-hal
+async-broadcast,0.7.2,MIT OR Apache-2.0,crates.io,zbus
+async-channel,2.5.0,Apache-2.0 OR MIT,crates.io,async-process blocking warpui_core
+async-executor,1.14.1,Apache-2.0 OR MIT,crates.io,warpui_core zbus
+async-fs,2.3.0,Apache-2.0 OR MIT,crates.io,warpui_core
+async-io,2.7.0,Apache-2.0 OR MIT,crates.io,async-process async-signal warpui warpui_core zbus
+async-lock,3.5.0,Apache-2.0 OR MIT,crates.io,async-fs async-process async-signal zbus
+async-process,2.6.0,Apache-2.0 OR MIT,crates.io,zbus
+async-recursion,1.2.0,MIT OR Apache-2.0,crates.io,zbus
+async-signal,0.2.15,Apache-2.0 OR MIT,crates.io,async-process
+async-task,4.8.0,Apache-2.0 OR MIT,crates.io,async-executor async-process blocking warpui warpui_core zbus
+async-trait,0.1.95,MIT OR Apache-2.0,crates.io,zbus
+atomic-waker,1.1.2,Apache-2.0 OR MIT,crates.io,async-signal piper winit
+autocfg,1.5.2,Apache-2.0 OR MIT,crates.io,async-io memoffset num-traits
+av-scenechange,0.14.1,MIT,crates.io,rav1e
+av1-grain,0.2.5,BSD-2-Clause,crates.io,rav1e
+avif-serialize,0.8.9,BSD-3-Clause,crates.io,ravif
+base64,0.22.1,MIT OR Apache-2.0,crates.io,usvg
+bimap,0.6.3,Apache-2.0/MIT,crates.io,warpui
+bincode,1.3.3,MIT,crates.io,gloo-worker
+bindgen,0.70.1,BSD-3-Clause,crates.io,warpui
+bit-set,0.10.0,Apache-2.0 OR MIT,crates.io,naga wgpu-core wgpu-hal
+bit-vec,0.9.1,Apache-2.0 OR MIT,crates.io,bit-set wgpu-core
+bit_field,0.10.4,MIT OR Apache-2.0,crates.io,exr
+bitflags,1.3.2,MIT/Apache-2.0,crates.io,cocoa cocoa-foundation core-graphics core-graphics-types nix redox_syscall
+bitflags,2.13.2,MIT OR Apache-2.0,crates.io,android-activity bindgen calloop cocoa cocoa-foundation core-graphics core-graphics-types cosmic-text dispatch2 font-kit keyboard-types libredox naga ndk nix objc2-app-kit objc2-av-foundation objc2-cloud-kit objc2-core-data objc2-core-foundation objc2-core-graphics objc2-foundation objc2-io-surface objc2-metal objc2-quartz-core objc2-ui-kit objc2-user-notifications png redox_syscall rustix rustybuzz smithay-client-toolkit spirv wayland-client wayland-csd-frame wayland-protocols wayland-protocols-plasma wayland-protocols-wlr wgpu wgpu-core wgpu-hal wgpu-types winit xkbcommon-dl zbus
+bitstream-io,4.10.0,MIT/Apache-2.0,crates.io,rav1e
+block,0.1.6,MIT,crates.io,cocoa cocoa-foundation native-dialog objc-foundation warpui
+block2,0.5.1,MIT,crates.io,objc2-app-kit objc2-cloud-kit objc2-contacts objc2-core-data objc2-core-image objc2-core-location objc2-foundation objc2-link-presentation objc2-metal objc2-quartz-core objc2-ui-kit objc2-uniform-type-identifiers objc2-user-notifications winit
+block2,0.6.2,MIT,crates.io,dispatch2 objc2-core-foundation objc2-foundation objc2-metal wgpu-hal
+blocking,1.7.0,Apache-2.0 OR MIT,crates.io,async-fs async-process warpui zbus
+bounded-vec-deque,0.1.1,GPL-3.0+ OR BSD-3-Clause,crates.io,warpui_core
+built,0.8.1,MIT,crates.io,rav1e
+bumpalo,3.20.4,MIT OR Apache-2.0,crates.io,wasm-bindgen-macro-support
+bytemuck,1.25.2,Zlib OR Apache-2.0 OR MIT,crates.io,font-types image read-fonts rgb rustybuzz skrifa tiny-skia tiny-skia-path warpui wgpu wgpu-core wgpu-hal wgpu-types winit
+bytemuck_derive,1.12.1,Zlib OR Apache-2.0 OR MIT,crates.io,bytemuck
+byteorder,1.5.1,Unlicense OR MIT,crates.io,cfb font-kit hash32
+byteorder-lite,0.1.0,Unlicense OR MIT,crates.io,image image-webp
+bytes,1.12.2,MIT,crates.io,warpui_core
+calloop,0.13.0,MIT,crates.io,calloop-wayland-source smithay-client-toolkit winit
+calloop-wayland-source,0.3.0,MIT,crates.io,smithay-client-toolkit
+cc,1.16.0,MIT OR Apache-2.0,crates.io,android-activity freetype-sys iana-time-zone-haiku libfuzzer-sys mac-notification-sys warpui wayland-backend
+cexpr,0.6.0,Apache-2.0/MIT,crates.io,bindgen
+cfb,0.7.3,MIT,crates.io,infer
+cfg-if,1.0.5,MIT OR Apache-2.0,crates.io,ahash async-io async-process async-signal crc32fast dashmap dirs-next getrandom half instant jni js-sys libloading maybe-rayon naga nix parking_lot_core polling rav1e tiny-skia warpui warpui_core wasm-bindgen wgpu wgpu-hal winreg
+cfg_aliases,0.2.2,MIT,crates.io,naga nix warpui warpui_core wgpu wgpu-core wgpu-hal winit
+chrono,0.4.46,MIT OR Apache-2.0,crates.io,warpui warpui_core
+clang-sys,1.9.1,Apache-2.0,crates.io,bindgen
+clipboard-win,5.5.1,BSL-1.0,crates.io,arboard
+cocoa,0.25.0,MIT OR Apache-2.0,crates.io,native-dialog
+cocoa,0.26.0,MIT OR Apache-2.0,crates.io,warpui
+cocoa-foundation,0.1.2,MIT OR Apache-2.0,crates.io,cocoa
+cocoa-foundation,0.2.1,MIT OR Apache-2.0,crates.io,cocoa
+codespan-reporting,0.13.1,Apache-2.0,crates.io,naga
+color_quant,1.1.0,MIT,crates.io,gif image
+concurrent-queue,2.5.0,Apache-2.0 OR MIT,crates.io,async-channel async-executor async-io polling winit
+convert_case,0.4.0,MIT,crates.io,derive_more
+core-foundation,0.10.1,MIT OR Apache-2.0,crates.io,cocoa cocoa-foundation core-graphics core-graphics-types core-text font-kit warpui
+core-foundation,0.9.4,MIT OR Apache-2.0,crates.io,cocoa cocoa-foundation core-graphics core-graphics-types native-dialog winit
+core-foundation-sys,0.8.7,MIT OR Apache-2.0,crates.io,core-foundation iana-time-zone
+core-graphics,0.23.2,MIT OR Apache-2.0,crates.io,cocoa winit
+core-graphics,0.24.0,MIT OR Apache-2.0,crates.io,cocoa core-text
+core-graphics,0.25.0,MIT OR Apache-2.0,crates.io,font-kit warpui
+core-graphics-types,0.1.3,MIT OR Apache-2.0,crates.io,cocoa-foundation core-graphics
+core-graphics-types,0.2.0,MIT OR Apache-2.0,crates.io,cocoa-foundation core-graphics
+core-text,21.0.0,MIT OR Apache-2.0,crates.io,font-kit warpui
+core_maths,0.1.1,MIT,crates.io,rustybuzz ttf-parser
+cosmic-text,0.12.0,MIT OR Apache-2.0,git+https://github.com/warpdotdev/cosmic-text.git?rev=a7c7b71497542758e08f77390b8efce543b3181f#a7c7b71497542758e08f77390b8efce543b3181f,warpui
+crc32fast,1.5.6,MIT OR Apache-2.0,crates.io,flate2 png
+crossbeam-channel,0.5.17,MIT OR Apache-2.0,crates.io,global-hotkey
+crossbeam-deque,0.8.8,MIT OR Apache-2.0,crates.io,rayon-core
+crossbeam-epoch,0.9.21,MIT OR Apache-2.0,crates.io,crossbeam-deque
+crossbeam-utils,0.8.23,MIT OR Apache-2.0,crates.io,concurrent-queue crossbeam-channel crossbeam-deque crossbeam-epoch dashmap rayon-core
+crunchy,0.2.4,MIT,crates.io,half
+cstr,0.2.12,MIT,crates.io,yeslogic-fontconfig-sys
+ctrlc,3.5.4,MIT OR Apache-2.0,crates.io,warpui warpui_core
+cursor-icon,1.2.0,MIT OR Apache-2.0 OR Zlib,crates.io,smithay-client-toolkit wayland-csd-frame winit
+dashmap,6.2.1,MIT,crates.io,warpui warpui_core
+data-url,0.3.2,MIT OR Apache-2.0,crates.io,usvg
+deranged,0.5.9,MIT OR Apache-2.0,crates.io,time
+derivative,2.2.0,MIT/Apache-2.0,crates.io,warpui warpui_core
+derive_more,0.99.20,MIT,crates.io,warpui warpui_core
+dirs,6.0.0,MIT OR Apache-2.0,crates.io,warpui warpui_core
+dirs-next,2.0.0,MIT OR Apache-2.0,crates.io,font-kit native-dialog
+dirs-sys,0.5.0,MIT OR Apache-2.0,crates.io,dirs
+dirs-sys-next,0.1.2,MIT OR Apache-2.0,crates.io,dirs-next
+dispatch,0.2.0,MIT,crates.io,objc2-foundation warpui
+dispatch2,0.3.1,Zlib OR Apache-2.0 OR MIT,crates.io,ctrlc objc2-core-foundation objc2-core-graphics objc2-metal warpui
+displaydoc,0.2.7,MIT OR Apache-2.0,crates.io,icu_collections icu_locale_core icu_properties icu_provider tinystr zerotrie
+dlib,0.5.3,MIT,crates.io,wayland-sys xkbcommon-dl yeslogic-fontconfig-sys
+document-features,0.2.12,MIT OR Apache-2.0,crates.io,wgpu wgpu-core
+downcast-rs,1.2.1,MIT/Apache-2.0,crates.io,wayland-backend
+dpi,0.1.1,Apache-2.0,git+https://github.com/warpdotdev/winit.git?rev=14db95a686387211d57cf2afd1d908b2d82a20fe#14db95a686387211d57cf2afd1d908b2d82a20fe,winit
+dwrote,0.11.5,MPL-2.0,git+https://github.com/warpdotdev/dwrote-rs?rev=a71ce6c0136f7d0954a9a8b181b5b2d8ace5eb9c#a71ce6c0136f7d0954a9a8b181b5b2d8ace5eb9c,font-kit warpui
+either,1.19.0,MIT OR Apache-2.0,crates.io,itertools rayon which
+endi,1.1.1,MIT,crates.io,zbus zvariant
+enum-iterator,1.5.0,MIT,crates.io,warpui_core
+enum-iterator-derive,1.5.0,0BSD,crates.io,enum-iterator
+enumflags2,0.7.12,MIT OR Apache-2.0,crates.io,zbus zvariant
+enumflags2_derive,0.7.12,MIT OR Apache-2.0,crates.io,enumflags2
+equator,0.4.2,MIT,crates.io,aligned-vec
+equator-macro,0.4.2,MIT,crates.io,equator
+equivalent,1.0.3,Apache-2.0 OR MIT,crates.io,hashbrown indexmap
+errno,0.3.15,MIT OR Apache-2.0,crates.io,rustix signal-hook-registry
+error-code,3.4.0,BSL-1.0,crates.io,clipboard-win
+euclid,0.22.14,MIT OR Apache-2.0,crates.io,kurbo
+event-listener,5.4.2,Apache-2.0 OR MIT,crates.io,async-broadcast async-lock async-process event-listener-strategy zbus
+event-listener-strategy,0.5.4,Apache-2.0 OR MIT,crates.io,async-broadcast async-channel async-lock
+exr,1.74.3,BSD-3-Clause,crates.io,image
+fastrand,1.9.0,Apache-2.0 OR MIT,crates.io,futures-lite
+fastrand,2.5.0,Apache-2.0 OR MIT,crates.io,async-executor futures-lite piper tempfile
+fax,0.2.7,MIT,crates.io,tiff
+fdeflate,0.3.7,MIT OR Apache-2.0,crates.io,png
+find-msvc-tools,0.1.18,MIT OR Apache-2.0,crates.io,cc
+fixedbitset,0.5.9,MIT OR Apache-2.0,crates.io,petgraph
+flate2,1.1.11,MIT OR Apache-2.0,crates.io,png tiff usvg
+float-cmp,0.9.0,MIT,crates.io,strict-num warpui_core
+float-ord,0.3.2,MIT / Apache-2.0,crates.io,font-kit
+fnv,1.0.7,Apache-2.0 / MIT,crates.io,cfb
+foldhash,0.1.5,Zlib,crates.io,hashbrown
+foldhash,0.2.0,Zlib,crates.io,hashbrown
+font-kit,0.12.0,MIT OR Apache-2.0,git+https://github.com/warpdotdev/font-kit?rev=a04b225ecb639bb850f21d05212cfdc7465000f3#a04b225ecb639bb850f21d05212cfdc7465000f3,warpui warpui_core
+font-types,0.7.3,MIT OR Apache-2.0,crates.io,read-fonts
+fontconfig,0.8.0,MIT,crates.io,warpui
+fontconfig-parser,0.5.9,MIT,crates.io,fontdb
+fontdb,0.23.0,MIT,crates.io,cosmic-text usvg warpui
+foreign-types,0.5.0,MIT/Apache-2.0,crates.io,cocoa core-graphics core-text warpui
+foreign-types-macros,0.2.4,MIT/Apache-2.0,crates.io,foreign-types
+foreign-types-shared,0.3.1,MIT/Apache-2.0,crates.io,foreign-types
+form_urlencoded,1.2.3,MIT OR Apache-2.0,crates.io,url
+freetype,0.7.2,Apache-2.0 / MIT,crates.io,font-kit
+freetype-sys,0.20.1,MIT,crates.io,freetype
+futures,0.3.34,MIT OR Apache-2.0,crates.io,gloo-worker pinned warpui warpui_core
+futures-channel,0.3.34,MIT OR Apache-2.0,crates.io,futures futures-util gloo-file gloo-timers
+futures-core,0.3.34,MIT OR Apache-2.0,crates.io,async-broadcast async-channel async-signal futures futures-channel futures-executor futures-lite futures-util gloo-timers ordered-stream zbus zruntime
+futures-executor,0.3.34,MIT OR Apache-2.0,crates.io,futures
+futures-io,0.3.34,MIT OR Apache-2.0,crates.io,async-io async-signal blocking futures futures-lite futures-util piper zruntime
+futures-lite,1.13.0,Apache-2.0 OR MIT,crates.io,warpui warpui_core
+futures-lite,2.7.0,Apache-2.0 OR MIT,crates.io,async-executor async-fs async-io async-process blocking notify-rust zbus
+futures-macro,0.3.34,MIT OR Apache-2.0,crates.io,futures-util
+futures-sink,0.3.34,MIT OR Apache-2.0,crates.io,futures futures-channel futures-util
+futures-task,0.3.34,MIT OR Apache-2.0,crates.io,futures futures-executor futures-util
+futures-util,0.3.34,MIT OR Apache-2.0,crates.io,futures futures-executor js-sys warpui warpui_core
+gethostname,1.1.0,Apache-2.0,crates.io,x11rb
+getrandom,0.2.17,MIT OR Apache-2.0,crates.io,rand_core redox_users
+getrandom,0.3.4,MIT OR Apache-2.0,crates.io,rand_core
+getrandom,0.4.4,MIT OR Apache-2.0,crates.io,ahash jobserver tempfile uuid
+gif,0.14.2,MIT OR Apache-2.0,crates.io,image resvg
+gl_generator,0.14.0,Apache-2.0,crates.io,glutin_wgl_sys
+glob,0.3.4,MIT OR Apache-2.0,crates.io,clang-sys
+global-hotkey,0.7.0,Apache-2.0 OR MIT,crates.io,warpui
+gloo,0.11.0,MIT OR Apache-2.0,crates.io,warpui warpui_core
+gloo-events,0.2.0,MIT OR Apache-2.0,crates.io,gloo gloo-file
+gloo-file,0.3.0,MIT OR Apache-2.0,crates.io,gloo
+gloo-timers,0.3.0,MIT OR Apache-2.0,crates.io,gloo
+gloo-utils,0.2.0,MIT OR Apache-2.0,crates.io,gloo gloo-worker
+gloo-worker,0.5.0,MIT OR Apache-2.0,crates.io,gloo
+gloo-worker-macros,0.1.0,MIT OR Apache-2.0,crates.io,gloo-worker
+glow,0.17.0,MIT OR Apache-2.0 OR Zlib,crates.io,wgpu-hal
+glutin_wgl_sys,0.6.1,Apache-2.0,crates.io,wgpu-hal
+gpu-allocator,0.28.0,MIT OR Apache-2.0,crates.io,wgpu-hal
+half,2.7.1,MIT OR Apache-2.0,crates.io,exr naga tiff
+hash32,0.3.1,MIT OR Apache-2.0,crates.io,heapless
+hashbrown,0.14.5,MIT OR Apache-2.0,crates.io,dashmap
+hashbrown,0.15.5,MIT OR Apache-2.0,crates.io,petgraph
+hashbrown,0.16.1,MIT OR Apache-2.0,crates.io,gpu-allocator
+hashbrown,0.17.2,MIT OR Apache-2.0,crates.io,indexmap naga naga-types wgpu wgpu-core wgpu-hal
+heapless,0.9.4,MIT OR Apache-2.0,crates.io,rstar
+heck,0.5.0,MIT OR Apache-2.0,crates.io,strum_macros
+hermit-abi,0.5.3,MIT OR Apache-2.0,crates.io,num_cpus polling
+hex,0.4.3,MIT OR Apache-2.0,crates.io,zbus
+home,0.5.12,MIT OR Apache-2.0,crates.io,which
+iana-time-zone,0.1.65,MIT OR Apache-2.0,crates.io,chrono
+iana-time-zone-haiku,0.1.2,MIT OR Apache-2.0,crates.io,iana-time-zone
+icu_collections,2.4.0,Unicode-3.0,crates.io,icu_normalizer icu_properties
+icu_locale_core,2.4.0,Unicode-3.0,crates.io,icu_properties icu_provider
+icu_normalizer,2.4.0,Unicode-3.0,crates.io,idna_adapter
+icu_normalizer_data,2.4.0,Unicode-3.0,crates.io,icu_normalizer
+icu_properties,2.4.0,Unicode-3.0,crates.io,icu_normalizer idna_adapter
+icu_properties_data,2.4.0,Unicode-3.0,crates.io,icu_properties
+icu_provider,2.4.0,Unicode-3.0,crates.io,icu_normalizer icu_properties
+idna,1.1.0,MIT OR Apache-2.0,crates.io,url
+idna_adapter,1.2.2,Apache-2.0 OR MIT,crates.io,idna
+image,0.25.10,MIT OR Apache-2.0,crates.io,arboard warpui_core
+image-webp,0.2.5,MIT OR Apache-2.0,crates.io,image resvg
+imagesize,0.14.0,MIT,crates.io,usvg
+imgref,1.12.3,CC0-1.0 OR Apache-2.0,crates.io,loop9 ravif
+indexmap,2.15.0,Apache-2.0 OR MIT,crates.io,naga naga-types petgraph toml_edit wgpu-core
+infer,0.19.0,MIT,crates.io,warpui_core
+instant,0.1.13,BSD-3-Clause,crates.io,fastrand warpui warpui_core
+interpolate_name,0.2.4,MIT,crates.io,rav1e
+is-docker,0.2.0,MIT,crates.io,is-wsl
+is-wsl,0.4.0,MIT,crates.io,open
+itertools,0.11.0,MIT OR Apache-2.0,crates.io,versions
+itertools,0.13.0,MIT OR Apache-2.0,crates.io,bindgen
+itertools,0.14.0,MIT OR Apache-2.0,crates.io,rav1e warpui warpui_core
+itoa,1.0.19,MIT OR Apache-2.0,crates.io,serde_json
+jni,0.22.5,MIT OR Apache-2.0,crates.io,android-activity
+jni-macros,0.22.5,MIT OR Apache-2.0,crates.io,jni
+jni-sys,0.3.1,MIT OR Apache-2.0,crates.io,ndk ndk-sys
+jni-sys,0.4.1,MIT OR Apache-2.0,crates.io,jni jni-sys
+jni-sys-macros,0.4.1,MIT OR Apache-2.0,crates.io,jni-sys
+jobserver,0.1.36,MIT OR Apache-2.0,crates.io,cc
+js-sys,0.3.108,MIT OR Apache-2.0,crates.io,chrono getrandom gloo-file gloo-timers gloo-utils gloo-worker glow iana-time-zone instant uuid warpui wasm-bindgen-futures web-sys web-time wgpu wgpu-hal wgpu-types winit
+keyboard-types,0.7.0,MIT OR Apache-2.0,crates.io,global-hotkey
+khronos-egl,6.0.0,MIT/Apache-2.0,crates.io,wgpu-hal
+khronos_api,3.1.0,Apache-2.0,crates.io,gl_generator
+kurbo,0.13.2,Apache-2.0 OR MIT,crates.io,svgtypes usvg
+lazy_static,1.5.1,MIT OR Apache-2.0,crates.io,dwrote font-kit titlecase warpui warpui_core woothee
+lebe,0.5.3,BSD-3-Clause,crates.io,exr
+libc,0.2.192,MIT OR Apache-2.0,crates.io,android-activity android_system_properties cc clang-sys cocoa cocoa-foundation core-foundation core-graphics core-graphics-types core-text dirs-sys dirs-sys-next dispatch2 dwrote errno font-kit freetype freetype-sys getrandom jobserver khronos-egl libredox malloc_buf memmap2 nix num_cpus objc2-app-kit objc2-core-foundation objc2-foundation open orbclient os_pipe parking_lot_core rand rav1e rustix signal-hook-registry smithay-client-toolkit sys-locale warpui warpui_core wfd wgpu-hal winit wl-clipboard-rs x11-dl x11rb zbus zocket zruntime
+libfuzzer-sys,0.4.13,(MIT OR Apache-2.0) AND NCSA,crates.io,rav1e
+libloading,0.8.9,ISC,crates.io,ash clang-sys dlib khronos-egl wgpu-hal x11rb
+libm,0.2.16,MIT,crates.io,core_maths naga num-traits
+libredox,0.1.25,MIT,crates.io,orbclient redox_users
+linux-raw-sys,0.12.1,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT,crates.io,rustix
+linux-raw-sys,0.4.15,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT,crates.io,rustix
+litemap,0.8.3,Unicode-3.0,crates.io,icu_locale_core
+litrs,1.1.0,MIT OR Apache-2.0,crates.io,document-features
+lock_api,0.4.14,MIT OR Apache-2.0,crates.io,dashmap parking_lot
+log,0.4.35,MIT OR Apache-2.0,crates.io,android-activity arboard av-scenechange av1-grain bindgen calloop cosmic-text font-kit fontdb gl_generator gpu-allocator iana-time-zone jni mac-notification-sys naga ndk notify-rust pathfinder_geometry rav1e resvg rustybuzz sctk-adwaita simplecss smithay-client-toolkit tiny-skia usvg warpui warpui_core wayland-sys wgpu wgpu-core wgpu-hal wgpu-types wl-clipboard-rs xkbcommon-dl
+loop9,0.1.5,MIT,crates.io,ravif
+mac-notification-sys,0.6.16,MIT/Apache-2.0,crates.io,notify-rust
+malloc_buf,0.0.6,MIT,crates.io,objc
+maybe-rayon,0.1.1,MIT,crates.io,rav1e
+memchr,2.8.4,Unlicense OR MIT,crates.io,aho-corasick futures-lite futures-util no_std_io2 nom quick-xml regex regex-automata roxmltree serde_json tree_magic_mini winnow
+memmap2,0.9.12,MIT OR Apache-2.0,crates.io,fontdb sctk-adwaita smithay-client-toolkit warpui winit
+memoffset,0.9.1,MIT,crates.io,uds_windows
+minimal-lexical,0.2.1,MIT/Apache-2.0,crates.io,nom
+miniz_oxide,0.8.9,MIT OR Zlib OR Apache-2.0,crates.io,exr png
+miniz_oxide,0.9.1,MIT OR Zlib OR Apache-2.0,crates.io,flate2
+moxcms,0.8.2,BSD-3-Clause OR Apache-2.0,crates.io,image
+multiversion,0.8.1,MIT OR Apache-2.0,crates.io,exr
+multiversion-macros,0.8.1,MIT OR Apache-2.0,crates.io,multiversion
+naga,30.0.2,MIT OR Apache-2.0,crates.io,wgpu-core wgpu-hal wgpu-naga-bridge
+naga-types,30.0.2,MIT OR Apache-2.0,crates.io,naga wgpu-core wgpu-hal wgpu-types
+native-dialog,0.7.0,MIT,crates.io,warpui
+ndk,0.9.0,MIT OR Apache-2.0,crates.io,android-activity winit
+ndk-context,0.1.1,MIT OR Apache-2.0,crates.io,android-activity
+ndk-sys,0.6.0+11769913,MIT OR Apache-2.0,crates.io,android-activity ndk wgpu-hal
+new_debug_unreachable,1.0.6,MIT,crates.io,rav1e
+nix,0.26.4,MIT,crates.io,warpui
+nix,0.32.0,MIT,crates.io,ctrlc
+no_std_io2,0.9.4,Apache-2.0 OR MIT,crates.io,bitstream-io
+nom,7.1.3,MIT,crates.io,cexpr versions
+nom,8.0.0,MIT,crates.io,av1-grain tree_magic_mini
+noop_proc_macro,0.3.0,MIT,crates.io,rav1e
+notify-rust,4.19.1,MIT OR Apache-2.0,crates.io,warpui
+num-bigint,0.4.8,MIT OR Apache-2.0,crates.io,num-rational
+num-conv,0.2.2,MIT OR Apache-2.0,crates.io,time
+num-derive,0.4.2,MIT OR Apache-2.0,crates.io,rav1e warpui_core
+num-integer,0.1.47,MIT OR Apache-2.0,crates.io,num-bigint num-rational
+num-rational,0.4.2,MIT OR Apache-2.0,crates.io,av-scenechange av1-grain
+num-traits,0.2.19,MIT OR Apache-2.0,crates.io,av-scenechange chrono euclid float-cmp half image moxcms naga num-bigint num-integer num-rational ordered-float rav1e rstar v_frame warpui warpui_core
+num_cpus,1.17.0,MIT OR Apache-2.0,crates.io,warpui_core
+num_enum,0.7.6,BSD-3-Clause OR MIT OR Apache-2.0,crates.io,android-activity ndk
+num_enum_derive,0.7.6,BSD-3-Clause OR MIT OR Apache-2.0,crates.io,num_enum
+objc,0.2.7,MIT,crates.io,cocoa cocoa-foundation native-dialog objc-foundation objc_id warpui
+objc-foundation,0.1.1,MIT,crates.io,native-dialog
+objc-sys,0.3.5,MIT,crates.io,objc2
+objc2,0.5.3,MIT,crates.io,block2 objc2-app-kit objc2-cloud-kit objc2-contacts objc2-core-data objc2-core-image objc2-core-location objc2-foundation objc2-link-presentation objc2-metal objc2-quartz-core objc2-symbols objc2-ui-kit objc2-uniform-type-identifiers objc2-user-notifications winit
+objc2,0.6.5,MIT,crates.io,arboard block2 dispatch2 global-hotkey mac-notification-sys objc2-app-kit objc2-av-foundation objc2-core-foundation objc2-core-graphics objc2-foundation objc2-io-surface objc2-metal objc2-quartz-core raw-window-metal warpui wgpu-hal
+objc2-app-kit,0.2.2,MIT,crates.io,objc2-link-presentation winit
+objc2-app-kit,0.3.2,Zlib OR Apache-2.0 OR MIT,crates.io,arboard global-hotkey warpui
+objc2-av-foundation,0.3.2,Zlib OR Apache-2.0 OR MIT,crates.io,warpui
+objc2-cloud-kit,0.2.2,MIT,crates.io,objc2-ui-kit
+objc2-contacts,0.2.2,MIT,crates.io,objc2-core-location
+objc2-core-data,0.2.2,MIT,crates.io,objc2-app-kit objc2-ui-kit
+objc2-core-foundation,0.3.2,Zlib OR Apache-2.0 OR MIT,crates.io,arboard objc2-app-kit objc2-core-graphics objc2-foundation objc2-io-surface objc2-quartz-core raw-window-metal warpui wgpu-hal
+objc2-core-graphics,0.3.2,Zlib OR Apache-2.0 OR MIT,crates.io,arboard objc2-app-kit objc2-quartz-core wgpu-hal
+objc2-core-image,0.2.2,MIT,crates.io,objc2-app-kit objc2-ui-kit
+objc2-core-location,0.2.2,MIT,crates.io,objc2-cloud-kit objc2-ui-kit objc2-user-notifications
+objc2-encode,4.1.0,MIT,crates.io,objc2
+objc2-foundation,0.2.2,MIT,crates.io,objc2-app-kit objc2-cloud-kit objc2-contacts objc2-core-data objc2-core-image objc2-core-location objc2-link-presentation objc2-metal objc2-quartz-core objc2-symbols objc2-ui-kit objc2-uniform-type-identifiers objc2-user-notifications winit
+objc2-foundation,0.3.2,MIT,crates.io,arboard mac-notification-sys objc2-app-kit objc2-av-foundation objc2-metal objc2-quartz-core raw-window-metal warpui wgpu-hal
+objc2-io-surface,0.3.2,Zlib OR Apache-2.0 OR MIT,crates.io,objc2-core-graphics
+objc2-link-presentation,0.2.2,MIT,crates.io,objc2-ui-kit
+objc2-metal,0.2.2,MIT,crates.io,objc2-core-image objc2-quartz-core
+objc2-metal,0.3.2,Zlib OR Apache-2.0 OR MIT,crates.io,objc2-quartz-core warpui wgpu-hal
+objc2-quartz-core,0.2.2,MIT,crates.io,objc2-app-kit objc2-ui-kit
+objc2-quartz-core,0.3.2,Zlib OR Apache-2.0 OR MIT,crates.io,objc2-app-kit raw-window-metal warpui wgpu-hal
+objc2-symbols,0.2.2,MIT,crates.io,objc2-ui-kit
+objc2-ui-kit,0.2.2,MIT,crates.io,winit
+objc2-uniform-type-identifiers,0.2.2,MIT,crates.io,objc2-ui-kit
+objc2-user-notifications,0.2.2,MIT,crates.io,objc2-ui-kit
+objc_id,0.1.1,MIT,crates.io,native-dialog objc-foundation
+once_cell,1.21.4,MIT OR Apache-2.0,crates.io,ahash dashmap global-hotkey is-docker is-wsl naga native-dialog proc-macro-crate tempfile wayland-sys wgpu-core wgpu-hal which x11-dl x11rb xkbcommon-dl yeslogic-fontconfig-sys
+open,5.4.5,MIT,crates.io,warpui
+option-ext,0.2.0,MPL-2.0,crates.io,dirs-sys
+orbclient,0.3.55,MIT,crates.io,winit
+ordered-float,3.9.2,MIT,crates.io,warpui warpui_core
+ordered-float,5.5.1,MIT,crates.io,rstar wgpu-hal
+ordered-stream,0.2.1,MIT OR Apache-2.0,crates.io,zbus
+os_pipe,1.2.4,MIT,crates.io,wl-clipboard-rs
+owned_ttf_parser,0.25.3,Apache-2.0,crates.io,ab_glyph warpui
+parking,2.2.1,Apache-2.0 OR MIT,crates.io,async-io event-listener futures-lite
+parking_lot,0.12.5,MIT OR Apache-2.0,crates.io,arboard warpui warpui_core wgpu wgpu-core wgpu-hal
+parking_lot_core,0.9.12,MIT OR Apache-2.0,crates.io,dashmap parking_lot
+paste,1.0.15,MIT OR Apache-2.0,crates.io,rav1e
+pastey,0.1.1,MIT OR Apache-2.0,crates.io,av-scenechange
+pathfinder_color,0.5.0,MIT/Apache-2.0,crates.io,ferric-ui warpui warpui_core
+pathfinder_geometry,0.5.1,MIT/Apache-2.0,crates.io,font-kit warpui warpui_core
+pathfinder_simd,0.5.7,MIT OR Apache-2.0,crates.io,font-kit pathfinder_color pathfinder_geometry
+percent-encoding,2.3.2,MIT OR Apache-2.0,crates.io,arboard form_urlencoded url winit
+petgraph,0.8.3,MIT OR Apache-2.0,crates.io,tree_magic_mini
+pico-args,0.5.0,MIT,crates.io,resvg usvg
+pin-project,1.2.0,Apache-2.0 OR MIT,crates.io,winit
+pin-project-internal,1.2.0,Apache-2.0 OR MIT,crates.io,pin-project
+pin-project-lite,0.2.19,Apache-2.0 OR MIT,crates.io,async-broadcast async-channel async-executor async-lock event-listener event-listener-strategy futures-lite futures-util ordered-stream polling tokio tracing
+pinned,0.1.0,MIT OR Apache-2.0,crates.io,gloo-worker
+piper,0.2.5,MIT OR Apache-2.0,crates.io,blocking
+pkg-config,0.3.34,MIT OR Apache-2.0,crates.io,freetype-sys khronos-egl wayland-sys x11-dl yeslogic-fontconfig-sys
+plain,0.2.3,MIT/Apache-2.0,crates.io,libredox
+png,0.18.1,MIT OR Apache-2.0,crates.io,image tiny-skia
+polling,3.12.0,Apache-2.0 OR MIT,crates.io,async-io calloop
+polycool,0.4.0,MIT OR Apache-2.0,crates.io,kurbo
+portable-atomic,1.15.0,Apache-2.0 OR MIT,crates.io,portable-atomic-util wgpu wgpu-core wgpu-hal
+portable-atomic-util,0.2.8,Apache-2.0 OR MIT,crates.io,wgpu-hal
+potential_utf,0.1.6,Unicode-3.0,crates.io,icu_collections
+powerfmt,0.2.1,MIT OR Apache-2.0,crates.io,time
+ppv-lite86,0.2.21,MIT OR Apache-2.0,crates.io,rand_chacha
+presser,0.3.1,MIT OR Apache-2.0,crates.io,gpu-allocator
+prettyplease,0.2.37,MIT OR Apache-2.0,crates.io,bindgen
+proc-macro-crate,1.3.1,MIT OR Apache-2.0,crates.io,gloo-worker-macros
+proc-macro-crate,3.5.0,MIT OR Apache-2.0,crates.io,num_enum_derive zbus_macros zvariant_derive
+proc-macro2,1.0.112,MIT OR Apache-2.0,crates.io,arg_enum_proc_macro async-recursion async-trait bindgen bytemuck_derive cstr derivative derive_more displaydoc enum-iterator-derive enumflags2_derive equator-macro foreign-types-macros futures-macro gloo-worker-macros interpolate_name jni-macros multiversion-macros num-derive num_enum_derive pin-project-internal prettyplease quote serde_derive serde_repr strum_macros syn synstructure thiserror-impl tracing-attributes trait-set wasm-bindgen-macro-support wayland-scanner windows-implement windows-interface yoke-derive zbus_macros zbus_utils zerocopy-derive zerofrom-derive zerovec-derive zvariant_derive zvariant_utils
+profiling,1.0.18,MIT OR Apache-2.0,crates.io,rav1e wgpu wgpu-core wgpu-hal
+profiling-procmacros,1.0.18,MIT OR Apache-2.0,crates.io,profiling
+pxfm,0.2.4,BSD-3-Clause OR Apache-2.0,crates.io,moxcms
+quick-error,2.0.1,MIT/Apache-2.0,crates.io,image-webp ravif tiff
+quick-xml,0.41.0,MIT,crates.io,wayland-scanner
+quote,1.0.47,MIT OR Apache-2.0,crates.io,arg_enum_proc_macro async-recursion async-trait bindgen bytemuck_derive cstr derivative derive_more displaydoc enum-iterator-derive enumflags2_derive equator-macro foreign-types-macros futures-macro gloo-worker-macros interpolate_name jni-macros jni-sys-macros multiversion-macros num-derive num_enum_derive pin-project-internal profiling-procmacros serde_derive serde_repr strum_macros syn synstructure thiserror-impl tracing-attributes trait-set wasm-bindgen-macro wasm-bindgen-macro-support wayland-scanner windows-implement windows-interface yoke-derive zbus_macros zbus_utils zerocopy-derive zerofrom-derive zerovec-derive zvariant_derive zvariant_utils
+r-efi,5.3.0,MIT OR Apache-2.0 OR LGPL-2.1-or-later,crates.io,getrandom
+r-efi,7.2.0,MIT OR Apache-2.0 OR LGPL-2.1-or-later,crates.io,getrandom
+rand,0.8.8,MIT OR Apache-2.0,crates.io,ordered-float warpui_core
+rand,0.9.5,MIT OR Apache-2.0,crates.io,rav1e
+rand_chacha,0.3.1,MIT OR Apache-2.0,crates.io,rand
+rand_chacha,0.9.0,MIT OR Apache-2.0,crates.io,rand rav1e
+rand_core,0.6.4,MIT OR Apache-2.0,crates.io,rand rand_chacha
+rand_core,0.9.5,MIT OR Apache-2.0,crates.io,rand rand_chacha
+range-alloc,0.1.5,MIT OR Apache-2.0,crates.io,wgpu-hal
+rangemap,1.10.0,MIT/Apache-2.0,crates.io,cosmic-text warpui_core
+rav1e,0.8.1,BSD-2-Clause,crates.io,ravif
+ravif,0.13.0,BSD-3-Clause,crates.io,image
+raw-window-handle,0.5.2,MIT OR Apache-2.0 OR Zlib,crates.io,native-dialog
+raw-window-handle,0.6.2,MIT OR Apache-2.0 OR Zlib,crates.io,ndk warpui_core wgpu wgpu-core wgpu-hal wgpu-types winit
+raw-window-metal,1.1.0,MIT OR Apache-2.0,crates.io,wgpu-hal
+rayon,1.12.0,MIT OR Apache-2.0,crates.io,av-scenechange cosmic-text image maybe-rayon ravif
+rayon-core,1.13.0,MIT OR Apache-2.0,crates.io,exr rayon
+read-fonts,0.22.7,MIT OR Apache-2.0,crates.io,skrifa
+redox_syscall,0.4.1,MIT,crates.io,winit
+redox_syscall,0.5.18,MIT,crates.io,parking_lot_core
+redox_syscall,0.9.5,MIT,crates.io,libredox
+redox_users,0.4.6,MIT,crates.io,dirs-sys-next
+redox_users,0.5.3,MIT,crates.io,dirs-sys
+regex,1.13.2,MIT OR Apache-2.0,crates.io,bindgen titlecase woothee
+regex-automata,0.4.19,MIT OR Apache-2.0,crates.io,regex
+regex-syntax,0.8.12,MIT OR Apache-2.0,crates.io,regex regex-automata
+renderdoc-sys,1.1.0,MIT OR Apache-2.0,crates.io,wgpu-hal
+resvg,0.47.0,Apache-2.0 OR MIT,crates.io,warpui warpui_core
+rgb,0.8.53,MIT,crates.io,ravif resvg
+roxmltree,0.21.3,MIT OR Apache-2.0,crates.io,fontconfig-parser usvg
+rstar,0.14.0,MIT OR Apache-2.0,crates.io,rstar
+rustc-hash,1.1.0,Apache-2.0/MIT,crates.io,bindgen cosmic-text naga naga-types wgpu-core
+rustc-hash,2.1.5,Apache-2.0 OR MIT,crates.io,warpui_core
+rustc_version,0.4.1,MIT OR Apache-2.0,crates.io,derive_more jni-macros pathfinder_simd
+rustix,0.38.44,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT,crates.io,calloop calloop-wayland-source smithay-client-toolkit which winit
+rustix,1.1.7,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT,crates.io,async-io async-process async-signal gethostname polling tempfile wayland-backend wayland-client wayland-cursor wl-clipboard-rs x11rb zbus
+rustversion,1.0.23,MIT OR Apache-2.0,crates.io,num_enum pinned wasm-bindgen
+rustybuzz,0.20.1,MIT,crates.io,cosmic-text usvg
+same-file,1.0.6,Unlicense/MIT,crates.io,walkdir
+scoped-tls,1.0.1,MIT/Apache-2.0,crates.io,wayland-backend
+scopeguard,1.2.0,MIT OR Apache-2.0,crates.io,lock_api
+sctk-adwaita,0.10.1,MIT,crates.io,winit
+self_cell,1.3.0,Apache-2.0 OR GPL-2.0-only,crates.io,cosmic-text
+semver,1.0.28,MIT OR Apache-2.0,crates.io,rustc_version
+serde,1.0.230,MIT OR Apache-2.0,crates.io,ahash bincode bytes chrono enumflags2 gloo-utils gloo-worker keyboard-types notify-rust ordered-float rand rand_core serde_json smol_str url vec1 warpui warpui_core zbus zbus_names zbus_utils zcheapstr zvariant zvariant_utils
+serde_core,1.0.230,MIT OR Apache-2.0,crates.io,bitflags log serde serde_json time toml_datetime uuid
+serde_derive,1.0.230,MIT OR Apache-2.0,crates.io,serde serde_core
+serde_json,1.0.157,MIT OR Apache-2.0,crates.io,gloo-utils warpui_core
+serde_repr,0.1.21,MIT OR Apache-2.0,crates.io,zbus
+shlex,1.3.0,MIT OR Apache-2.0,crates.io,bindgen
+shlex,2.0.1,MIT OR Apache-2.0,crates.io,cc
+signal-hook-registry,1.4.9,MIT OR Apache-2.0,crates.io,async-signal
+simd-adler32,0.3.10,MIT,crates.io,fdeflate miniz_oxide zune-inflate
+simd_cesu8,1.2.1,Apache-2.0 OR MIT,crates.io,jni jni-macros
+simd_helpers,0.1.1,MIT,crates.io,rav1e
+simdutf8,0.1.5,MIT OR Apache-2.0,crates.io,simd_cesu8
+simplecss,0.2.2,Apache-2.0 OR MIT,crates.io,usvg
+siphasher,1.0.6,MIT OR Apache-2.0,crates.io,svgtypes usvg
+skrifa,0.22.3,MIT OR Apache-2.0,crates.io,swash
+slab,0.4.12,MIT,crates.io,async-executor async-io async-signal calloop futures-util
+slotmap,1.1.1,Zlib,crates.io,fontdb glow
+smallvec,1.16.7,MIT OR Apache-2.0,crates.io,exr icu_normalizer idna kurbo parking_lot_core rstar rustybuzz warpui_core wayland-backend wgpu wgpu-core wgpu-hal
+smithay-client-toolkit,0.19.2,MIT,crates.io,sctk-adwaita winit
+smol_str,0.2.2,MIT OR Apache-2.0,crates.io,winit
+spirv,0.4.0+sdk-1.4.341.0,Apache-2.0,crates.io,naga
+stable_deref_trait,1.2.1,MIT OR Apache-2.0,crates.io,as-slice heapless yoke
+static_assertions,1.1.0,MIT OR Apache-2.0,crates.io,wgpu wgpu-hal wgpu-types
+strict-num,0.1.1,MIT,crates.io,tiny-skia-path usvg
+strum,0.27.2,MIT,crates.io,warpui_core
+strum_macros,0.27.2,MIT,crates.io,warpui_core
+svgtypes,0.16.2,Apache-2.0 OR MIT,crates.io,resvg usvg
+swash,0.1.19,Apache-2.0 OR MIT,crates.io,cosmic-text
+syn,1.0.109,MIT OR Apache-2.0,crates.io,derivative trait-set
+syn,2.0.119,MIT OR Apache-2.0,crates.io,arg_enum_proc_macro bindgen derive_more enum-iterator-derive enumflags2_derive equator-macro gloo-worker-macros interpolate_name jni-sys-macros multiversion-macros num-derive num_enum_derive prettyplease profiling-procmacros strum_macros thiserror-impl windows-implement windows-interface zerocopy-derive
+syn,3.0.10,MIT OR Apache-2.0,crates.io,async-recursion async-trait bytemuck_derive displaydoc foreign-types-macros futures-macro jni-macros pin-project-internal serde_derive serde_repr synstructure thiserror-impl tracing-attributes wasm-bindgen-macro-support yoke-derive zbus_macros zbus_utils zerofrom-derive zerovec-derive zvariant_derive zvariant_utils
+synstructure,0.14.0,MIT,crates.io,yoke-derive zerofrom-derive
+sys-locale,0.3.2,MIT OR Apache-2.0,crates.io,cosmic-text
+takecell,0.1.2,MIT,crates.io,warpui
+target-features,0.1.6,MIT OR Apache-2.0,crates.io,multiversion multiversion-macros
+tauri-winrt-notification,0.7.3,MIT OR Apache-2.0,crates.io,warpui
+tauri-winrt-notification,0.8.1,MIT OR Apache-2.0,crates.io,notify-rust
+tempfile,3.27.0,MIT OR Apache-2.0,crates.io,uds_windows warpui_core
+thiserror,1.0.69,MIT OR Apache-2.0,crates.io,calloop gloo-worker native-dialog ndk pinned redox_users smithay-client-toolkit
+thiserror,2.0.24,MIT OR Apache-2.0,crates.io,android-activity av-scenechange global-hotkey gpu-allocator jni naga naga-types rav1e redox_users tauri-winrt-notification warpui warpui_core wgpu-core wgpu-hal wl-clipboard-rs
+thiserror-impl,1.0.69,MIT OR Apache-2.0,crates.io,thiserror
+thiserror-impl,2.0.24,MIT OR Apache-2.0,crates.io,thiserror
+tiff,0.11.3,MIT,crates.io,image
+time,0.3.55,MIT OR Apache-2.0,crates.io,mac-notification-sys
+time-core,0.1.9,MIT OR Apache-2.0,crates.io,time
+tini,1.3.0,BSD-3-Clause,crates.io,warpui
+tiny-skia,0.11.4,BSD-3-Clause,crates.io,sctk-adwaita
+tiny-skia,0.12.0,BSD-3-Clause,crates.io,resvg
+tiny-skia-path,0.11.4,BSD-3-Clause,crates.io,tiny-skia
+tiny-skia-path,0.12.0,BSD-3-Clause,crates.io,tiny-skia usvg
+tinystr,0.8.5,Unicode-3.0,crates.io,icu_locale_core
+tinyvec,1.13.3,Zlib OR Apache-2.0 OR MIT,crates.io,fontdb
+titlecase,1.1.0,MIT,crates.io,warpui_core
+tokio,1.55.0,MIT,crates.io,js-sys warpui_core
+toml_datetime,0.6.11,MIT OR Apache-2.0,crates.io,toml_edit
+toml_datetime,1.1.3+spec-1.1.0,MIT OR Apache-2.0,crates.io,toml_edit
+toml_edit,0.19.15,MIT OR Apache-2.0,crates.io,proc-macro-crate
+toml_edit,0.25.22+spec-1.1.0,MIT OR Apache-2.0,crates.io,proc-macro-crate
+toml_parser,1.1.7+spec-1.1.0,MIT OR Apache-2.0,crates.io,toml_edit
+tracing,0.1.45,MIT,crates.io,warp_errors warpui_core winit zbus
+tracing-attributes,0.1.32,MIT,crates.io,tracing
+tracing-core,0.1.37,MIT,crates.io,tracing
+trait-set,0.3.0,MIT,crates.io,warpui_core
+tree_magic_mini,3.2.2,MIT,crates.io,wl-clipboard-rs
+ttf-parser,0.25.1,MIT OR Apache-2.0,crates.io,cosmic-text fontdb owned_ttf_parser rustybuzz usvg
+uds_windows,1.2.1,MIT,crates.io,zbus
+unicode-bidi,0.3.18,MIT OR Apache-2.0,crates.io,cosmic-text usvg
+unicode-bidi-mirroring,0.4.0,MIT/Apache-2.0,crates.io,rustybuzz
+unicode-ccc,0.4.0,MIT/Apache-2.0,crates.io,rustybuzz
+unicode-ident,1.0.27,(MIT OR Apache-2.0) AND Unicode-3.0,crates.io,naga proc-macro2 syn wasm-bindgen-shared
+unicode-linebreak,0.1.5,Apache-2.0,crates.io,cosmic-text
+unicode-properties,0.1.5,(MIT OR Apache-2.0) AND Unicode-3.0,crates.io,rustybuzz
+unicode-script,0.5.9,MIT OR Apache-2.0,crates.io,cosmic-text rustybuzz usvg
+unicode-segmentation,1.14.0,MIT OR Apache-2.0,crates.io,cosmic-text keyboard-types warpui_core winit
+unicode-vo,0.1.0,MIT/Apache-2.0,crates.io,usvg
+unicode-width,0.2.3,MIT OR Apache-2.0,crates.io,codespan-reporting
+url,2.5.9,MIT OR Apache-2.0,crates.io,warpui
+urlencoding,2.1.3,MIT,crates.io,warpui
+usvg,0.47.0,Apache-2.0 OR MIT,crates.io,resvg
+utf8_iter,1.1.0,Apache-2.0 OR MIT,crates.io,icu_collections idna
+utf_types,1.0.0,Apache-2.0 OR MIT,crates.io,utf8_iter
+uuid,1.30.0,Apache-2.0 OR MIT,crates.io,cfb mac-notification-sys zbus
+v_frame,0.3.9,BSD-2-Clause,crates.io,av-scenechange av1-grain rav1e
+vec1,1.12.1,MIT OR Apache-2.0,crates.io,warpui warpui_core
+version-compare,0.1.1,MIT,crates.io,warpui
+version_check,0.9.5,MIT/Apache-2.0,crates.io,ahash slotmap
+versions,5.0.1,MIT,crates.io,native-dialog
+waker-fn,1.2.0,Apache-2.0 OR MIT,crates.io,futures-lite
+walkdir,2.5.1,Unlicense/MIT,crates.io,font-kit
+warpui,0.0.0,MIT,git+https://github.com/warpdotdev/warp.git?rev=1ee63fe1878495b0a28875e95e1531d5cbb349a5#1ee63fe1878495b0a28875e95e1531d5cbb349a5,ferric-app
+warpui_core,0.1.0,MIT,git+https://github.com/warpdotdev/warp.git?rev=1ee63fe1878495b0a28875e95e1531d5cbb349a5#1ee63fe1878495b0a28875e95e1531d5cbb349a5,ferric-ui warpui
+wasi,0.11.1+wasi-snapshot-preview1,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT,crates.io,getrandom
+wasip2,1.0.4+wasi-0.2.12,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT,crates.io,getrandom
+wasm-bindgen,0.2.131,MIT OR Apache-2.0,crates.io,chrono getrandom gloo-events gloo-file gloo-timers gloo-utils gloo-worker glow iana-time-zone instant js-sys rav1e uuid v_frame warpui wasm-bindgen-futures web-sys web-time wgpu wgpu-hal winit
+wasm-bindgen-futures,0.4.81,MIT OR Apache-2.0,crates.io,gloo-worker warpui warpui_core wgpu winit
+wasm-bindgen-macro,0.2.131,MIT OR Apache-2.0,crates.io,wasm-bindgen
+wasm-bindgen-macro-support,0.2.131,MIT OR Apache-2.0,crates.io,wasm-bindgen-macro
+wasm-bindgen-shared,0.2.131,MIT OR Apache-2.0,crates.io,wasm-bindgen wasm-bindgen-macro-support
+wayland-backend,0.3.17,MIT,crates.io,calloop-wayland-source smithay-client-toolkit wayland-client wayland-csd-frame wayland-protocols wayland-protocols-plasma wayland-protocols-wlr winit wl-clipboard-rs
+wayland-client,0.31.15,MIT,crates.io,calloop-wayland-source smithay-client-toolkit wayland-cursor wayland-protocols wayland-protocols-plasma wayland-protocols-wlr winit wl-clipboard-rs
+wayland-csd-frame,0.3.0,MIT,crates.io,smithay-client-toolkit
+wayland-cursor,0.31.14,MIT,crates.io,smithay-client-toolkit
+wayland-protocols,0.32.13,MIT,crates.io,smithay-client-toolkit wayland-protocols-plasma wayland-protocols-wlr winit wl-clipboard-rs
+wayland-protocols-plasma,0.3.12,MIT,crates.io,winit
+wayland-protocols-wlr,0.3.12,MIT,crates.io,smithay-client-toolkit wl-clipboard-rs
+wayland-scanner,0.31.11,MIT,crates.io,smithay-client-toolkit wayland-client wayland-protocols wayland-protocols-plasma wayland-protocols-wlr
+wayland-sys,0.31.11,MIT,crates.io,wayland-backend wgpu-hal
+web-sys,0.3.108,MIT OR Apache-2.0,crates.io,gloo-events gloo-file gloo-utils gloo-worker glow instant warpui wgpu wgpu-hal wgpu-types winit
+web-time,1.1.0,MIT OR Apache-2.0,crates.io,winit
+weezl,0.1.12,MIT OR Apache-2.0,crates.io,gif tiff
+wfd,0.1.8,MIT,crates.io,native-dialog
+wgpu,30.0.2,MIT OR Apache-2.0,crates.io,warpui
+wgpu-core,30.0.2,MIT OR Apache-2.0,crates.io,wgpu
+wgpu-core-deps-apple,30.0.2,MIT OR Apache-2.0,crates.io,wgpu-core
+wgpu-core-deps-emscripten,30.0.2,MIT OR Apache-2.0,crates.io,wgpu-core
+wgpu-core-deps-wasm,30.0.2,MIT OR Apache-2.0,crates.io,wgpu-core
+wgpu-core-deps-windows-linux-android,30.0.2,MIT OR Apache-2.0,crates.io,wgpu-core
+wgpu-hal,30.0.2,MIT OR Apache-2.0,crates.io,wgpu wgpu-core wgpu-core-deps-apple wgpu-core-deps-emscripten wgpu-core-deps-wasm wgpu-core-deps-windows-linux-android
+wgpu-naga-bridge,30.0.2,MIT OR Apache-2.0,crates.io,wgpu-core wgpu-hal
+wgpu-types,30.0.2,MIT OR Apache-2.0,crates.io,wgpu wgpu-core wgpu-hal wgpu-naga-bridge
+which,4.4.2,MIT,crates.io,native-dialog
+winapi,0.3.9,MIT/Apache-2.0,crates.io,dirs-sys-next dwrote font-kit native-dialog wfd wio
+winapi-i686-pc-windows-gnu,0.4.0,MIT/Apache-2.0,crates.io,winapi
+winapi-util,0.1.11,Unlicense OR MIT,crates.io,same-file walkdir
+winapi-x86_64-pc-windows-gnu,0.4.0,MIT/Apache-2.0,crates.io,winapi
+windows,0.61.3,MIT OR Apache-2.0,crates.io,tauri-winrt-notification
+windows,0.62.2,MIT OR Apache-2.0,crates.io,gpu-allocator tauri-winrt-notification warpui wgpu-hal
+windows-collections,0.2.0,MIT OR Apache-2.0,crates.io,windows
+windows-collections,0.3.2,MIT OR Apache-2.0,crates.io,windows
+windows-core,0.61.2,MIT OR Apache-2.0,crates.io,windows windows-collections windows-future windows-numerics
+windows-core,0.62.2,MIT OR Apache-2.0,crates.io,iana-time-zone warpui wgpu-hal windows windows-collections windows-future windows-numerics
+windows-future,0.2.1,MIT OR Apache-2.0,crates.io,windows
+windows-future,0.3.2,MIT OR Apache-2.0,crates.io,windows
+windows-implement,0.60.2,MIT OR Apache-2.0,crates.io,windows-core
+windows-interface,0.59.3,MIT OR Apache-2.0,crates.io,windows-core
+windows-link,0.1.3,MIT OR Apache-2.0,crates.io,windows windows-core windows-future windows-numerics windows-result windows-strings windows-threading
+windows-link,0.100.0,MIT OR Apache-2.0,crates.io,jni
+windows-link,0.101.0,MIT OR Apache-2.0,crates.io,windows-sys
+windows-link,0.2.1,MIT OR Apache-2.0,crates.io,chrono gethostname libloading parking_lot_core windows-core windows-future windows-numerics windows-result windows-strings windows-sys windows-threading windows-version
+windows-numerics,0.2.0,MIT OR Apache-2.0,crates.io,windows
+windows-numerics,0.3.1,MIT OR Apache-2.0,crates.io,windows
+windows-result,0.3.4,MIT OR Apache-2.0,crates.io,windows-core
+windows-result,0.4.1,MIT OR Apache-2.0,crates.io,wgpu-hal windows-core
+windows-strings,0.4.2,MIT OR Apache-2.0,crates.io,windows-core
+windows-strings,0.5.1,MIT OR Apache-2.0,crates.io,windows-core
+windows-sys,0.101.0,MIT OR Apache-2.0,crates.io,async-io async-signal dirs-sys os_pipe polling rustix zbus
+windows-sys,0.52.0,MIT OR Apache-2.0,crates.io,winit
+windows-sys,0.59.0,MIT OR Apache-2.0,crates.io,global-hotkey rustix winreg
+windows-sys,0.61.2,MIT OR Apache-2.0,crates.io,arboard ctrlc errno home tempfile uds_windows winapi-util zbus zocket zruntime
+windows-targets,0.52.6,MIT OR Apache-2.0,crates.io,windows-sys
+windows-threading,0.1.0,MIT OR Apache-2.0,crates.io,windows-future
+windows-threading,0.2.1,MIT OR Apache-2.0,crates.io,windows-future
+windows-version,0.1.7,MIT OR Apache-2.0,crates.io,tauri-winrt-notification warpui winit
+windows_aarch64_gnullvm,0.52.6,MIT OR Apache-2.0,crates.io,windows-targets
+windows_aarch64_msvc,0.52.6,MIT OR Apache-2.0,crates.io,windows-targets
+windows_i686_gnu,0.52.6,MIT OR Apache-2.0,crates.io,windows-targets
+windows_i686_gnullvm,0.52.6,MIT OR Apache-2.0,crates.io,windows-targets
+windows_i686_msvc,0.52.6,MIT OR Apache-2.0,crates.io,windows-targets
+windows_x86_64_gnu,0.52.6,MIT OR Apache-2.0,crates.io,windows-targets
+windows_x86_64_gnullvm,0.52.6,MIT OR Apache-2.0,crates.io,windows-targets
+windows_x86_64_msvc,0.52.6,MIT OR Apache-2.0,crates.io,windows-targets
+winit,0.30.13,Apache-2.0,git+https://github.com/warpdotdev/winit.git?rev=14db95a686387211d57cf2afd1d908b2d82a20fe#14db95a686387211d57cf2afd1d908b2d82a20fe,warpui
+winnow,0.5.40,MIT,crates.io,toml_edit
+winnow,1.0.5,MIT,crates.io,toml_edit toml_parser zbus zbus_names zbus_utils zvariant zvariant_utils
+winreg,0.55.0,MIT,crates.io,warpui
+wio,0.2.2,MIT/Apache-2.0,crates.io,dwrote
+wit-bindgen,0.57.1,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT,crates.io,wasip2
+wl-clipboard-rs,0.9.5,MIT OR Apache-2.0,crates.io,arboard
+woothee,0.13.0,Apache-2.0,crates.io,warpui_core
+writeable,0.6.4,Unicode-3.0,crates.io,icu_locale_core icu_provider
+x11-dl,2.21.0,MIT,crates.io,warpui winit
+x11rb,0.13.2,MIT OR Apache-2.0,crates.io,arboard global-hotkey warpui winit
+x11rb-protocol,0.13.2,MIT OR Apache-2.0,crates.io,x11rb
+xcursor,0.3.12,MIT,crates.io,wayland-cursor
+xkbcommon-dl,0.4.2,MIT,crates.io,winit
+xkeysym,0.2.1,MIT OR Apache-2.0 OR Zlib,crates.io,global-hotkey smithay-client-toolkit xkbcommon-dl
+xml-rs,0.8.29,MIT,crates.io,gl_generator
+xmlwriter,0.1.0,MIT,crates.io,usvg
+y4m,0.8.0,MIT,crates.io,av-scenechange
+yazi,0.1.6,MIT OR Apache-2.0,crates.io,swash
+yeslogic-fontconfig-sys,5.0.0,MIT,crates.io,font-kit fontconfig
+yoke,0.8.4,Unicode-3.0,crates.io,icu_collections icu_provider zerotrie zerovec
+yoke-derive,0.8.4,Unicode-3.0,crates.io,yoke
+zbus,5.19.0,MIT,crates.io,warpui
+zbus,6.9.0,MIT,crates.io,notify-rust
+zbus_macros,5.19.0,MIT,crates.io,zbus
+zbus_macros,6.9.0,MIT,crates.io,zbus
+zbus_names,4.3.5,MIT,crates.io,zbus zbus_macros
+zbus_utils,6.2.0,MIT,crates.io,zbus zbus_macros
+zcheapstr,1.4.0,MIT,crates.io,zbus zvariant
+zeno,0.2.3,MIT OR Apache-2.0,crates.io,swash
+zerocopy,0.8.66,BSD-2-Clause OR Apache-2.0 OR MIT,crates.io,ahash half ppv-lite86
+zerocopy-derive,0.8.66,BSD-2-Clause OR Apache-2.0 OR MIT,crates.io,zerocopy
+zerofrom,0.1.8,Unicode-3.0,crates.io,icu_collections icu_provider yoke zerotrie zerovec
+zerofrom-derive,0.1.8,Unicode-3.0,crates.io,zerofrom
+zerotrie,0.2.5,Unicode-3.0,crates.io,icu_properties icu_provider
+zerovec,0.11.9,Unicode-3.0,crates.io,icu_collections icu_locale_core icu_normalizer icu_properties icu_provider potential_utf tinystr
+zerovec-derive,0.11.7,Unicode-3.0,crates.io,zerovec
+zlib-rs,0.6.10,Zlib,crates.io,flate2
+zmij,1.0.23,MIT,crates.io,serde_json
+zocket,0.2.2,MIT,crates.io,zbus zruntime
+zruntime,0.2.5,MIT,crates.io,zbus
+zune-core,0.5.6,MIT OR Apache-2.0 OR Zlib,crates.io,image zune-jpeg
+zune-inflate,0.2.56,MIT OR Apache-2.0 OR Zlib,crates.io,exr
+zune-jpeg,0.5.19,MIT OR Apache-2.0 OR Zlib,crates.io,image resvg tiff
+zvariant,5.15.1,MIT,crates.io,zbus zbus_macros zbus_names
+zvariant_derive,5.15.1,MIT,crates.io,zvariant
+zvariant_utils,4.2.0,MIT,crates.io,zbus_macros zvariant zvariant_derive

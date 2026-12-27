@@ -1,0 +1,55 @@
+# Ferric Files architecture
+
+Phase 0 establishes the workspace, the WarpUI window boundary and a separate fixture tool. The explorer contracts below are design decisions for later gates. [Project status](PROJECT_STATUS.md) tracks the evidence for implemented behavior.
+
+## Ownership and dependencies
+
+`ferric-app` is the composition root. It constructs services and owns their lifetimes. A service returns values or events and never calls a view. Domain types and pure transitions live in `ferric-core`. Only `ferric-app` and `ferric-ui` import WarpUI. The parent directory retains the owner's project name, ForgeExplorer. The product and first-party crate names follow the Ferric Files specification.
+
+| Crate | Accepts | Returns and owns |
+| --- | --- | --- |
+| `ferric-core` | Previous state and a typed intent or result | New state, derived command availability and effect descriptions. No I/O, platform handles, executors or UI types. |
+| `ferric-ui` | Read-only view state, input, theme and scale | Intents tagged by window and tab. Owns focus, capture, scroll position, transient geometry and WarpUI elements. |
+| `ferric-app` | Intents, worker events and lifecycle callbacks | Dispatches effects, applies transitions and publishes view state. Owns worker limits, cancellation and outstanding requests. |
+| `ferric-fs` | A location ticket, query, metadata level and cancellation token | Bounded batches of entries, watcher changes and a terminal outcome. Owns iterators, watch registrations and scan handles. |
+| `ferric-ops` | Operation plan, source identities, destination capability and explicit conflict decisions | Progress, conflict requests, committed changes, undo records and cleanup outcomes. Owns staging files. |
+| `ferric-platform` | Requests for native resources, shell actions and validated path operations | Safe opaque handles, native IDs, capabilities, typed failures and OS events. Owns native callbacks and resource release. |
+| `ferric-preview` | A read-only input handle, byte and pixel limits, deadline and request ID | Bounded display data or a fallback reason. Owns decoder isolation and cache eviction. |
+| `ferric-settings` | Validated preferences and a versioned session snapshot | Validated state or defaults plus recovery notices. Owns private storage and a single ordered writer. |
+
+Six packages in `support/` satisfy interfaces that WarpUI requires from its original workspace. A separate `rstar-compat` package adapts its rectangle queries to rstar 0.14. Explorer code must go through the service contracts above for file operations and shell actions. See [WarpUI capabilities](WARPUI_CAPABILITY_REPORT.md) and [dependency provenance](DEPENDENCIES_AND_LICENSES.md).
+
+## Window and tab lifecycle
+
+1. Start the native WarpUI application on the main thread. A root `View` per window owns child view handles. Observe a window model through WarpUI's model handles. Keep WarpUI handles on the foreground thread. Worker messages contain owned data, never a view or a callback borrowing one.
+2. A navigation intent identifies a tab and requests a location. Increment its generation, cancel the old request and publish the loading state. Resolve the location and open the directory on a worker. Only a successful open commits the new history entry. A failed request preserves the previous location and offers recovery.
+3. Tag each batch with window ID, tab ID, generation and sequence. Discard stale or closed-tab results. Publish immutable chunks, coalesce notifications and cap work per frame. The first batch can paint before sorting finishes. Keep focus and selection by entry ID when the order changes.
+4. A changed sort, filter or query has its own revision. A worker produces an ordered index over an immutable snapshot. Swap it only if both the snapshot and revision still match. A watcher overflow schedules one coalesced rescan. Closing a tab releases its watch and cancels speculative work.
+5. File operations belong to the window and outlive navigation. Closing the final window while a mutation runs requires an explicit decision. Drain completion and cleanup events before stopping the worker pool. An undo record describes a verified change and carries the identity needed to detect a later replacement.
+
+Selection and enabled commands derive from one state snapshot. Menus, shortcuts and toolbar buttons submit the same intent. Recheck permissions, identities and destructive-operation confirmation at execution time because the directory may have changed since rendering.
+
+## Work limits and data layout
+
+Use separate bounded queues for interactive loads, mutations and speculative work. Reserve capacity for cancellation, conflicts and terminal outcomes. A full result queue may slow a producer, which must remain cancellable while waiting. The UI never waits for a send, worker join, file read or metadata query. Coalesce progress by operation ID, drop obsolete thumbnail work first and surface queue exhaustion. A stalled network call must never occupy the last local worker. Check cancellation between batches and chunks and use OS cancellation where available. Measure the latency of slow or uninterruptible calls separately.
+
+| Path | Design cost and trade-off |
+| --- | --- |
+| Enumeration | O(entries + name bytes) per pass. Store compact IDs and basic attributes in chunks. Load extended metadata on demand. |
+| Lookup | Expected O(1) by stable ID or hashed native key after hashing. Keep collisions distinct even when display labels match. |
+| Sort and filter | Precompute collation and numeric keys off-thread. Sort an index in O(n log n) comparisons with an identity tie-breaker. Filtering scans key bytes once for a bounded query with a linear matcher. |
+| Scrolling | Fixed-height rows and grid bands give O(1) visible bounds and O(visible cells) layout plus bounded overscan. Precompute group offsets when grouping changes. Avoid intrinsic full-column measurement during scroll. |
+| Icons and thumbnails | Expected O(1) keyed lookup with a byte budget and eviction. Include identity, content revision, requested size, scale and theme as appropriate. Late results must match the current key. |
+
+These are design targets. [Performance](PERFORMANCE.md) holds the measurements. Use deterministic 10k and 100k directories, count actual row render calls and exercise scrolling during enumeration. Test rapid navigation, full queues, watcher overflow, paused transfers and cancellation during shutdown independently.
+
+## Trust boundaries and recovery
+
+- Keep names lossless at the OS boundary. Carry opaque entry and location IDs through the domain. Escaped display labels, locale sort keys and lossy text never become operation targets.
+- A user may deliberately navigate to a new root. Relative child names, archive entries and resumed operations stay beneath an already authorized directory. Use no-follow, handle-relative primitives where available. Recheck identity before mutation and refuse unsafe substitutions. A normalized path alone cannot prevent a link swap.
+- Only `ferric-platform` may introduce first-party OS-specific unsafe FFI. Each wrapper requires a local safety rationale and tests of ownership, error paths and thread affinity. Keep unsafe code forbidden until that narrowly scoped exception is reviewed. WarpUI's native internals remain a third-party audit surface.
+- Treat previews, clipboard, drops, restored locations and archives as hostile. Bound sizes before allocation. Isolate risky decoders, prohibit implicit execution and require explicit user action for network access. No credentials, executable command strings or preview contents enter history.
+- Return typed errors with an operation ID, category and permitted recovery actions. Present sanitized, localized context in the window. Structured diagnostic events use approved fields only. Exclude file contents, raw names, command lines and credentials.
+- Use private, exclusively created staging files with RAII cleanup. Finalize only after checks succeed. Preserve the source until a cross-volume copy is verified. Report residual paths in the UI if cleanup fails. For settings, validate size and schema, migrate known versions, preserve damaged data and use a same-directory atomic replacement with appropriate flushes. Never overwrite a newer unknown schema on fallback.
+
+[Security inspections](SECURITY.md) record the checks and remaining risks at each gate.

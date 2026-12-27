@@ -1,0 +1,38 @@
+# Cargo, test output, diagnostics and packages
+/target/
+**/target/
+/dist/
+/coverage/
+*.profraw
+*.profdata
+*.pdb
+*.dmp
+*.log
+/Ferric Demo/
+/Ferric 10k/
+/Ferric 100k/
+
+# Local tools, editors, OS metadata
+/.cargo/config
+/.cargo/config.toml
+.idea/
+.vscode/
+*.swp
+*.swo
+*.user
+*.local
+.DS_Store
+Thumbs.db
+[Dd]esktop.ini
+__pycache__/
+
+# Credentials and private settings
+.env
+.env.*
+*.key
+*.p12
+*.pfx
+*.pem
+*.mobileprovision
+secrets/
+credentials.json
