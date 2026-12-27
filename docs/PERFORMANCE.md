@@ -8,7 +8,7 @@ The reference machine runs Windows 11 Pro 10.0.26300 on a Core i9-12900K with 16
 
 ## Release process
 
-Rust 1.101.0 builds the locked workspace with `opt-level = 3`, fat link-time optimization, one codegen unit, stripped symbols and unwinding. This is the required initial profile. No comparison of `s`, `z` or `panic = "abort"` has been performed. Keep unwinding until cancellation, cleanup and error-path tests establish whether abort is safe.
+Rust 1.101.0 builds the locked workspace with `opt-level = 3`, fat link-time optimization, one codegen unit, stripped symbols and unwinding. This is the required initial profile. Phase 0 did not compare `s` or `z`. See the [Phase 1 experiments](#phase-1-renderer-and-allocation-review). No test has justified `panic = "abort"`. Keep unwinding until cancellation, cleanup and error-path tests establish whether abort is safe.
 
 Run from a trusted local workspace with Python 3.11+ and PowerShell 7.
 
@@ -290,6 +290,16 @@ Using the same X11 conditions, append `--tabs` to the `tests/profile_linux.py` c
 | [Repeat with frame check](measurements/linux-shell-tabs-retest.json) | 158,543,872 | 162,963,456 | 162,963,456 | 162,963,456 |
 
 RSS remained about 4.4 MB above the initial one-tab sample after the first cycle. The next two cycles added 12,288 bytes in the initial run and zero in the repeat. This bounds the observed change over these cycles only. The application retains up to 32 closed tabs by design. No allocation ownership or general leak-free claim follows from RSS alone.
+
+## Phase 1 renderer and allocation review
+
+**Both performance bugs remain open.** In the six-mask [Windows comparison](RENDERER_EXPERIMENTS.md), a default warm sample reached the focused state at p50 241.025 ms and p95 271.710 ms. The [final interleaved comparison](RENDERER_EXPERIMENTS.md#interleaved-windows-comparison) reached 376.744 / 547.476 ms on the default, with all 160 warm launches over 300 ms across eight configurations. The [Windows size builds](WINDOWS_ALLOCATIONS.md#windows-release-size-experiment) both beat the stretch size target. They still used over 161 MB of resident memory.
+
+The [Windows page scan](WINDOWS_ALLOCATIONS.md) found 163,053,568 bytes resident on the unmodified default. Of the six backend requests, only the two limited to DirectX 12 used less than 80 MB. A diagnostic build identified a CPU device for that mask. Reducing DX12 allocation sizes cut private commit by 163,053,568 bytes with little effect on RSS. An experimental first pass with a full retry used 75,640,832 bytes resident on empty Home. It changed adapter ranking, showed different RGB values and responded more slowly to repeated F6. Keep the automatic fallback policy in production.
+
+On [Linux under WSL2](LINUX_PROFILING.md), the default used 158,601,216 bytes resident. The two software graphics drivers accounted for 95.1% of the instrumented live heap. The best single backend still consumed 134,041,600 bytes resident. The [smaller Linux release profiles](LINUX_PROFILING.md#linux-release-size-experiment) saved up to 4,840,568 bytes on disk and 2,723,840 bytes of RSS within their own comparison. No tested Linux profile approached the idle budget. A shutdown crash and a separate bridge failure remain under investigation.
+
+The [reproduction guide](../tests/README.md#local-phase-1-performance-tests) distinguishes the original binaries, intrusive diagnostics and alternative builds. The acceptance protocol below still requires independent cold sessions and a real, fixed medium directory. Recheck on native hardware with the complete adapter set, tracing presentation and device recovery. The current shell has no directory model. Keep the medium-folder test pending until Phase 2 is authorized and implemented.
 
 ## Budget checks for subsequent gates
 

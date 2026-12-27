@@ -51,6 +51,12 @@ Captured on 2026-12-26 on Windows 11 x64 and Ubuntu 26.04.1 x64 under WSL2. **Ev
 
 The two icon images document the host surfaces required by Section 8. The taskbar capture contains only the verified button center from a byte-identical executable at a fresh path. The earlier executable path had a stale icon. Rofi ran on a private Xvfb with just the staged desktop entry. It displayed the 24 px hicolor icon. No desktop configuration was changed. These are the original, unedited captures. System-mode examples use controlled Linux test preferences. No Windows preference capture is published here. No Dock or hosted images exist yet.
 
+### Renderer verification
+
+The [Windows visual comparison](../WINDOWS_ALLOCATIONS.md#windows-visual-comparison) replayed the shell checks on a fresh build of the same application sources. Its default matched all eight Windows client frames used as references. The [Linux comparison](../LINUX_PROFILING.md#warm-response) calibrated the initial and focused clients on a private X11 display. The [renderer experiments](../RENDERER_EXPERIMENTS.md) record all differences and the [profiling review](../SECURITY.md#phase-1-profiling-review) records the remaining findings. The experimental renderers did not replace the product or any accepted screenshot.
+
+The product sources remain at `6fb3e8e`. Diagnostic evidence is recorded in `e8225700d` for Linux, `e86d38788` for the Windows profiles, `1a4c3b5e2` for paired and recovery trials and `dcc51ddd4` for the final interleaved series.
+
 ### Phase 1 image digests
 
 | Image | Pixels | SHA-256 |

@@ -12,7 +12,7 @@ The [Windows shell](screenshots/01-shell/windows-light.png) and [Linux shell](sc
 | --- | --- | --- |
 | 0 | Rust 1.101.0, edition 2024, WarpUI research, eight application crates, compatibility libraries, fixture generator, native startup | Local checks passed. Native macOS evidence outstanding. |
 | 1 | 5.1, 5.2 and 5.10 shell, themes, scale and icons | [Local gate record](#phase-1-local-gate). Performance fixes and platform verification pending. |
-| 2 | 5.3 and 5.4 directory model, watching, virtualized views and selection | Planned |
+| 2 | 5.3 and 5.4 directory model, watching, virtualized views and selection | On hold at the owner’s request |
 | 3 | 5.1, 5.2 and 5.11 tabs, navigation and session state | Planned |
 | 4 | 5.3, 5.4 and 5.8 view modes, columns, previews and details | Planned |
 | 5 | 5.5 operations, conflict handling, progress and undo | Planned |
@@ -57,6 +57,12 @@ Both builds meet the 20 MB cap and miss the 12 MB stretch goal. The [performance
 - **Startup remains open.** Windows p95 exceeded 300 ms even with warm caches. A second series alternating the original and earlier font initialization in 20 pairs gave p95 337.288 and 345.918 ms respectively. Only eight pairs improved. The added thread was rejected. Next, trace startup to presentation on physical hardware and repeat across 20 controlled cold sessions.
 - **Memory remains open.** Total RSS exceeds 80 MB on an empty shell on both systems. Windows image sampling found most of the increase outside loaded modules. Linux software graphics and LLVM mappings accounted for 82.38 MB in one profile. Compare identical window sizes, allocation stacks and hardware renderers before changing graphics selection. Preserve fallback paths. Repeat with a defined medium folder once directory browsing exists.
 - **Platform acceptance remains open.** Validate physical multi-monitor behavior, high contrast, Wayland, macOS, ARM64 and accessibility on their actual environments. Hosted checks and native macOS work are deferred at the owner's request. Phase 2 has not started.
+
+### Local performance follow-up
+
+The [allocation and rendering review](PERFORMANCE.md#phase-1-renderer-and-allocation-review) compares six Windows backend requests, three Linux requests and alternate builds. Total resident memory on the unrestricted shell remained above 80 MB on each host. DX12-only and the experimental DX12-first policy each measured below 80 MB on an empty Home tab on Windows. Neither has a medium-folder measurement. The latter selected software rendering, changed pixels, slowed repeated input and passed only the tested fallback cases. It remains a private experiment. The [Linux investigation](LINUX_PROFILING.md) also records two unresolved shutdown failures. No code from these experiments was promoted to the product.
+
+In the [last interleaved Windows test](RENDERER_EXPERIMENTS.md#interleaved-windows-comparison), every warm launch missed 300 ms. On the unmodified release the p50 / p95 was 376.744 / 547.476 ms. Keep the 300 ms and 80 MB limits unchanged. The cold-session test still requires controlled starts, and the real medium-folder test depends on the directory model. Phase 2, native macOS and hosted verification remain on hold. See the [diagnostic security review](SECURITY.md#phase-1-profiling-review).
 
 ## Phase 0 review record
 

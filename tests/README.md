@@ -117,6 +117,34 @@ Linux x64 ran under Ubuntu 26.04 in WSL2, using a fresh Xvfb and software render
 
 A dash means the combination was not run. Each shell run reports a fresh folder under the Cargo target directory. The platform prefix is `windows-` or `linux-`, followed by `x64.png` for light, `dark.png`, `tabs.png`, `hidden-nav.png` and `details.png`. The optional Windows image is `windows-taskbar.png`. See the [evidence manifest](../docs/screenshots/EVIDENCE_MANIFEST.md) for retained images. These results do not establish hosted CI, native macOS, Wayland or physical multi-monitor coverage.
 
+## Local Phase 1 performance tests
+
+Run the [Windows allocation profile](../docs/WINDOWS_ALLOCATIONS.md#reproduce) and the [Linux experiments](../docs/LINUX_PROFILING.md) on the stated platforms. The [Windows renderer lab](../docs/RENDERER_EXPERIMENTS.md) needs a trusted, private checkout, Cargo's populated dependency cache, Git, Rust 1.101.0, Python 3.11+ and PowerShell 7.3+ on a native x64 desktop. Use 96 DPI and enough room for 1120 × 720. Keep the desktop idle and use only the releases you built. No process attachment, global environment changes, cold-cache simulation or working-set trimming is required.
+
+Run the Windows experiments serially after compilation. The scripts create exclusive directories under `target`. Start with fresh destinations. Use a separate clean workspace to repeat a build without disturbing evidence. The counter build alone can fetch its [pinned test dependency](../docs/DEPENDENCIES_AND_LICENSES.md#phase-1-local-diagnostics). The renderer builds use frozen input. Do not package these files.
+
+```powershell
+python -I scripts/build-release.py
+python -I -B tests/diagnostics/test_probes.py
+python -I -B tests/diagnostics/build.py
+python -I -B tests/diagnostics/renderer.py control
+python -I -B tests/diagnostics/renderer.py memory
+python -I -B tests/diagnostics/renderer.py deferred
+
+pwsh -NoProfile -File tests/diagnostics/windows.ps1 -Mode allocations
+pwsh -NoProfile -File tests/diagnostics/windows.ps1 -Mode interactive
+pwsh -NoProfile -File tests/diagnostics/windows.ps1 -Mode transitions
+python -I -B tests/diagnostics/pair.py residency
+python -I -B tests/diagnostics/pair.py visual
+python -I -B tests/diagnostics/pair.py transitions
+python -I -B tests/diagnostics/pair.py interactive
+python -I -B tests/diagnostics/recovery.py
+```
+
+The PowerShell commands emit JSON. The paired tests stage trusted release and test files in private subdirectories, reject 14 malformed CLI inputs per build, then write `target/pair-<mode>/report.json`. The recovery test writes `target/pair-deferred/report.json`. The nine-view shell checks save local captures in ignored output directories. Keep the System preference capture private. The [offline RGB comparison](diagnostics/windows_visual.ps1) accepts capture directory leaf names under `target`. Its optional `-RequireIdentical` fails on any changed RGB channel. All differences count, including hover transitions.
+
+After the [Windows size builds](../docs/WINDOWS_ALLOCATIONS.md#windows-release-size-experiment), verify the six expected executable hashes against the trusted build records. Run `pwsh -NoProfile -File tests/diagnostics/windows.ps1 -Mode matched` with no builds or other tests running. This measures 20 rotated blocks of eight treatments and rechecks image identity for drift. Do not substitute any warm sample, draw callback or empty Home measurement for the cold or medium-folder acceptance tests.
+
 ## Adapter, fixture and shell state coverage
 
 ```powershell
