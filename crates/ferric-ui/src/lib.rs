@@ -1,14 +1,18 @@
 //! Native WarpUI shell. Only typed local intents reach a view. No filesystem access.
 mod assets;
+mod browse;
 mod en;
 mod layout;
 mod paint;
 
 pub use assets::Art;
 pub use en::USAGE;
-use ferric_core::{CloseResult, Place, Tabs};
+use ferric_core::{CloseResult, Place, Reader, Tabs};
 use ferric_settings::Theme;
-use std::{cell::RefCell, collections::HashMap};
+use std::{
+    cell::{Cell, RefCell},
+    collections::HashMap,
+};
 use warpui_core::{
     AddWindowOptions, AppContext, Element, Entity, SingletonEntity, TypedActionView, View,
     ViewContext, WindowId,
@@ -79,6 +83,10 @@ enum Action {
     Back,
     Forward,
     Up,
+    Refresh,
+    Row(u64, usize),
+    Page(bool),
+    Wheel(bool),
     ToggleNav,
     ToggleDetails,
     ToggleView,
@@ -106,6 +114,9 @@ const BINDINGS: &[(&str, Action)] = &[
     ("cmdorctrl-b", Action::ToggleNav),
     ("alt-shift-P", Action::ToggleDetails),
     ("cmdorctrl-shift-L", Action::CycleTheme),
+    ("f5", Action::Refresh),
+    ("pageup", Action::Page(true)),
+    ("pagedown", Action::Page(false)),
     ("f6", Action::Focus),
     ("up", Action::MoveFocus(true)),
     ("down", Action::MoveFocus(false)),
@@ -130,7 +141,7 @@ pub fn appearance_changed(app: &mut AppContext) {
     }
 }
 
-pub fn open(app: &mut AppContext, theme: Theme) -> Result<(), MissingFont> {
+pub fn open(app: &mut AppContext, theme: Theme, reader: Reader) -> Result<(), MissingFont> {
     let font = Cache::handle(app).update(app, |cache, _| {
         find_font(|name| cache.get_or_load_system_font(name).ok())
     })?;
@@ -160,6 +171,9 @@ pub fn open(app: &mut AppContext, theme: Theme) -> Result<(), MissingFont> {
                 theme,
                 system_dark,
                 tabs: Tabs::default(),
+                reader,
+                listing: browse::Listing::default(),
+                visible: Cell::new(1),
                 nav: true,
                 details: false,
                 list: false,
@@ -240,6 +254,9 @@ struct Shell {
     id: WindowId,
     font: FamilyId,
     tabs: Tabs,
+    reader: Reader,
+    listing: browse::Listing,
+    visible: Cell<usize>,
     theme: Theme,
     system_dark: bool,
     nav: bool,
@@ -288,6 +305,8 @@ impl TypedActionView for Shell {
             CloseActive => Close(self.tabs.selected()),
             other => other,
         };
+        let previous = self.tabs.current().location().clone();
+        let tab = self.tabs.selected();
         if !matches!(action, Focus | MoveFocus(_) | Activate) {
             self.focused = None;
         }
@@ -307,7 +326,19 @@ impl TypedActionView for Shell {
             Visit(place) | Shortcut(place) => self.tabs.current_mut().visit(place),
             Back => self.tabs.current_mut().back(),
             Forward => self.tabs.current_mut().forward(),
-            Up => self.tabs.current_mut().visit(Place::Home),
+            Up => self.tabs.current_mut().navigate(previous.up()),
+            Refresh => {}
+            Page(back) => self.listing.scroll(back, self.visible.get()),
+            Wheel(back) => {
+                if back || self.listing.first + self.visible.get() < self.listing.rows.len() {
+                    self.listing.scroll(back, 1);
+                }
+            }
+            Row(generation, i) => {
+                if let Some(next) = self.listing.activate(generation, i, &previous) {
+                    self.tabs.current_mut().navigate(next);
+                }
+            }
             ToggleNav => self.nav = !self.nav,
             ToggleDetails => self.details = !self.details,
             ToggleView => self.list = !self.list,
@@ -322,19 +353,51 @@ impl TypedActionView for Shell {
                     Place::NAVIGATION.iter().position(|&p| p == self.place())
                 };
             }
+            MoveFocus(back) if self.focused.is_none() && !self.listing.rows.is_empty() => {
+                let state = &mut self.listing;
+                let i = match (state.selected, back) {
+                    (None, _) => state.first,
+                    (Some(i), true) => i.saturating_sub(1),
+                    (Some(i), false) => (i + 1).min(state.rows.len() - 1),
+                };
+                state.selected = Some(i);
+                state.first = state
+                    .first
+                    .clamp((i + 1).saturating_sub(self.visible.get()), i);
+            }
             MoveFocus(reverse) => self.move_focus(reverse),
             Activate => {
                 if let Some(&place) = self.focused.and_then(|i| Place::NAVIGATION.get(i)) {
                     self.tabs.current_mut().visit(place);
+                    self.focused = None;
+                } else if let Some(next) = self
+                    .listing
+                    .selected()
+                    .and_then(|entry| previous.enter(entry))
+                {
+                    self.tabs.current_mut().navigate(next);
                 }
             }
-            Escape => self.focused = None,
+            Escape => {
+                self.focused = None;
+                self.listing.selected = None;
+            }
             Minimize => ctx.minimize_window(),
             Maximize => ctx.toggle_maximized_window(),
             Quit => {
                 ctx.close_window();
                 return;
             }
+        }
+        let changed_tab = match action {
+            Close(i) => i == tab,
+            _ => tab != self.tabs.selected(),
+        };
+        if changed_tab
+            || previous != *self.tabs.current().location()
+            || matches!(action, Refresh | Shortcut(_) | Visit(_))
+        {
+            self.reload(ctx);
         }
         ctx.notify();
     }
@@ -345,7 +408,7 @@ impl View for Shell {
         "FerricShell"
     }
 
-    /// Only visible tabs, fixed navigation rows and at most six shortcuts are laid out.
+    /// O(visible rows + visible tabs). No offscreen entries are shaped or drawn.
     fn render(&self, app: &AppContext) -> Box<dyn Element> {
         let window = app.windows().platform_window(self.id);
         let mut native = cfg!(target_os = "macos");

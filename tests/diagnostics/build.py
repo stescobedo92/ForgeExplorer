@@ -38,6 +38,8 @@ def edit(name, replacements, source=SOURCE):
 
 def stage_source(probe):
     """Copy tracked build inputs only, never the development output tree."""
+    verify_vendor = runpy.run_path(str(ROOT / "tests/check_vendor.py"))["verify_vendor"]
+    verify_vendor()
     check_path(ROOT / "target")
     probe.mkdir()
     check_path(probe)
@@ -45,7 +47,7 @@ def stage_source(probe):
     source.mkdir()
     inputs = subprocess.check_output(
         ["git", "ls-files", "-z", "--", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml",
-         "assets", "crates", "support", "scripts/fixtures.rs"], cwd=ROOT
+         "assets", "crates", "support", "vendor/warpui", "scripts/fixtures.rs"], cwd=ROOT
     ).split(b"\0")
     for entry in filter(None, inputs):
         rel = Path(os.fsdecode(entry))
@@ -63,6 +65,7 @@ def stage_source(probe):
         with output.open("xb") as stream:
             stream.write(src.read_bytes())
 
+    verify_vendor(source)
     return source
 
 

@@ -1,14 +1,20 @@
 """Check Cargo's all-target graph and exercise policy failures without editing files."""
 
+import hashlib
 import json
 import re
+import runpy
 import subprocess
+import tomllib
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REV = "1ee63fe1878495b0a28875e95e1531d5cbb349a5"
-WARP = f"git+https://github.com/warpdotdev/warp.git?rev={REV}#{REV}"
+VENDOR = runpy.run_path(str(ROOT / "tests/check_vendor.py"))
+REV = VENDOR["REV"]
+REMOTE = "https://github.com/warpdotdev/warp.git"
+WARP = f"git+{REMOTE}?rev={REV}#{REV}"
+GRAPH_SHA256 = "d4d9c0aeaeb271f0aea1ef668246d8b5626c98d976a165bad2962f8af3f6df78"
 REGISTRY = "registry+https://github.com/rust-lang/crates.io-index"
 FIRST_PARTY = "LicenseRef-Ferric-Proprietary"
 FORK = re.compile(
@@ -34,8 +40,52 @@ def check_heapless(version):
     )
 
 
+def check_manifest(manifest):
+    """A path patch hides the original git declaration from resolved metadata."""
+    workspace = manifest["workspace"]
+    for name in UI:
+        pin = workspace["dependencies"][name]
+        require(
+            pin == {"git": REMOTE, "rev": REV, "default-features": False},
+            f"unexpected Warp declaration for {name}",
+        )
+    require(
+        manifest["patch"][REMOTE].get("warpui") == {"path": "vendor/warpui"}
+        and "vendor/warpui" in workspace.get("exclude", []),
+        "unexpected WarpUI patch",
+    )
+
+
+def graph_digest(packages, nodes):
+    """Canonicalize identities, features, aliases, dependency kinds and target conditions.
+
+    O((packages + edges) log(packages + edges)). The one reviewed vendor directory
+    is checked separately before substituting its upstream ID for comparisons.
+    """
+    identities = {
+        key: (
+            p["name"], p["version"], p["license"],
+            WARP if p["name"] == "warpui" else p["source"],
+        )
+        for key, p in packages.items()
+    }
+    require(len(set(identities.values())) == len(identities), "ambiguous package identity")
+    records = []
+    for key, node in nodes.items():
+        require(
+            set(node["dependencies"]) == {dep["pkg"] for dep in node["deps"]},
+            "inconsistent dependency edges",
+        )
+        edges = []
+        for dep in node["deps"]:
+            kinds = sorted(json.dumps(kind, sort_keys=True) for kind in dep["dep_kinds"])
+            edges.append((dep["name"], identities[dep["pkg"]], kinds))
+        records.append((identities[key], sorted(node["features"]), sorted(edges)))
+    return hashlib.sha256(json.dumps(sorted(records), separators=(",", ":")).encode()).hexdigest()
+
+
 def check_graph(packages, nodes, members):
-    """O(packages + edges). Follow Cargo IDs even if a dependency was renamed."""
+    """Follow Cargo IDs even if a dependency was renamed, then verify the full graph."""
     require(packages.keys() == nodes.keys(), "incomplete resolution")
     local = {}
     ui = {}
@@ -44,15 +94,27 @@ def check_graph(packages, nodes, members):
         source = package["source"]
         license_id = package["license"]
         require(license_id and "AGPL" not in license_id.upper(), f"license rejected for {name}")
-        if source is None:
+        if source is None and name not in UI:
             require(license_id == FIRST_PARTY, f"incorrect local license for {name}")
         else:
             require(FIRST_PARTY.lower() not in license_id.lower(), "external use of local license")
         require(all(dep in nodes for dep in nodes[key]["dependencies"]), "unknown dependency")
 
         if name in UI or source == WARP:
-            require(name in UI and source == WARP, "unexpected Warp package or revision")
+            require(
+                (name == "warpui_core" and source == WARP)
+                or (name == "warpui" and source is None),
+                "unexpected Warp package or revision",
+            )
             require(name not in ui and license_id == "MIT", "expected one MIT copy per UI crate")
+            if name == "warpui":
+                manifest = Path(package["manifest_path"])
+                require(
+                    key not in members and package["publish"] == []
+                    and manifest == ROOT / "vendor/warpui/Cargo.toml"
+                    and manifest.resolve(strict=True) == manifest,
+                    "misplaced or publishable vendor package",
+                )
             require(nodes[key]["features"] == [], f"unreviewed features on {name}")
             ui[name] = key
         elif source is None:
@@ -75,13 +137,15 @@ def check_graph(packages, nodes, members):
                 check_heapless(package["version"])
 
     require(ui.keys() == UI, "missing WarpUI crate")
+    require(set(local.values()) == members, "unexpected workspace members")
     require(
         ADAPTERS | {"rstar", "ferric-app", "ferric-ui"} <= local.keys(),
         "missing local adapter or application crate",
     )
     ids = local | ui
     for name, required in {
-        "ferric-app": {"ferric-ui", "warpui"},
+        "ferric-app": {"ferric-core", "ferric-fs", "ferric-ui", "warpui"},
+        "ferric-fs": {"ferric-core", "ferric-platform"},
         "ferric-ui": {"warpui_core"},
         "warpui": {"warpui_core", "command", "markdown_parser", "sum_tree", "warp_errors"},
         "warpui_core": (ADAPTERS - {"command"}) | {"rstar"},
@@ -91,11 +155,15 @@ def check_graph(packages, nodes, members):
             {ids[dep] for dep in required} <= set(dependencies),
             f"unexpected dependency wiring for {name}",
         )
+    require(graph_digest(packages, nodes) == GRAPH_SHA256, "unreviewed dependency graph")
 
 
 class WarpBoundary(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        VENDOR["verify_vendor"]()
+        cls.manifest = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
+        check_manifest(cls.manifest)
         result = subprocess.run(
             ["cargo", "metadata", "--locked", "--format-version", "1"],
             cwd=ROOT, stdout=subprocess.PIPE, timeout=300, check=True,
@@ -124,6 +192,39 @@ class WarpBoundary(unittest.TestCase):
         self.reject("tracing", "unexpected Warp", source=WARP)
         self.reject("tracing", "unapproved dependency source", source=WARP.replace(".git", ""))
 
+    def test_original_declarations_survive_the_patch(self):
+        for name in sorted(UI):
+            workspace = self.manifest["workspace"]
+            old = workspace["dependencies"]
+            deps = old | {name: old[name] | {"rev": "0" * 40}}
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "Warp declaration"):
+                check_manifest(self.manifest | {"workspace": workspace | {"dependencies": deps}})
+        with self.assertRaisesRegex(ValueError, "WarpUI patch"):
+            check_manifest(self.manifest | {"patch": {REMOTE: {"warpui": {"path": "other"}}}})
+
+    def test_only_reviewed_local_mit_renderer_is_accepted(self):
+        self.reject("warpui", "unexpected Warp", source=WARP)
+        self.reject("warpui", "one MIT copy", license="Apache-2.0")
+        self.reject("warpui", "misplaced", manifest_path=str(ROOT / "Cargo.toml"))
+        self.reject("warpui", "publishable", publish=None)
+        key = next(k for k, p in self.packages.items() if p["name"] == "warpui")
+        with self.assertRaisesRegex(ValueError, "misplaced"):
+            check_graph(self.packages, self.nodes, self.members | {key})
+
+    def test_transitive_drift(self):
+        self.reject("tracing", "unreviewed dependency graph", version="0.0.0")
+        package = next(k for k, p in self.packages.items() if p["name"] == "warpui")
+        first, *rest = self.nodes[package]["deps"]
+        for change in (
+            {"name": "unexpected_alias"},
+            {"dep_kinds": [{"kind": "build", "target": None}]},
+            {"dep_kinds": [{"kind": None, "target": "cfg(windows)"}]},
+        ):
+            with self.subTest(change=change):
+                self.reject(
+                    "warpui", "unreviewed dependency graph", node=True, deps=[first | change, *rest]
+                )
+
     def test_incomplete_graph(self):
         with self.assertRaisesRegex(ValueError, "incomplete resolution"):
             check_graph(self.packages, {}, self.members)
@@ -140,7 +241,9 @@ class WarpBoundary(unittest.TestCase):
 
     def test_telemetry_cannot_be_enabled(self):
         for name in UI:
-            self.reject(name, "unreviewed features", node=True, features=["log_named_telemetry_events"])
+            self.reject(
+                name, "unreviewed features", node=True, features=["log_named_telemetry_events"]
+            )
 
     def test_adapters_are_local_and_used(self):
         self.reject("command", "external adapter", source=REGISTRY, license="MIT")

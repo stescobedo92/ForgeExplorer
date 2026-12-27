@@ -15,7 +15,7 @@ ROOT = BUILD["ROOT"]
 POLICY = runpy.run_path(str(ROOT / "tests/check_warp.py"))
 REV = POLICY["REV"]
 WARP = POLICY["WARP"]
-RESOURCE = "renderer/src/rendering/wgpu/resources.rs"
+RESOURCE = "vendor/warpui/src/rendering/wgpu/resources.rs"
 
 
 def digest(data):
@@ -121,26 +121,17 @@ def prepare(probe, variant):
     packages = {p["id"]: p for p in original["packages"]}
     POLICY["check_graph"](packages, {n["id"]: n for n in original["resolve"]["nodes"]},
                           set(original["workspace_members"]))
-    package, = (p for p in packages.values() if p["name"] == "warpui")
     source = BUILD["stage_source"](probe)
-    renderer = source / "renderer"
-    renderer.mkdir()
-    tree = extract(Path(package["manifest_path"]).parents[2], renderer)
-    normalized = manifest(package)
-    with (renderer / "Cargo.toml").open("xb") as stream:
-        stream.write(normalized)
+    renderer = source / "vendor/warpui"
+    tree = POLICY["VENDOR"]["verify_vendor"](source)
+    normalized = (renderer / "Cargo.toml").read_bytes()
     edit = BUILD["edit"]
-    pin = 'warpui = { git = "https://github.com/warpdotdev/warp.git", rev = "' + REV + '"'
-    edit("Cargo.toml", [("[workspace]\n", '[workspace]\nexclude = ["renderer"]\n'),
-                        (pin, 'warpui = { path = "renderer"')], source)
-    header = 'name = "warpui"\nversion = "0.0.0"\n'
-    edit("Cargo.lock", [(header + f'source = "{WARP}"\n', header)], source)
     before = digest((source / RESOURCE).read_bytes())
     if variant in ("memory", "deferred"):
-        field = "            required_limits: limits,\n"
-        edit(RESOURCE, [(field + "            ..Default::default()",
-                         field + "            memory_hints: wgpu::MemoryHints::MemoryUsage,\n"
-                         "            ..Default::default()")], source)
+        edit(RESOURCE, [
+            ("            memory_hints,\n", "            memory_hints: wgpu::MemoryHints::MemoryUsage,\n"),
+            ("let memory_hints = if info.backend", "let _fallback_hint = if info.backend"),
+        ], source)
     changes = {}
     if variant == "deferred":
         changes["deferred"] = runpy.run_path(str(HERE / "deferred.py"))["apply"](edit, source)

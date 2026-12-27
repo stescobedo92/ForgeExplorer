@@ -195,12 +195,32 @@ def check_shell(server, app, window, scale, images, theme):
     check("home", ("l", X.ControlMask | X.ShiftMask), palette="dark")
 
 
+def fixture_home(root):
+    """Use only a private, local fixture for all shell navigation screenshots."""
+    home = Path(root)
+    config = home / ".config"
+    config.mkdir(mode=0o700)
+    desktop = home / "Desktop"
+    desktop.mkdir(mode=0o700)
+    (desktop / "Projects").mkdir()
+    for name in ("Notes.txt", "Checklist.md", "Map.png", "Projects/Readme.md"):
+        (desktop / name).touch()
+    (config / "user-dirs.dirs").write_text('XDG_DESKTOP_DIR="$HOME/Desktop"\n', encoding="ascii")
+    return {"HOME": str(home), "XDG_CONFIG_HOME": str(config)}
+
+
 def smoke(*, shell=False, scale=100, debug=False):
+    with tempfile.TemporaryDirectory(prefix="ferric-home-") as home:
+        _smoke(shell, scale, debug, fixture_home(home))
+
+
+def _smoke(shell, scale, debug, fixture):
     binary = TARGET / "debug" / "ferric-app" if debug else BINARY
     if not binary.is_file() or binary.is_symlink() or not binary.stat().st_size:
         raise RuntimeError("Build a regular application executable first")
     env = os.environ.copy()
     env.pop("WAYLAND_DISPLAY", None)
+    env.update(fixture)
     images = {}
     require_xvfb()
     server = display.Display()

@@ -34,8 +34,11 @@ fn main() -> TerminationResult {
         builder
     };
     builder.run(move |app| {
-        if let Err(error) = ferric_ui::open(app, theme) {
-            // Fail before acquiring a window, workers, or persistent state.
+        let reader: ferric_core::Reader = ferric_fs::list;
+        if let Err(error) = ferric_ui::open(app, theme, reader) {
+            // AppBuilder may have begun probing the driver before the font check.
+            #[cfg(any(windows, target_os = "linux"))]
+            warpui::rendering::wgpu::finish_initialization();
             let _ = writeln!(std::io::stderr(), "{error}");
             std::process::exit(1);
         }

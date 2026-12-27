@@ -9,6 +9,13 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[dependencies]
+ferric-core = { path = "../ferric-core" }
+ferric-platform = { path = "../ferric-platform" }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { version = "1.1.7", features = ["fs"] }
+
 [[example]]
 name = "fixtures"
 path = "../../scripts/fixtures.rs"

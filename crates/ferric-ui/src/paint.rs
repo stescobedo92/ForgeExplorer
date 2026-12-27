@@ -1,4 +1,5 @@
 //! WarpUI shell elements. Reuse mouse handles across renders and cache artwork by size.
+mod listing;
 use super::{
     Action, Shell, en,
     layout::{Layout, visible_tabs},
@@ -191,7 +192,7 @@ impl Frame<'_> {
             .with_selectable(false)
             .finish()
     }
-    fn strong(&self, s: &'static str, px: f32, color: Color) -> Node {
+    fn strong(&self, s: impl Into<Cow<'static, str>>, px: f32, color: Color) -> Node {
         Text::new_inline(s, self.shell.font, px)
             .with_color(color)
             .with_selectable(false)
@@ -258,7 +259,11 @@ impl Frame<'_> {
                 ));
             }
             if text_room >= 108. || (text_room >= 78. && place == Place::Home) {
-                content.add_child(self.strong(en::title(place), 13., p.text));
+                content.add_child(self.strong(
+                    listing::title(self.shell.tabs.entries()[index].location(), text_room - 45.),
+                    13.,
+                    p.text,
+                ));
             }
             let content = Container::new(content.finish())
                 .with_padding_left(12.)
@@ -374,14 +379,18 @@ impl Frame<'_> {
         let mut path = row(10.).with_main_axis_size(MainAxisSize::Max);
         path.add_child(icon(en::glyph(place), 18., p.accent));
         if w > 310. {
-            path.add_child(self.strong(en::title(place), 14., p.text));
+            path.add_child(self.strong(listing::address(t.location(), w), 14., p.text));
         }
         if w > 490. {
             path.add_child(icon("glyphs/chevron-right.svg", 15., p.secondary));
         }
         path.add_child(space());
         if w > 450. {
-            path.add_child(icon("glyphs/refresh.svg", 16., p.faint));
+            if t.location().browsable() {
+                path.add_child(self.button(Action::Refresh, "glyphs/refresh.svg", false, true));
+            } else {
+                path.add_child(icon("glyphs/refresh.svg", 16., p.faint));
+            }
         }
         let field = |node| {
             surface(node, p.rail, 7.)
@@ -757,6 +766,9 @@ impl Frame<'_> {
     fn details(&self) -> Node {
         let p = self.p;
         let place = self.shell.place();
+        if let Some(entry) = self.shell.listing.selected() {
+            return self.entry_details(entry);
+        }
         let mut panel = column(18.);
         panel.add_child(self.strong(en::DETAILS, 16., p.text));
         if !self.layout.tiny {
@@ -799,6 +811,8 @@ impl Frame<'_> {
         if self.layout.content > 1. {
             let page = if self.shell.place() == Place::Home {
                 self.home()
+            } else if self.shell.tabs.current().location().browsable() {
+                self.listing()
             } else {
                 self.placeholder()
             };
@@ -819,9 +833,17 @@ impl Frame<'_> {
             Theme::Dark => "glyphs/moon.svg",
         };
         let label = if s.place() == Place::Home {
-            en::SHORTCUTS
+            Cow::Borrowed(en::SHORTCUTS)
+        } else if s.tabs.current().location().browsable() {
+            if s.listing.loading {
+                Cow::Borrowed(en::LOADING)
+            } else if s.listing.error.is_some() && !s.listing.rows.is_empty() {
+                Cow::Borrowed(en::PARTIAL)
+            } else {
+                Cow::Owned(en::count(s.listing.rows.len()))
+            }
         } else {
-            en::NONE
+            Cow::Borrowed(en::NONE)
         };
         let mut line = row(12.).with_main_axis_size(MainAxisSize::Max);
         line.add_child(self.text(label, 12., p.secondary));

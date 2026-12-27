@@ -1302,6 +1302,8 @@ dependencies = [
 name = "ferric-app"
 version = "0.1.0"
 dependencies = [
+ "ferric-core",
+ "ferric-fs",
  "ferric-settings",
  "ferric-ui",
  "find-msvc-tools",
@@ -1315,6 +1317,11 @@ version = "0.1.0"
 [[package]]
 name = "ferric-fs"
 version = "0.1.0"
+dependencies = [
+ "ferric-core",
+ "ferric-platform",
+ "rustix 1.1.7",
+]
 
 [[package]]
 name = "ferric-ops"
@@ -1324,6 +1331,7 @@ version = "0.1.0"
 name = "ferric-platform"
 version = "0.1.0"
 dependencies = [
+ "rustix 1.1.7",
  "x11rb",
 ]
 
@@ -4853,7 +4861,6 @@ version = "0.1.0"
 [[package]]
 name = "warpui"
 version = "0.0.0"
-source = "git+https://github.com/warpdotdev/warp.git?rev=1ee63fe1878495b0a28875e95e1531d5cbb349a5#1ee63fe1878495b0a28875e95e1531d5cbb349a5"
 dependencies = [
  "anyhow",
  "arboard",

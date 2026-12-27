@@ -1,5 +1,5 @@
 //! English source catalogue. Places have stable, language-independent identities.
-use ferric_core::Place;
+use ferric_core::{EntryKind, Place, ReadError};
 use ferric_settings::Theme;
 
 pub const TITLE: &str = "Ferric Files";
@@ -17,7 +17,44 @@ pub const QUICK: &str = "Quick access";
 pub const RECENT: &str = "Recent";
 pub const EMPTY: &str = "No recent files";
 pub const EMPTY_HINT: &str = "Files you open will appear here.";
-pub const PREVIEW: &str = "Folder browsing is not available yet.";
+pub const PREVIEW: &str = "Deleted items are not available yet.";
+pub const NAME: &str = "Name";
+pub const DRIVES: &str = "Devices and drives";
+pub const EMPTY_FOLDER: &str = "This folder is empty";
+pub const EMPTY_DRIVES: &str = "No local drives available";
+pub const LOADING: &str = "Loading…";
+pub const REFRESH: &str = "Refresh";
+pub const PARTIAL: &str = "Showing a partial list";
+pub const LOCAL_DISK: &str = "Local disk";
+
+pub fn kind(kind: EntryKind) -> &'static str {
+    match kind {
+        EntryKind::Drive => "Drive",
+        EntryKind::Folder => "File folder",
+        EntryKind::File => "File",
+        EntryKind::Link => "Link",
+        EntryKind::Other => "Other",
+    }
+}
+
+pub fn read_error(error: ReadError) -> &'static str {
+    match error {
+        ReadError::Denied => "Check folder permissions or choose a local folder.",
+        ReadError::Missing => "Check that the folder or drive is still available.",
+        ReadError::Limit => "Listing limit reached. Choose a smaller folder.",
+        ReadError::Unavailable | ReadError::Cancelled => {
+            "Cannot read this location. Try refreshing."
+        }
+    }
+}
+
+pub fn count(n: usize) -> String {
+    if n == 1 {
+        "1 item".into()
+    } else {
+        format!("{n} items")
+    }
+}
 pub const PREVIEW_NETWORK: &str = "Network browsing is not available yet.";
 pub const HOME_LINK: &str = "Back to Home";
 pub const TYPE: &str = "Type";

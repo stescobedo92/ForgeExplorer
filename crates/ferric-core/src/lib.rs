@@ -1,6 +1,8 @@
 //! Pure window and tab state. Launching the shell never resolves a path.
 //! Section names below are destinations in the UI, not permission to read a directory.
 
+mod listing;
+pub use listing::{Entries, Entry, EntryKind, Location, ReadError, Reader};
 use std::collections::VecDeque;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -44,14 +46,17 @@ impl Place {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Tab {
-    current: Place,
-    back: VecDeque<Place>,
-    forward: VecDeque<Place>,
+    current: Location,
+    back: VecDeque<Location>,
+    forward: VecDeque<Location>,
 }
 
 impl Tab {
     pub fn place(&self) -> Place {
-        self.current
+        self.current.place()
+    }
+    pub fn location(&self) -> &Location {
+        &self.current
     }
     pub fn can_go_back(&self) -> bool {
         !self.back.is_empty()
@@ -62,9 +67,14 @@ impl Tab {
 
     /// O(1) amortized. Only commit an actual change and discard stale forward history.
     pub fn visit(&mut self, next: Place) {
+        self.navigate(Location::section(next));
+    }
+
+    /// O(path length) for a path comparison. History shares immutable path buffers.
+    pub fn navigate(&mut self, next: Location) {
         if self.current != next {
-            self.back.push_back(self.current);
-            self.current = next;
+            self.back
+                .push_back(std::mem::replace(&mut self.current, next));
             self.forward.clear();
         }
     }
@@ -72,16 +82,16 @@ impl Tab {
     /// O(1) amortized. Preserve forward history until the next new destination.
     pub fn back(&mut self) {
         if let Some(prev) = self.back.pop_back() {
-            self.forward.push_back(self.current);
-            self.current = prev;
+            self.forward
+                .push_back(std::mem::replace(&mut self.current, prev));
         }
     }
 
     /// O(1) amortized.
     pub fn forward(&mut self) {
         if let Some(next) = self.forward.pop_back() {
-            self.back.push_back(self.current);
-            self.current = next;
+            self.back
+                .push_back(std::mem::replace(&mut self.current, next));
         }
     }
 }
@@ -127,7 +137,7 @@ impl Tabs {
     pub fn open(&mut self, place: Place) {
         self.active = self.entries.len();
         self.entries.push(Tab {
-            current: place,
+            current: Location::section(place),
             ..Default::default()
         });
     }

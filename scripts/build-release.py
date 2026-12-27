@@ -1,6 +1,7 @@
 """Build the native Ferric Files executable and check it for local path leaks."""
 
 import json
+import runpy
 import os
 from pathlib import Path
 import subprocess
@@ -73,6 +74,7 @@ def check_bytes(data, paths):
 
 
 def main(check_only):
+    runpy.run_path(str(ROOT / "tests/check_vendor.py"))["verify_vendor"]()
     paths = mappings()
     if check_only:
         target = ROOT / os.environ.get("CARGO_TARGET_DIR", "target")

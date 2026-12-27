@@ -1,0 +1,287 @@
+use super::*;
+use ferric_core::{Entry, EntryKind, Location};
+use std::ffi::OsStr;
+use warpui_core::elements::{DispatchEventResult, EventHandler};
+
+/// O(name bytes). Preserve both ends, including a potentially meaningful extension.
+/// The display string is never used as a key or passed to an OS API.
+fn label(name: &OsStr, room: f32) -> String {
+    let chars: Vec<_> = name
+        .to_string_lossy()
+        .chars()
+        .map(|c| {
+            if c.is_control()
+                || matches!(c, '\u{061c}' | '\u{200b}'..='\u{200f}' |
+            '\u{2028}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{feff}')
+            {
+                '�'
+            } else {
+                c
+            }
+        })
+        .collect();
+    let px = if chars.iter().all(char::is_ascii) {
+        9.
+    } else {
+        14.
+    };
+    let max = (room / px).clamp(3., 100.) as usize;
+    if chars.len() <= max {
+        return chars.into_iter().collect();
+    }
+    let end = (max / 2).min(10);
+    chars[..max - end - 1]
+        .iter()
+        .chain([&'…'])
+        .chain(&chars[chars.len() - end..])
+        .collect()
+}
+
+pub(super) fn title(location: &Location, room: f32) -> Cow<'static, str> {
+    if let Some(name) = location.relative().and_then(|p| p.file_name()) {
+        label(name, room).into()
+    } else if let Some(root) = location.drive() {
+        label(root.as_os_str(), room).into()
+    } else {
+        en::title(location.place()).into()
+    }
+}
+
+pub(super) fn address(location: &Location, width: f32) -> Cow<'static, str> {
+    if width < 640. || location.relative().is_none() {
+        return title(location, (width - 285.).max(78.));
+    }
+    let base = location.drive().map_or_else(
+        || en::title(location.place()).into(),
+        |drive| label(drive.as_os_str(), 140.),
+    );
+    let mut text = base;
+    if let Some(path) = location.relative() {
+        for component in path.iter() {
+            text.push_str("  ›  ");
+            text.push_str(&component.to_string_lossy());
+        }
+    }
+    label(OsStr::new(&text), width * 0.72 - 292.).into()
+}
+
+fn glyph(entry: &Entry) -> &'static str {
+    match entry.kind {
+        EntryKind::Folder => "glyphs/folder.svg",
+        EntryKind::Drive => "glyphs/drive.svg",
+        EntryKind::Link => "glyphs/share.svg",
+        EntryKind::File => {
+            let ext = std::path::Path::new(&entry.name)
+                .extension()
+                .and_then(OsStr::to_str)
+                .unwrap_or_default();
+            match ext.to_ascii_lowercase().as_str() {
+                "png" | "jpg" | "jpeg" | "gif" | "svg" | "webp" => "glyphs/image.svg",
+                "txt" | "doc" | "docx" | "pdf" | "md" => "glyphs/document.svg",
+                "wav" | "mp3" | "flac" => "glyphs/audio.svg",
+                "mp4" | "mov" | "mkv" => "glyphs/video.svg",
+                "zip" | "7z" | "tar" | "gz" => "glyphs/archive.svg",
+                "rs" | "json" | "py" | "js" => "glyphs/code.svg",
+                "exe" | "msi" | "bat" | "cmd" | "ps1" | "sh" => "glyphs/executable.svg",
+                _ => "glyphs/file.svg",
+            }
+        }
+        EntryKind::Other => "glyphs/file.svg",
+    }
+}
+
+impl Frame<'_> {
+    pub(super) fn entry_details(&self, entry: &Entry) -> Node {
+        let p = self.p;
+        let mut panel = column(16.);
+        panel.add_child(self.strong(en::DETAILS, 16., p.text));
+        if !self.layout.tiny {
+            panel.add_child(center(icon(glyph(entry), 48., p.accent)));
+        }
+        panel.add_child(center(self.strong(
+            label(&entry.name, self.layout.detail - 46.),
+            14.,
+            p.text,
+        )));
+        panel.add_child(center(self.text(en::kind(entry.kind), 13., p.secondary)));
+        width(
+            self.layout.detail,
+            surface(panel.finish(), p.rail, 0.)
+                .with_uniform_padding(20.)
+                .finish(),
+        )
+    }
+
+    fn entry(&self, index: usize, entry: &Entry, row_h: f32) -> Node {
+        let p = self.p;
+        let kind = entry.kind;
+        let folder = matches!(kind, EntryKind::Drive | EntryKind::Folder);
+        let state = &self.shell.listing;
+        let selected = state.selected == Some(index);
+        self.target(Action::Row(state.generation, index), |over| {
+            let mut line = row(12.).with_main_axis_size(MainAxisSize::Max);
+            let wide = self.layout.content >= 460.;
+            let room = self.layout.content - if wide { 245. } else { 104. };
+            let icon_color = if folder { p.accent } else { p.secondary };
+            line.add_child(icon(glyph(entry), 19., icon_color));
+            let name = if kind == EntryKind::Drive && room >= 210. {
+                format!("{} ({})", en::LOCAL_DISK, label(&entry.name, room - 125.))
+            } else {
+                label(&entry.name, room)
+            };
+            line.add_child(grow(self.text(name, 14., p.text)));
+            if wide {
+                line.add_child(width(120., self.text(en::kind(kind), 13., p.secondary)));
+            }
+            line.add_child(if folder {
+                icon("glyphs/chevron-right.svg", 15., p.secondary)
+            } else {
+                size(15., 1., blank())
+            });
+            let bg = if selected {
+                p.tint
+            } else if over {
+                p.hover
+            } else {
+                clear()
+            };
+            surface(height(row_h, line.finish()), bg, 6.)
+                .with_horizontal_padding(14.)
+                .finish()
+        })
+    }
+
+    /// Render a bounded slice of the active tab. Keep one hit target per visible
+    /// row, invalidating everything outside this viewport even after a resize.
+    pub(super) fn listing(&self) -> Node {
+        let p = self.p;
+        let state = &self.shell.listing;
+        let drives = self.shell.tabs.current().location().drives();
+        if state.rows.is_empty() || (state.error.is_some() && self.layout.height < 240.) {
+            let message = if let Some(error) = state.error {
+                en::read_error(error)
+            } else if state.loading {
+                en::LOADING
+            } else if drives {
+                en::EMPTY_DRIVES
+            } else {
+                en::EMPTY_FOLDER
+            };
+            let mut panel = column(12.);
+            panel.add_child(center(self.text(message, 14., p.secondary)));
+            if !state.loading && self.layout.height >= 240. {
+                panel.add_child(center(self.tool(
+                    Action::Refresh,
+                    "glyphs/refresh.svg",
+                    en::REFRESH,
+                    true,
+                )));
+            }
+            return center(panel.finish());
+        }
+
+        let h = self.layout.height;
+        let row_h = if self.shell.list || self.layout.tiny {
+            30.
+        } else {
+            37.
+        };
+        let header = if h >= 420. {
+            44.
+        } else if h >= 240. {
+            34.
+        } else {
+            0.
+        };
+        let chrome = if h >= 360. {
+            183.
+        } else if h >= 240. {
+            135.
+        } else if h >= 160. {
+            101.
+        } else {
+            45.
+        };
+        let count = ((h - chrome - header) / row_h).floor().clamp(1., 256.) as usize;
+        self.shell.visible.set(count);
+        let start = state.first;
+        let end = (start + count).min(state.rows.len());
+        let range = start..end;
+        self.shell.mouse.borrow_mut().retain(|a, _| match a {
+            Action::Row(g, i) => *g == state.generation && range.contains(i),
+            _ => true,
+        });
+        let mut page = column(0.).with_main_axis_size(MainAxisSize::Max);
+        if header > 0. {
+            let mut bar = row(6.).with_main_axis_size(MainAxisSize::Max);
+            if self.layout.content >= 340. {
+                let heading = if drives { en::DRIVES } else { en::NAME };
+                bar.add_child(self.strong(heading, 13., p.secondary));
+            }
+            bar.add_child(space());
+            if let Some(error) = state.error
+                && self.layout.content >= 660.
+            {
+                bar.add_child(self.text(en::read_error(error), 12., p.secondary));
+            }
+            if state.error.is_none()
+                && self.layout.content >= 460.
+                && start == 0
+                && end == state.rows.len()
+            {
+                bar.add_child(width(147., self.strong(en::TYPE, 13., p.secondary)));
+            }
+            if start > 0 || end < state.rows.len() {
+                if self.layout.content > 215. {
+                    bar.add_child(self.text(
+                        format!("{}–{} / {}", start + 1, end, state.rows.len()),
+                        12.,
+                        p.secondary,
+                    ));
+                }
+                bar.add_child(self.button(Action::Page(true), "glyphs/back.svg", false, start > 0));
+                bar.add_child(self.button(
+                    Action::Page(false),
+                    "glyphs/forward.svg",
+                    false,
+                    end < state.rows.len(),
+                ));
+            }
+            page.add_child(height(
+                header,
+                Container::new(bar.finish())
+                    .with_horizontal_padding(14.)
+                    .finish(),
+            ));
+        }
+        for index in range {
+            page.add_child(self.entry(index, &state.rows[index], row_h));
+        }
+        let body = Container::new(page.finish())
+            .with_horizontal_padding(12.)
+            .finish();
+        EventHandler::new(body)
+            .on_scroll_wheel(|ctx, _, delta, _| {
+                if delta.y() == 0. {
+                    return DispatchEventResult::PropagateToParent;
+                }
+                ctx.dispatch_typed_action(Action::Wheel(delta.y() > 0.));
+                DispatchEventResult::StopPropagation
+            })
+            .finish()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn control_and_bidi_marks_cannot_reorder_the_extension() {
+        assert_eq!(label(OsStr::new("x\u{202e}abc\n.exe"), 500.), "x�abc�.exe");
+        let name = format!("{}界.exe", "a".repeat(300));
+        let short = label(OsStr::new(&name), 160.);
+        assert!(short.contains('…') && short.ends_with(".exe"));
+        assert!(short.chars().count() <= 12);
+    }
+}

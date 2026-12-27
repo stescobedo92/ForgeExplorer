@@ -1,7 +1,7 @@
 # Requires an interactive Windows desktop and python -I scripts/build-release.py.
 # Only the release process launched below receives a close request.
 #Requires -Version 7
-param([switch]$Capture, [switch]$Shell, [switch]$Taskbar, [switch]$DebugBuild, [switch]$HomeLayout)
+param([switch]$Capture, [switch]$Shell, [switch]$Taskbar, [switch]$DebugBuild, [switch]$HomeLayout, [switch]$DriveOverview)
 
 $ErrorActionPreference = 'Stop'
 if (-not $IsWindows) {
@@ -21,6 +21,9 @@ if (($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $file.Length 
     throw 'Expected a nonempty regular executable.'
 }
 
+if ($DriveOverview -and (-not $Shell -or -not $Capture -or $DebugBuild -or $env:CI)) {
+    throw 'Drive picker evidence requires an explicit local shell capture.'
+}
 if ($HomeLayout -and -not $Shell) { throw 'Use -HomeLayout with -Shell.' }
 if ($Taskbar -and (-not $Shell -or -not $Capture -or $DebugBuild -or $env:CI)) {
     throw 'Taskbar capture requires -Shell -Capture on a clean, private local release desktop.'
@@ -98,14 +101,15 @@ function Test-FerricShell {
     # Negative coordinates count from the right or bottom of the client.
     function Assert-FerricFrame {
         param([string]$State, [int]$X, [int]$Y, [string]$Save, [string]$Palette = 'light',
-            [string]$Layout)
+            [string]$Layout, [switch]$ComputerFocus)
+        if ($client.restricted) { throw 'Full client checks may only run on Home.' }
         Assert-FerricWindow $Child $Window
         if ($X -or $Y) {
             $px = [int]($X * $scale)
             $py = [int]($Y * $scale)
             if ($X -lt 0) { $px += $client.width }
             if ($Y -lt 0) { $py += $client.height }
-            [FerricWindowCapture]::Click($Window, $Child.Id, $px, $py)
+            [FerricWindowCapture]::ClickStable($Window, $Child.Id, $px, $py, $dpi, $client.width, $client.height)
         }
         $timer = [Diagnostics.Stopwatch]::StartNew()
         do {
@@ -151,6 +155,21 @@ function Test-FerricShell {
                 if ($Layout -and -not (Test-FerricHomeLayout $frame $Layout)) {
                     $failure = "Home did not reach the expected $Layout layout ($($client.probes))."
                 }
+                if ($ComputerFocus) {
+                    # Still on Home. Require both edges of the dark focus ring
+                    # at This PC before sending any activating click to the rail.
+                    $xEdges = if ($compact) { 10, 50 } else { 13, 203 }
+                    foreach ($edge in $xEdges) {
+                        $found = $false
+                        foreach ($dx in -1..1) {
+                            $ring = $frame.GetPixel([int]($edge * $scale) + $dx, [int]($client.computerY * $scale))
+                            if ($ring.G -ge 170 -and $ring.G - $ring.R -ge 70) { $found = $true }
+                        }
+                        if (!$found) {
+                            $failure = 'This PC keyboard focus was not confirmed on Home.'
+                        }
+                    }
+                }
                 if (-not $failure) {
                     if ($Capture -and $Save) {
                         $stream = [IO.MemoryStream]::new()
@@ -169,6 +188,29 @@ function Test-FerricShell {
         throw $failure
     }
 
+    function Assert-FerricHistory {
+        param([int]$Expected, [int]$ClickX, [int]$ClickY = 72, [switch]$DrivePicker)
+        Assert-FerricWindow $Child $Window
+        if ($DrivePicker -and $client.opened) { throw 'Drive contents must never be captured.' }
+        if ($ClickX) {
+            [FerricWindowCapture]::ClickStable($Window, $Child.Id, [int]($ClickX * $scale),
+                [int]($ClickY * $scale), $dpi, $client.width, $client.height)
+            # Adjacent history entries can share the same enabled controls.
+            Start-Sleep -Milliseconds 150
+        }
+        $timer = [Diagnostics.Stopwatch]::StartNew()
+        do {
+            $task = [FerricWindowCapture]::NavigationBits(
+                $Window, $Child.Id, $dpi, $client.width, $client.height, $DrivePicker.IsPresent)
+            if (!$task.Wait(10000)) { throw 'Toolbar check timed out.' }
+            $bits = $task.Result
+            Assert-FerricWindow $Child $Window
+            if ($bits -eq $Expected) { return }
+            Start-Sleep -Milliseconds 50
+        } while ($timer.ElapsedMilliseconds -lt 5000)
+        throw "Expected navigation flags $Expected, got $bits."
+    }
+
     if ($Theme -eq 'system') {
         $preference = Get-ItemPropertyValue -LiteralPath 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme
         if ($preference -notin 0, 1) { throw 'Unexpected application theme preference.' }
@@ -179,6 +221,58 @@ function Test-FerricShell {
     }
     if ($Theme -eq 'dark') {
         Assert-FerricFrame home -Palette dark -Save dark
+        if ($client.height / $scale -lt 420) {
+            if ($DriveOverview) { throw 'Drive evidence requires a 420-pixel logical client.' }
+            Write-Output 'Drive history requires at least 420 logical pixels of height. Shell checks only.'
+            return
+        }
+        Assert-FerricFrame new-tab 260 22 -Palette dark
+        $compact = $client.height / $scale -lt 690
+        $rail = if ($compact) { 60 } else { 216 }
+        $client.computerY = if ($compact) { 155 + 7.5 * $client.row } else { 539 }
+        # Start on Home and wrap upward through Trash and Network without activating either.
+        [FerricWindowCapture]::PressF6($Window, $Child.Id)
+        foreach ($i in 1..3) { [FerricWindowCapture]::PressUp($Window, $Child.Id) }
+        Assert-FerricFrame new-tab -Palette dark -ComputerFocus
+
+        # Restrict navigation checks to aggregate flags. A separate local opt-in
+        # can save the picker once, before there has been any drive activation.
+        $client.restricted = $true
+        Assert-FerricHistory 0
+        Assert-FerricHistory 13 32 $client.computerY -DrivePicker # Back + Up + drive icon
+        if ($DriveOverview) {
+            if ($client.opened) { throw 'Refusing capture after drive activation.' }
+            $task = [FerricWindowCapture]::ReadBitmap($Window, $Child.Id)
+            if (-not $task.Wait(10000)) { throw 'Drive picker capture timed out.' }
+            $frame = $task.Result
+            try {
+                Assert-FerricWindow $Child $Window
+                $marker = $frame.GetPixel([int](($rail - 17) * $scale), [int]($client.computerY * $scale))
+                if ($frame.Width -ne $client.width -or $frame.Height -ne $client.height -or
+                    ($marker.ToArgb() -band 0xffffff) -ne 0x183e3c) {
+                    throw 'This PC selection changed during capture.'
+                }
+                Assert-FerricHistory 13 -DrivePicker
+                $stream = [IO.MemoryStream]::new()
+                try {
+                    $frame.Save($stream, [Drawing.Imaging.ImageFormat]::Png)
+                    $images['drives'] = $stream.ToArray()
+                }
+                finally { $stream.Dispose() }
+            }
+            finally { $frame.Dispose() }
+        }
+        Assert-FerricHistory 0 142 22                            # First tab stayed at Home
+        Assert-FerricHistory 13 323 22 -DrivePicker              # Second tab retained This PC
+        $client.opened = $true
+        Assert-FerricHistory 5 ($rail + 39) 212                # drive root
+        Assert-FerricHistory 7 68                              # Back to This PC, Forward available
+        Assert-FerricHistory 5 104                             # Forward to root, history exhausted
+        Assert-FerricHistory 5 140                             # Up to This PC
+        Assert-FerricHistory 1 140                             # Up to Home
+        Assert-FerricHistory 7 68                              # Back to This PC
+        Assert-FerricHistory 1 104                             # Forward to Home
+        Write-Output 'PASS. This PC drive navigation, Back, Forward and Up.'
         return
     }
     Assert-FerricFrame home -Save x64
@@ -189,15 +283,9 @@ function Test-FerricShell {
         Assert-FerricWindow $Child $Window
         $images['taskbar'] = $read.Result
     }
-    Assert-FerricFrame new-tab 260 22
-    if ($client.height / $scale -lt 690) {
-        Assert-FerricFrame desktop 32 (155 + $client.row * 1.5) -Save tabs
-    }
-    else {
-        Assert-FerricFrame desktop 80 262 -Save tabs
-    }
+    Assert-FerricFrame new-tab 260 22 -Save tabs
     Assert-FerricFrame home 142 22
-    Assert-FerricFrame desktop 323 22
+    Assert-FerricFrame new-tab 323 22
     Assert-FerricFrame home 424 22
     Assert-FerricFrame hidden-nav 32 72 -Save hidden-nav
     Assert-FerricFrame home 32 72

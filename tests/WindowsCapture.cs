@@ -52,6 +52,12 @@ public static class FerricWindowCapture {
         Post(window, pid, 0x101, 0x75, unchecked((int)0xc0400001));
     }
 
+    public static void PressUp(IntPtr window, uint pid) {
+        // VK_UP, extended scan code E0 48. This moves focus without activating a folder.
+        Post(window, pid, 0x100, 0x26, 0x01480001);
+        Post(window, pid, 0x101, 0x26, unchecked((int)0xc1480001));
+    }
+
     public static void Click(IntPtr window, uint pid, int x, int y) {
         VerifyOwner(window, pid);
         if (!GetClientRect(window, out Rect r) || x < 0 || y < 0 || x >= r.Right || y >= r.Bottom ||
@@ -61,6 +67,13 @@ public static class FerricWindowCapture {
         Post(window, pid, 0x200, 0, point); // WM_MOUSEMOVE
         Post(window, pid, 0x201, 1, point); // WM_LBUTTONDOWN with MK_LBUTTON
         Post(window, pid, 0x202, 0, point); // WM_LBUTTONUP
+    }
+
+    public static void ClickStable(IntPtr window, uint pid, int x, int y, uint dpi, int width, int height) {
+        if (Dpi(window, pid) != dpi || !GetClientRect(window, out Rect r) ||
+            r.Right != width || r.Bottom != height)
+            throw new InvalidOperationException("Click layout changed.");
+        Click(window, pid, x, y);
     }
 
     public static void VerifyIcons(IntPtr window, uint pid, string ico) {
@@ -89,12 +102,17 @@ public static class FerricWindowCapture {
 
     // PrintWindow is synchronous. The worker owns the DC until the call returns,
     // even if the harness times out and terminates its unresponsive child.
-    private static Bitmap Capture(IntPtr window, uint pid, int maxWidth, int maxHeight) {
+    private static Bitmap Capture(IntPtr window, uint pid, int maxWidth, int maxHeight,
+                                  int clipWidth = 0, int clipHeight = 0) {
         VerifyOwner(window, pid);
         if (!GetClientRect(window, out Rect r) || r.Left != 0 || r.Top != 0 ||
             r.Right < 300 || r.Right > maxWidth || r.Bottom < 200 || r.Bottom > maxHeight)
             throw new InvalidOperationException("Unexpected client bounds.");
-        var image = new Bitmap(r.Right, r.Bottom, PixelFormat.Format24bppRgb);
+        // The destination DC itself is bounded. Never take a full image and crop it.
+        if (clipWidth > r.Right || clipHeight > r.Bottom)
+            throw new InvalidOperationException("Clip outside the application client.");
+        var image = new Bitmap(clipWidth == 0 ? r.Right : clipWidth,
+                               clipHeight == 0 ? r.Bottom : clipHeight, PixelFormat.Format24bppRgb);
         try {
             using var graphics = Graphics.FromImage(image);
             var dc = graphics.GetHdc();
@@ -113,6 +131,46 @@ public static class FerricWindowCapture {
             throw;
         }
     }
+
+    // Only used on the second dark tab. Drive rows are checked before opening a disk.
+    // After that, only a 160x96 logical toolbar corner fits in the DC. This excludes
+    // the address, second tab caption, sidebar and page. No bitmap leaves this method.
+    public static Task<int> NavigationBits(IntPtr window, uint pid, uint dpi,
+                                           int width, int height, bool drivePicker) => Task.Run(() => {
+        int Px(int logical) => (int)Math.Round(logical * dpi / 96.0);
+        void VerifyLayout() {
+            if (Dpi(window, pid) != dpi || !GetClientRect(window, out Rect r) ||
+                r.Right != width || r.Bottom != height || width < Px(760) || height < Px(420))
+                throw new InvalidOperationException("Drive test layout changed.");
+        }
+        VerifyLayout();
+        using var clip = Capture(window, pid, 4096, 3072, Px(160), Px(96));
+        VerifyLayout();
+        int bits = 0;
+        for (int i = 0; i < 3; i++) {
+            int cx = 68 + 36 * i, peak = 0;
+            for (int x = Px(cx - 9); x < Px(cx + 9); x++)
+                for (int y = Px(63); y < Px(82); y++)
+                    peak = Math.Max(peak, (int)clip.GetPixel(x, y).R);
+            // Enabled arrow red = 239, disabled = 117. A blank frame must never pass.
+            if (peak < 70) return -1;
+            if (peak >= 167) bits |= 1 << i;
+        }
+        if (drivePicker) {
+            int rail = height * 96.0 / dpi < 690 ? 60 : 216;
+            // In compact mode the drive icon ends to the left of the Up arrow.
+            using var picker = Capture(window, pid, 4096, 3072, Px(rail + 55), Px(224));
+            VerifyLayout();
+            int accent = 0;
+            for (int x = Px(rail + 20); x < Px(rail + 55); x++)
+                for (int y = Px(194); y < Px(224); y++) {
+                    Color p = picker.GetPixel(x, y);
+                    if (p.G > 155 && p.G - p.R > 75 && p.B - p.R > 40) accent++;
+                }
+            if (accent >= 6) bits |= 8;
+        }
+        return bits;
+    });
 
     // The caller must dispose the returned bitmap.
     public static Task<Bitmap> ReadBitmap(IntPtr window, uint pid) =>

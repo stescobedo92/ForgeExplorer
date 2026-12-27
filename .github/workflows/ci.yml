@@ -45,6 +45,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Verify the pinned MIT renderer before invoking Cargo
+        shell: bash
+        run: |
+          interpreter=python3
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            interpreter=python
+          fi
+          "$interpreter" -I tests/check_vendor.py
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
         run: |

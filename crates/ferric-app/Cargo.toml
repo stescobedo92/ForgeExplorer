@@ -10,6 +10,8 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+ferric-core = { path = "../ferric-core" }
+ferric-fs = { path = "../ferric-fs" }
 ferric-ui = { path = "../ferric-ui" }
 ferric-settings = { path = "../ferric-settings" }
 warpui.workspace = true

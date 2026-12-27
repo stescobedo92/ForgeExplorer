@@ -2,6 +2,7 @@
 
 import csv
 import json
+import runpy
 import subprocess
 import sys
 from pathlib import Path
@@ -10,6 +11,8 @@ from pathlib import Path
 def main():
     """O(n log n + edges) for the sorted all-target dependency inventory."""
     root = Path(__file__).resolve().parents[1]
+    vendor = runpy.run_path(str(root / "tests/check_vendor.py"))
+    digest = vendor["verify_vendor"]()
     result = subprocess.run(
         ["cargo", "metadata", "--format-version", "1", "--locked"],
         cwd=root, stdout=subprocess.PIPE, timeout=300, check=True,
@@ -28,7 +31,9 @@ def main():
     )):
         source = package["source"]
         if source is None:
-            continue
+            if package["name"] != "warpui":
+                continue
+            source = f"git+https://github.com/warpdotdev/warp.git#{vendor['REV']} (local MIT patch sha256 {digest})"
         if source == "registry+https://github.com/rust-lang/crates.io-index":
             source = "crates.io"
         fields = [

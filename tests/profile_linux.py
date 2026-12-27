@@ -137,7 +137,9 @@ def main():
     signal.signal(signal.SIGALRM, deadline)
     server = display.Display()
     try:
-        with launch(server, BINARY) as (app, window, _, _):
+        from smoke_linux import fixture_home
+        with (tempfile.TemporaryDirectory(prefix="ferric-tabs-") as home,
+              launch(server, BINARY, fixture_home(home) if args.tabs else None) as (app, window, _, _)):
             if args.tabs:
                 memory, overflow = profile_tabs(server, app, window)
             else:

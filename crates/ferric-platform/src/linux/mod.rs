@@ -1,4 +1,7 @@
-//! Linux service boundary. XDG, Trash and desktop integrations are pending.
+//! Linux service boundary.
+
+mod locations;
+pub use locations::{is_local_path, known_folder, local_drives, open_local_dir};
 
 use x11rb::{connection::Connection, rust_connection::RustConnection};
 

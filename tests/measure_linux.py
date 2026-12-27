@@ -41,12 +41,14 @@ def ms(start):
 
 
 @contextmanager
-def launch(server, binary):
+def launch(server, binary, fixture=None):
     screen = server.screen()
     dimensions = screen.width_in_pixels, screen.height_in_pixels
     if dimensions != (1280, 1024) or screen.root.query_tree().children:
         raise RuntimeError("Expected an empty 1280x1024 display")
     env = os.environ.copy()
+    if fixture is not None:
+        env.update(fixture)
     for name in ("WAYLAND_DISPLAY", "WGPU_BACKEND"):
         env.pop(name, None)
     start = time.perf_counter_ns()
@@ -114,33 +116,37 @@ def interactive(server, binary, reference, run):
         return row
 
 
+def resident_sample(server, app, window, start, second):
+    verify_window(server, app, window)
+    begin = ms(start)
+    data = Path(f"/proc/{app.pid}/smaps_rollup").read_text(encoding="ascii")
+    end = ms(start)
+    verify_window(server, app, window)
+    pattern = r"^(Rss|Pss|Private_Clean|Private_Dirty):\s+(\d+) kB$"
+    fields = {
+        key: int(value) * 1024
+        for key, value in re.findall(pattern, data, re.MULTILINE)
+    }
+    private = fields["Private_Clean"] + fields["Private_Dirty"]
+    if not (0 < private <= fields["Rss"] and 0 < fields["Pss"] <= fields["Rss"]):
+        raise RuntimeError("Inconsistent Linux memory counters")
+    return {
+        "target_second": second,
+        "query_start_ms": begin,
+        "query_end_ms": end,
+        "rss_bytes": fields["Rss"],
+        "private_resident_bytes": private,
+        "proportional_resident_bytes": fields["Pss"],
+    }
+
+
 def residency(server, binary, seconds):
     samples = []
     with launch(server, binary) as (app, window, _, _):
         start = time.perf_counter_ns()
         for second in seconds:
             time.sleep(max(0, second - ms(start) / 1000))
-            verify_window(server, app, window)
-            begin = ms(start)
-            data = Path(f"/proc/{app.pid}/smaps_rollup").read_text(encoding="ascii")
-            end = ms(start)
-            verify_window(server, app, window)
-            pattern = r"^(Rss|Pss|Private_Clean|Private_Dirty):\s+(\d+) kB$"
-            fields = {
-                key: int(value) * 1024
-                for key, value in re.findall(pattern, data, re.MULTILINE)
-            }
-            private = fields["Private_Clean"] + fields["Private_Dirty"]
-            if not (0 < private <= fields["Rss"] and 0 < fields["Pss"] <= fields["Rss"]):
-                raise RuntimeError("Inconsistent Linux memory counters")
-            samples.append({
-                "target_second": second,
-                "query_start_ms": begin,
-                "query_end_ms": end,
-                "rss_bytes": fields["Rss"],
-                "private_resident_bytes": private,
-                "proportional_resident_bytes": fields["Pss"],
-            })
+            samples.append(resident_sample(server, app, window, start, second))
     return samples
 
 

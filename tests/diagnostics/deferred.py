@@ -4,9 +4,9 @@ import hashlib
 
 
 def apply(edit, source):
-    module = "renderer/src/rendering/wgpu/mod.rs"
-    device = "renderer/src/rendering/wgpu/resources.rs"
-    window = "renderer/src/windowing/winit/window.rs"
+    module = "vendor/warpui/src/rendering/wgpu/mod.rs"
+    device = "vendor/warpui/src/rendering/wgpu/resources.rs"
+    window = "vendor/warpui/src/windowing/winit/window.rs"
     # Never narrow an explicit environment choice. Every reset, including loss of a
     # device after a successful draw, goes through the full original adapter search.
     state = """use std::sync::atomic::{AtomicBool, Ordering};
@@ -20,8 +20,8 @@ pub(crate) fn first_attempt() -> bool {
 """
     edit(module, [
         ("static WGPU_INSTANCE:", state + "static WGPU_INSTANCE:"),
-        ("    // Drop the existing wgpu instance.",
-         "    FULL_SEARCH.store(true, Ordering::SeqCst);\n    // Drop the existing wgpu instance."),
+        ("pub fn reset_wgpu_instance(display_handle: Box<dyn WgpuHasDisplayHandle>) {",
+         "pub fn reset_wgpu_instance(display_handle: Box<dyn WgpuHasDisplayHandle>) {\n    FULL_SEARCH.store(true, Ordering::SeqCst);"),
         ("fn wgpu_backend_options() -> wgpu::Backends {",
          "fn wgpu_backend_options() -> wgpu::Backends {\n"
          "    if first_attempt() { return wgpu::Backends::DX12; }"),
@@ -32,7 +32,7 @@ pub(crate) fn first_attempt() -> bool {
     guard = """        .filter(|adapter| {
             !super::first_attempt() ||
                 (std::env::var_os("FERRIC_PROBE_REJECT_PRIMARY").is_none()
-                && adapter_stability_sort_func(adapter, windowing_system,
+                && adapter_stability_sort_func(&adapter.get_info(), windowing_system,
                     downrank_non_nvidia_vulkan_adapters) == AdapterSupport::Supported)
         })
 """
@@ -41,8 +41,8 @@ pub(crate) fn first_attempt() -> bool {
             }
 """
     edit(device, [
-        ("        .filter(|adapter| is_supported_adapter(adapter, surface))",
-         guard + "        .filter(|adapter| is_supported_adapter(adapter, surface))"),
+        ("        .filter_map(|adapter| {\n            let config = create_surface_config",
+         guard + "        .filter_map(|adapter| {\n            let config = create_surface_config"),
         ("            on_gpu_device_selected(device_info_from_adapter_info(adapter_info));",
          selected + "            on_gpu_device_selected(device_info_from_adapter_info(adapter_info));"),
     ], source)
