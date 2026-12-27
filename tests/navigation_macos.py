@@ -57,6 +57,16 @@ def check_events(data):
         raise ValueError("Missing, duplicated or out-of-order click evidence")
 
 
+def geometry(data):
+    records = re.findall(rb"(?m)^Window (\d+) (\d+) view (-?\d+) (-?\d+) (\d+) (\d+) scale ([12])$", data)
+    if len(records) != 1:
+        raise ValueError("Missing or ambiguous window geometry")
+    w, h, x, y, vw, vh, scale = map(int, records[0])
+    if not (x >= 0 and y >= 0 and 900 <= vw <= w-x <= w <= 1440 and 600 <= vh <= h-y <= h <= 1000):
+        raise ValueError("Unsupported view coordinates")
+    return w * scale, h * scale
+
+
 def check_png(raw):
     """Validate bounded non-interlaced RGB(A) output including its compressed scanlines."""
     if not raw.startswith(b"\x89PNG\r\n\x1a\n") or len(raw) > 8 * 1024**2:
@@ -75,7 +85,7 @@ def check_png(raw):
                 raise ValueError("Invalid PNG header")
             w, h, bits, mode, method, filtering, interlace = struct.unpack(">IIBBBBB", block)
             size = (w, h)
-            if (size not in ((1120, 720), (2240, 1440)) or bits not in (8, 16)
+            if (not (900 <= w <= 2880 and 600 <= h <= 2000) or bits not in (8, 16)
                     or mode not in (2, 6) or method or filtering or interlace):
                 raise ValueError("Unexpected window format")
             stride = 1 + w * (bits // 8) * (3 if mode == 2 else 4)
@@ -99,11 +109,11 @@ def check_png(raw):
     raise ValueError("No PNG end marker")
 
 
-def check_images(images):
+def check_images(images, expected):
     if set(images) != set(FRAMES):
         raise ValueError("Unexpected set of captures")
     frames = [check_png(raw) for raw in images.values()]
-    if len({size for size, _ in frames}) != 1 or len({data for _, data in frames}) != len(FRAMES):
+    if {size for size, _ in frames} != {expected} or len({data for _, data in frames}) != len(FRAMES):
         raise ValueError("Scale change or repeated window image")
     return {name: hashlib.sha256(raw).hexdigest() for name, raw in images.items()}
 
@@ -125,6 +135,8 @@ def capture(program, work, mount, folder_index):
                          timeout=120)
     # Never forward application diagnostics, filenames or unrelated output.
     for line in run.stderr.splitlines():
+        if re.fullmatch(rb"(?:Window [0-9 ]+view [0-9 -]+scale [12]|Probe flags [01 ]+)", line):
+            print(line.decode("ascii"), flush=True)
         if re.fullmatch(rb"(?:Verified native macOS state [-a-z]+|Navigation failed at [-a-z]+ \([a-z -]+\), pairs \d+, events \d+)", line):
             print(line.decode("ascii"), flush=True)
     if run.returncode:
@@ -132,7 +144,8 @@ def capture(program, work, mount, folder_index):
     check_events(run.stderr)
     if not mount.is_mount() or {p.name for p in output.iterdir()} != set(FRAMES):
         raise ValueError("Unexpected fixture or outputs")
-    return {name: RELEASE["read"](output / name, 8 * 1024**2) for name in FRAMES}
+    images = {name: RELEASE["read"](output / name, 8 * 1024**2) for name in FRAMES}
+    return images, geometry(run.stderr)
 
 
 def hosted():
@@ -149,14 +162,15 @@ def hosted():
         digest = hashlib.sha256(RELEASE["read"](program, 24 * 1024**2)).hexdigest()
         if digest == original[1]:
             raise ValueError("Click driver is missing")
-        images = {}
-        VOLUME["exercise"](lambda mount, row: images.update(capture(program, work, mount, row)))
-        hashes = check_images(images)
+        results = []
+        VOLUME["exercise"](lambda mount, row: results.append(capture(program, work, mount, row)))
+        [(images, dimensions)] = results
+        hashes = check_images(images, dimensions)
         if (RELEASE["inputs"]() != original or
                 hashlib.sha256(RELEASE["read"](program, 24 * 1024**2)).hexdigest() != digest):
             raise ValueError("Changed application during verification")
     result = dict(commit=revision, arch=platform.machine(), release=original[1], driver_build=digest,
-                  screen="own-window", clicks=14, mouse_events=28, states=STATES, images=hashes)
+                  screen="own-window", pixels=dimensions, clicks=14, mouse_events=28, states=STATES, images=hashes)
     destination = TARGET / "macos-navigation"
     destination.mkdir(mode=0o700)
     for name, raw in images.items():
@@ -168,6 +182,15 @@ def hosted():
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_window_and_content_have_independent_bounds(self):
+        self.assertEqual(geometry(b"Window 1120 742 view 0 0 1120 720 scale 2"), (2240, 1484))
+        self.assertEqual(geometry(b"Window 984 688 view 0 0 984 688 scale 1"), (984, 688))
+        for record in (b"", b"Window 960 700 view 0 2 960 700 scale 1",
+                       b"Window 900 620 view -1 0 900 620 scale 2",
+                       b"Window 1120 720 view 0 0 1120 720 scale 3"):
+            with self.assertRaises(ValueError):
+                geometry(record)
+
     def test_frame_sequence(self):
         events = [b"Verified native macOS state " + state.encode() for state in STATES]
         check_events(b"\n".join(events + [FINISHED]))
@@ -192,14 +215,14 @@ class EvidenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check_png(data)
         all_files = {n: png(n) for n in FRAMES}
-        self.assertEqual(len(check_images(all_files)), 9)
+        self.assertEqual(len(check_images(all_files, (1120, 720))), 9)
         for change in ({"private.png": png("other")}, {FRAMES[0]: b"bad"},
                        {FRAMES[0]: png("other", 2)}, {FRAMES[0]: all_files[FRAMES[1]]}):
             with self.assertRaises(ValueError):
-                check_images(all_files | change)
+                check_images(all_files | change, (1120, 720))
         del all_files[FRAMES[1]]
         with self.assertRaises(ValueError):
-            check_images(all_files)
+            check_images(all_files, (1120, 720))
 
 
 if __name__ == "__main__":
