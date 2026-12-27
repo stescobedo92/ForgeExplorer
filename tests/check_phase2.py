@@ -9,6 +9,8 @@ DOCS = Path(__file__).resolve().parents[1] / "docs"
 SOURCE = "d5a861344f9d8492b3d1a374cd66ee9cb577311f"
 WINDOWS = "79cd5871bc4e33a6c8fe9981dbf161045fd2a4c672c61e6a015ba7451112adb1"
 LINUX = "281a1fb0efc93aee0fcd313d887eed73f13e762fda8a48672e0696a7c8d0280e"
+REFRESH = "e2137c729b157ff90add93a5767437b081ce99e49c4fd1e9f2043901920083cd"
+WINDOWS_REFRESH = "bd3e62331ab57f156ab264f843d581c50b34fa3ab05e2306175af4afbf4ffaa7"
 RSS_BYTES = 80_000_000
 
 
@@ -23,7 +25,23 @@ class DirectoryEvidence(unittest.TestCase):
         return result
 
     def test_windows_hardware_idle_and_first_rows(self):
-        data = self.reading("windows-p2-medium", WINDOWS)
+        for key, image in (("windows-p2-medium", WINDOWS), ("windows-refresh-medium", WINDOWS_REFRESH)):
+            with self.subTest(build=key):
+                self.check_windows_medium(self.reading(key, image))
+
+    def test_refresh_controls_are_warm_only(self):
+        control = self.reading("windows-refresh-warm-control", WINDOWS_REFRESH)
+        self.assertEqual(control["mode"], "warm-feasibility")
+        warm = self.reading("windows-refresh-warm", WINDOWS_REFRESH)
+        self.assertEqual([s["run"] for s in warm["samples"]], list(range(1, 21)))
+        focus = sorted(s["focused_client_ms"] for s in warm["samples"])
+        self.assertEqual([focus[9], focus[18]],
+                         [warm["warm_focused_client_p50_ms"], warm["warm_focused_client_p95_ms"]])
+        for sample in [*warm["samples"], control["sample"]]:
+            self.assertTrue(0 < sample["initial_client_ms"] <= sample["f6_dispatch_ms"]
+                            <= sample["focused_client_ms"])
+
+    def check_windows_medium(self, data):
         self.assertEqual((data["tabs"], data["fixture_files"], data["exit_code"]), (1, 10_000, 0))
         self.assertEqual(data["backend_request"], "default")
         self.assertTrue(data["file_selection_refresh_and_history"])
@@ -75,6 +93,32 @@ class DirectoryEvidence(unittest.TestCase):
             path = DOCS / "screenshots" / "02-views" / f"linux-{name}.png"
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),
                              small["png_sha256"][name])
+
+    def test_live_changes_and_unchanged_view_evidence(self):
+        for size, suffix, record_name, budget in (
+            ("10k", "", "medium", 100), ("100k", "-large", "large", 150),
+        ):
+            with self.subTest(size=size):
+                old = self.reading("linux-p2-views" + suffix)
+                current = self.reading("linux-refresh-views" + suffix, REFRESH)
+                self.assertEqual(current["fixture"], size)
+                self.assertEqual(current["checks"], old["checks"])
+                self.assertEqual(current["png_sha256"], old["png_sha256"])
+                live = current["automatic_refresh"]
+                self.assertIs(live["ascending_preserved"], True)
+                self.assertIs(live["stayed_home"], True)
+                self.assertEqual(set(live["stable_client_ms"]), {"create", "rename", "delete"})
+                self.assertTrue(all(t > 0 for t in live["stable_client_ms"].values()))
+                listing = self.reading("linux-refresh-" + record_name, REFRESH)
+                self.assertEqual(listing["fixture"], size)
+                self.assertTrue(0 < listing["first_observed_rows_ms"] <= budget)
+                if size == "10k":
+                    self.assertTrue(0 < current["stable_client_ms"]["normal"] <= 500)
+                    sample = listing["residency"][-1]
+                    self.assertEqual(sample["target_second"], 30)
+                    self.assertTrue(0 < sample["rss_bytes"] <= RSS_BYTES)
+                else:
+                    self.assertTrue(0 < current["stable_client_ms"]["ascending"] <= 200)
 
     def test_shutdown_and_fallback(self):
         for key, count in (("trace", 4), ("trace-gl", 1), ("burst", 48), ("burst-gl", 12)):

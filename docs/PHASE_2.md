@@ -1,6 +1,20 @@
 # Directory engine and renderer verification
 
-**2026-12-27 · Partial local evidence.** The owner authorized work on Phase 2 alongside the outstanding Phase 1 checks. [Windows cold startup](WINDOWS_COLD.md) still needs 20 independent full boots with a cold-state and first-display witness. This machine supplied zero eligible sessions. [Native macOS](MACOS_VERIFICATION.md) and hosted CI are pending. The [security decision](SECURITY.md#x11-and-directory-inspection) covers the two inspected local executables.
+**2026-12-27 · Initial local evidence before automatic refresh.** The owner authorized work on Phase 2 alongside the outstanding Phase 1 checks. [Windows cold startup](WINDOWS_COLD.md) still needs 20 independent full boots with a cold-state and first-display witness. This machine supplied zero eligible sessions. Subsequent [native macOS](MACOS_VERIFICATION.md) and [hosted CI](CI.md) checks have their own records. The [security decision](SECURITY.md#x11-and-directory-inspection) covers the two inspected local executables.
+
+## Automatic refresh follow-up
+
+Production inputs `d328b1f46cb7cf27ad67fdf1271edc379a92ad63`. [Window checks](../tests/phase2_linux.py) at `a1448a09bca5451650ed938edcbacdfd683fe3d7` use synthetic local files. Both stripped releases passed the path scan and the 20,000,000-byte limit. Neither reached the 12 MB stretch goal. A single idle observation per platform cannot predict repeated runs or other machines.
+
+| Local x64 client, 1120 × 720 at 96 DPI | Release bytes | First visible 10k page, ms | RSS after 30 s, bytes | Headroom vs 80 MB |
+| --- | ---: | ---: | ---: | ---: |
+| [Windows 11, Intel D3D11](measurements/windows-refresh-medium.json) | 13,483,008 | 65.537 | 79,921,152 | 78,848 |
+| [Ubuntu 26.04, WSL2 X11 software](measurements/linux-refresh-medium.json) | 17,559,520 | 28.484 | 26,923,008 | 53,076,992 |
+
+- Windows SHA-256 `bd3e62331ab57f156ab264f843d581c50b34fa3ab05e2306175af4afbf4ffaa7`. The 30-second samples before and after the query agreed. The peak working set through that point was 81,506,304 bytes. The D3D11 and Intel driver modules were present and WARP was absent. Selection, manual refresh, history and close passed. The first calibration and initial interactive attempt failed to produce usable measurements. A separate calibration then passed, the same-boot cold attempt was rejected, and the [warm control](measurements/windows-refresh-warm-control.json) matched F6 at 192.864 ms. The subsequent complete [20-process warm block](measurements/windows-refresh-warm.json) yielded F6 p50/p95 of 193.426/226.124 ms. Zero qualified cold samples. The 300 ms requirement remains open.
+- Linux SHA-256 `e2137c729b157ff90add93a5767437b081ce99e49c4fd1e9f2043901920083cd`. [100k first rows](measurements/linux-refresh-large.json) were visible at 23.661 ms. Separate [10k](measurements/linux-refresh-views.json) and [100k](measurements/linux-refresh-views-large.json) client tests observed stable counts at 114.094 and 221.917 ms. The latter reached stable ascending order 122.830 ms after the sort command. Neither test proves continuous frame pacing.
+- All 26 prior view assertions and ten image hashes per size held. With ascending order active, the tests created, renamed and deleted a private file. The view updated in 707–1,113 ms without manual refresh. After navigating away during another change, Home stayed visible through three poll periods. The initial Home reference had a different cursor hover. The harness now parks the cursor before taking that reference and checks the Home address as well.
+- `cargo test --frozen --workspace --all-targets` passed 82 tests on Windows and 84 on Linux. Two Windows and one Linux opt-in tests are outside the default run. Strict workspace Clippy passed on both. The Linux renderer and cursor suites passed 9 and 7 tests. [Replay the measurements](../tests/check_phase2.py) with `python -I -B tests/check_phase2.py`. See [the review](SECURITY.md#hosted-dependencies-and-directory-refresh) and [image manifest](screenshots/EVIDENCE_MANIFEST.md#automatic-folder-refresh).
 
 ## Builds and scope
 
@@ -12,7 +26,7 @@ Rust 1.101.0, locked dependencies, decimal bytes, stripped release configuration
 | Windows 11 x64, integrated | 13,466,624 | `79cd5871bc4e33a6c8fe9981dbf161045fd2a4c672c61e6a015ba7451112adb1` |
 | Ubuntu 26.04 x64, WSL2, integrated | 17,545,312 | `281a1fb0efc93aee0fcd313d887eed73f13e762fda8a48672e0696a7c8d0280e` |
 
-The app implements read-only navigation, selection, three folder layouts and off-thread natural name ordering. [The architecture](ARCHITECTURE.md#directory-snapshots-and-visible-views) describes the Basic and Details scans, filters, grouping and polling API. Filter and group controls, metadata columns and automatic shell refresh remain pending. [Reviewed images](screenshots/EVIDENCE_MANIFEST.md#x11-software-and-phase-2-views) include the synthetic listing, icons, range selection and two themes.
+The app implements read-only navigation, selection, three folder layouts and off-thread natural name ordering. [The architecture](ARCHITECTURE.md#directory-snapshots-and-visible-views) describes the Basic and Details scans, filters, grouping and polling API. Filter and group controls, metadata columns and automatic shell refresh were pending in those images. The [active folder](ARCHITECTURE.md#directory-snapshots-and-visible-views) now observes directory timestamps on Windows and Linux. [Reviewed images](screenshots/EVIDENCE_MANIFEST.md#x11-software-and-phase-2-views) include the synthetic listing, icons, range selection and two themes.
 
 ## Startup and memory
 

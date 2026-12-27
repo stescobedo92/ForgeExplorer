@@ -2,16 +2,16 @@
 
 **The 300 ms gate is open.** [The protocol](PERFORMANCE.md#budget-checks-for-subsequent-gates) requires 20 independent cold machine sessions on one setup. Each duration starts at process launch and ends when the display first shows the acknowledged input. The 10th and 19th ordered durations must each be at most 300 ms.
 
-The [current build](PHASE_2.md) also rejected the current warm boot after calibration. Its [feasibility record](measurements/windows-p2-feasible.json) reached the focused client in 155.986 ms and its [complete warm block](measurements/windows-p2-warm.json) gave p50/p95 of 137.896/204.878 ms. It has **zero eligible cold observations**. Use `-ExpectedSha256 79cd5871bc4e33a6c8fe9981dbf161045fd2a4c672c61e6a015ba7451112adb1` for that specific image. The default digest identifies V7.
+The [earlier Phase 2 build](PHASE_2.md) also rejected the current warm boot after calibration. Its [feasibility record](measurements/windows-p2-feasible.json) reached the focused client in 155.986 ms and its [complete warm block](measurements/windows-p2-warm.json) gave p50/p95 of 137.896/204.878 ms. It has **zero eligible cold observations**. Use `-ExpectedSha256 79cd5871bc4e33a6c8fe9981dbf161045fd2a4c672c61e6a015ba7451112adb1` for that specific image. The default digest identifies V7.
 
 The local V7 check verified reversible F6 calibration, a warm launch and rejection of a same-boot observation. A single warm feasibility run reached a responsive title at 96.605 ms, matched the initial client at 141.371 ms, dispatched F6 at 167.195 ms and matched the focused client at 189.437 ms. **Zero qualifying cold samples** came from that exercise.
 
 ## Check readiness without launching
 
-From the checkout root, use PowerShell 7.3+ and Python 3.11+ on the measurement PC. Supply the trusted release digest recorded during a build or an earlier warm session. This example selects the Phase 2 image.
+From the checkout root, use PowerShell 7.3+ and Python 3.11+ on the measurement PC. Supply the trusted release digest recorded during a build or an earlier warm session. This example selects the [automatic refresh image](PHASE_2.md#automatic-refresh-follow-up), calibrated on a boot reserved for warm checks. The last read-only check found no cold candidates or matching witnesses.
 
 ```powershell
-$sha = '79cd5871bc4e33a6c8fe9981dbf161045fd2a4c672c61e6a015ba7451112adb1'
+$sha = 'bd3e62331ab57f156ab264f843d581c50b34fa3ab05e2306175af4afbf4ffaa7'
 pwsh -NoProfile -File tests/diagnostics/cold_windows.ps1 -Status -ExpectedSha256 $sha
 ```
 
