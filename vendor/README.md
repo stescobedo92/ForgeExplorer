@@ -15,6 +15,8 @@ For Core, exclude `src/{async/wasm,elements/tui,runtime}/`, `src/platform/wasm.r
 
 ## Reviewed changes
 
+- [Linux and FreeBSD desktop integration](warpui/src/windowing/winit/linux/zbus) shares [zbus 6.9.0](../docs/DEPENDENCIES_AND_LICENSES.md#desktop-bus-client) with notify-rust. The desktop portal uses the new variant types. NetworkManager and logind use async signal proxies, and the clipboard keeps the existing empty-value fallback. The upstream Warp revision and Core tree stay fixed.
+
 - [Linux discovery](warpui/src/rendering/wgpu/linux.rs) uses one short-lived copy of the current image on eligible local X11 displays. Software rendering requires both GL and Vulkan to report **only** CPU adapters. Unknown results, hardware, missing backends, explicit overrides, Wayland, timeouts and errors retain the usual wgpu path. The child is reaped before the renderer is used.
 - [X11 software presentation](warpui/src/rendering/wgpu/renderer/x11.rs) consumes the same WarpUI scene and glyph cache. It checks local Unix display syntax, TrueColor, geometry, bounded allocation and upload sizes before copying a complete frame from a pixmap. The immediate glyph cache resets at four pages or 4,096 keys. Unsupported effects and presentation failures retry through wgpu. No new crate, driver or native FFI dependency was added.
 - The [macOS build](warpui/build.rs) requires actual Metal shader output. [AppKit initialization](warpui/src/platform/mac/objc/app.m) registers defaults for the process without writing preferences on launch. The Rust callbacks for activation, resignation and termination each accept the one application object passed by the C bridge. The source regression checks their declarations and call sites.

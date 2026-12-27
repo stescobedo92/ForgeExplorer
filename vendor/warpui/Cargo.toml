@@ -275,10 +275,10 @@ optional = false
 default-features = true
 
 [target."cfg(any(target_os = \"linux\", target_os = \"freebsd\"))".dependencies."zbus"]
-version = "^5.9.0"
-features = []
+version = "^6.9.0"
+features = ["default-rt", "proxy"]
 optional = false
-default-features = true
+default-features = false
 
 [target."cfg(any(target_os = \"linux\", target_os = \"freebsd\", target_os = \"windows\"))".dependencies."arboard"]
 version = "^3.6.1"

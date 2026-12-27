@@ -19,18 +19,14 @@ as-raw-xcb-connection,1.0.1,MIT OR Apache-2.0,crates.io,x11rb
 as-slice,0.2.1,MIT OR Apache-2.0,crates.io,aligned
 ascii,1.1.0,Apache-2.0 OR MIT,crates.io,native-dialog
 ash,0.38.0+1.3.281,MIT OR Apache-2.0,crates.io,gpu-allocator wgpu-hal
-async-broadcast,0.7.2,MIT OR Apache-2.0,crates.io,zbus
-async-channel,2.5.0,Apache-2.0 OR MIT,crates.io,async-process blocking warpui_core
-async-executor,1.14.1,Apache-2.0 OR MIT,crates.io,warpui_core zbus
+async-channel,2.5.0,Apache-2.0 OR MIT,crates.io,blocking warpui_core
+async-executor,1.14.1,Apache-2.0 OR MIT,crates.io,warpui_core
 async-fs,2.3.0,Apache-2.0 OR MIT,crates.io,warpui_core
-async-io,2.7.0,Apache-2.0 OR MIT,crates.io,async-process async-signal warpui warpui_core zbus
-async-lock,3.5.0,Apache-2.0 OR MIT,crates.io,async-fs async-process async-signal zbus
-async-process,2.6.0,Apache-2.0 OR MIT,crates.io,zbus
-async-recursion,1.2.0,MIT OR Apache-2.0,crates.io,zbus
-async-signal,0.2.15,Apache-2.0 OR MIT,crates.io,async-process
-async-task,4.8.0,Apache-2.0 OR MIT,crates.io,async-executor async-process blocking warpui warpui_core zbus
+async-io,2.7.0,Apache-2.0 OR MIT,crates.io,warpui warpui_core
+async-lock,3.5.0,Apache-2.0 OR MIT,crates.io,async-fs
+async-task,4.8.0,Apache-2.0 OR MIT,crates.io,async-executor blocking warpui warpui_core
 async-trait,0.1.95,MIT OR Apache-2.0,crates.io,zbus
-atomic-waker,1.1.2,Apache-2.0 OR MIT,crates.io,async-signal piper winit
+atomic-waker,1.1.2,Apache-2.0 OR MIT,crates.io,piper winit
 autocfg,1.5.2,Apache-2.0 OR MIT,crates.io,async-io memoffset num-traits
 av-scenechange,0.14.1,MIT,crates.io,rav1e
 av1-grain,0.2.5,BSD-2-Clause,crates.io,rav1e
@@ -48,7 +44,7 @@ bitstream-io,4.10.0,MIT/Apache-2.0,crates.io,rav1e
 block,0.1.6,MIT,crates.io,cocoa cocoa-foundation native-dialog objc-foundation warpui
 block2,0.5.1,MIT,crates.io,objc2-app-kit objc2-cloud-kit objc2-contacts objc2-core-data objc2-core-image objc2-core-location objc2-foundation objc2-link-presentation objc2-metal objc2-quartz-core objc2-ui-kit objc2-uniform-type-identifiers objc2-user-notifications winit
 block2,0.6.2,MIT,crates.io,dispatch2 objc2-core-foundation objc2-foundation objc2-metal wgpu-hal
-blocking,1.7.0,Apache-2.0 OR MIT,crates.io,async-fs async-process warpui zbus
+blocking,1.7.0,Apache-2.0 OR MIT,crates.io,async-fs warpui
 bounded-vec-deque,0.1.1,GPL-3.0+ OR BSD-3-Clause,crates.io,warpui_core
 built,0.8.1,MIT,crates.io,rav1e
 bumpalo,3.20.4,MIT OR Apache-2.0,crates.io,wasm-bindgen-macro-support
@@ -62,7 +58,7 @@ calloop-wayland-source,0.3.0,MIT,crates.io,smithay-client-toolkit
 cc,1.16.0,MIT OR Apache-2.0,crates.io,android-activity freetype-sys iana-time-zone-haiku libfuzzer-sys mac-notification-sys warpui wayland-backend
 cexpr,0.6.0,Apache-2.0/MIT,crates.io,bindgen
 cfb,0.7.3,MIT,crates.io,infer
-cfg-if,1.0.5,MIT OR Apache-2.0,crates.io,ahash async-io async-process async-signal crc32fast dashmap dirs-next getrandom half instant jni js-sys libloading maybe-rayon naga nix parking_lot_core polling rav1e tiny-skia warpui warpui_core wasm-bindgen wgpu wgpu-hal winreg
+cfg-if,1.0.5,MIT OR Apache-2.0,crates.io,ahash async-io crc32fast dashmap dirs-next getrandom half instant jni js-sys libloading maybe-rayon naga nix parking_lot_core polling rav1e tiny-skia warpui warpui_core wasm-bindgen wgpu wgpu-hal winreg
 cfg_aliases,0.2.2,MIT,crates.io,naga nix warpui warpui_core wgpu wgpu-core wgpu-hal winit
 chrono,0.4.46,MIT OR Apache-2.0,crates.io,warpui warpui_core
 clang-sys,1.9.1,Apache-2.0,crates.io,bindgen
@@ -113,19 +109,17 @@ downcast-rs,1.2.1,MIT/Apache-2.0,crates.io,wayland-backend
 dpi,0.1.1,Apache-2.0,git+https://github.com/warpdotdev/winit.git?rev=14db95a686387211d57cf2afd1d908b2d82a20fe#14db95a686387211d57cf2afd1d908b2d82a20fe,winit
 dwrote,0.11.5,MPL-2.0,git+https://github.com/warpdotdev/dwrote-rs?rev=a71ce6c0136f7d0954a9a8b181b5b2d8ace5eb9c#a71ce6c0136f7d0954a9a8b181b5b2d8ace5eb9c,font-kit warpui
 either,1.19.0,MIT OR Apache-2.0,crates.io,itertools rayon which
-endi,1.1.1,MIT,crates.io,zbus zvariant
+endi,1.1.1,MIT,crates.io,zbus
 enum-iterator,1.5.0,MIT,crates.io,warpui_core
 enum-iterator-derive,1.5.0,0BSD,crates.io,enum-iterator
-enumflags2,0.7.12,MIT OR Apache-2.0,crates.io,zbus zvariant
-enumflags2_derive,0.7.12,MIT OR Apache-2.0,crates.io,enumflags2
 equator,0.4.2,MIT,crates.io,aligned-vec
 equator-macro,0.4.2,MIT,crates.io,equator
 equivalent,1.0.3,Apache-2.0 OR MIT,crates.io,hashbrown indexmap
-errno,0.3.15,MIT OR Apache-2.0,crates.io,rustix signal-hook-registry
+errno,0.3.15,MIT OR Apache-2.0,crates.io,rustix
 error-code,3.4.0,BSL-1.0,crates.io,clipboard-win
 euclid,0.22.14,MIT OR Apache-2.0,crates.io,kurbo
-event-listener,5.4.2,Apache-2.0 OR MIT,crates.io,async-broadcast async-lock async-process event-listener-strategy zbus
-event-listener-strategy,0.5.4,Apache-2.0 OR MIT,crates.io,async-broadcast async-channel async-lock
+event-listener,5.4.2,Apache-2.0 OR MIT,crates.io,async-lock event-listener-strategy
+event-listener-strategy,0.5.4,Apache-2.0 OR MIT,crates.io,async-channel async-lock
 exr,1.74.3,BSD-3-Clause,crates.io,image
 fastrand,1.9.0,Apache-2.0 OR MIT,crates.io,futures-lite
 fastrand,2.5.0,Apache-2.0 OR MIT,crates.io,async-executor futures-lite piper tempfile
@@ -152,11 +146,11 @@ freetype,0.7.2,Apache-2.0 / MIT,crates.io,font-kit
 freetype-sys,0.20.1,MIT,crates.io,freetype
 futures,0.3.34,MIT OR Apache-2.0,crates.io,gloo-worker pinned warpui warpui_core
 futures-channel,0.3.34,MIT OR Apache-2.0,crates.io,futures futures-util gloo-file gloo-timers
-futures-core,0.3.34,MIT OR Apache-2.0,crates.io,async-broadcast async-channel async-signal futures futures-channel futures-executor futures-lite futures-util gloo-timers ordered-stream zbus zruntime
+futures-core,0.3.34,MIT OR Apache-2.0,crates.io,async-channel futures futures-channel futures-executor futures-lite futures-util gloo-timers ordered-stream zbus zruntime
 futures-executor,0.3.34,MIT OR Apache-2.0,crates.io,futures
-futures-io,0.3.34,MIT OR Apache-2.0,crates.io,async-io async-signal blocking futures futures-lite futures-util piper zruntime
+futures-io,0.3.34,MIT OR Apache-2.0,crates.io,async-io blocking futures futures-lite futures-util piper zruntime
 futures-lite,1.13.0,Apache-2.0 OR MIT,crates.io,warpui warpui_core
-futures-lite,2.7.0,Apache-2.0 OR MIT,crates.io,async-executor async-fs async-io async-process blocking notify-rust zbus
+futures-lite,2.7.0,Apache-2.0 OR MIT,crates.io,async-executor async-fs async-io blocking notify-rust
 futures-macro,0.3.34,MIT OR Apache-2.0,crates.io,futures-util
 futures-sink,0.3.34,MIT OR Apache-2.0,crates.io,futures futures-channel futures-util
 futures-task,0.3.34,MIT OR Apache-2.0,crates.io,futures futures-executor futures-util
@@ -228,7 +222,7 @@ khronos_api,3.1.0,Apache-2.0,crates.io,gl_generator
 kurbo,0.13.2,Apache-2.0 OR MIT,crates.io,svgtypes usvg
 lazy_static,1.5.1,MIT OR Apache-2.0,crates.io,dwrote font-kit titlecase warpui warpui_core woothee
 lebe,0.5.3,BSD-3-Clause,crates.io,exr
-libc,0.2.192,MIT OR Apache-2.0,crates.io,android-activity android_system_properties cc clang-sys cocoa cocoa-foundation core-foundation core-graphics core-graphics-types dirs-sys dirs-sys-next dispatch2 dwrote errno ferric-platform font-kit freetype freetype-sys getrandom jobserver khronos-egl libredox malloc_buf memmap2 nix num_cpus objc2-app-kit objc2-core-foundation objc2-foundation open orbclient os_pipe parking_lot_core rand rav1e rustix signal-hook-registry smithay-client-toolkit sys-locale warpui warpui_core wfd wgpu-hal winit wl-clipboard-rs x11-dl x11rb zbus zocket zruntime
+libc,0.2.192,MIT OR Apache-2.0,crates.io,android-activity android_system_properties cc clang-sys cocoa cocoa-foundation core-foundation core-graphics core-graphics-types dirs-sys dirs-sys-next dispatch2 dwrote errno ferric-platform font-kit freetype freetype-sys getrandom jobserver khronos-egl libredox malloc_buf memmap2 nix num_cpus objc2-app-kit objc2-core-foundation objc2-foundation open orbclient os_pipe parking_lot_core rand rav1e rustix smithay-client-toolkit sys-locale warpui warpui_core wfd wgpu-hal winit wl-clipboard-rs x11-dl x11rb zbus zocket zruntime
 libfuzzer-sys,0.4.13,(MIT OR Apache-2.0) AND NCSA,crates.io,rav1e
 libloading,0.8.9,ISC,crates.io,ash clang-sys dlib khronos-egl wgpu-hal x11rb
 libm,0.2.16,MIT,crates.io,core_maths naga num-traits
@@ -326,7 +320,7 @@ petgraph,0.8.3,MIT OR Apache-2.0,crates.io,tree_magic_mini
 pico-args,0.5.0,MIT,crates.io,resvg usvg
 pin-project,1.2.0,Apache-2.0 OR MIT,crates.io,winit
 pin-project-internal,1.2.0,Apache-2.0 OR MIT,crates.io,pin-project
-pin-project-lite,0.2.19,Apache-2.0 OR MIT,crates.io,async-broadcast async-channel async-executor async-lock event-listener event-listener-strategy futures-lite futures-util ordered-stream polling tokio tracing
+pin-project-lite,0.2.19,Apache-2.0 OR MIT,crates.io,async-channel async-executor async-lock event-listener event-listener-strategy futures-lite futures-util ordered-stream polling tokio tracing
 pinned,0.1.0,MIT OR Apache-2.0,crates.io,gloo-worker
 piper,0.2.5,MIT OR Apache-2.0,crates.io,blocking
 pkg-config,0.3.34,MIT OR Apache-2.0,crates.io,freetype-sys khronos-egl wayland-sys x11-dl yeslogic-fontconfig-sys
@@ -342,14 +336,14 @@ ppv-lite86,0.2.21,MIT OR Apache-2.0,crates.io,rand_chacha
 presser,0.3.1,MIT OR Apache-2.0,crates.io,gpu-allocator
 prettyplease,0.2.37,MIT OR Apache-2.0,crates.io,bindgen
 proc-macro-crate,1.3.1,MIT OR Apache-2.0,crates.io,gloo-worker-macros
-proc-macro-crate,3.5.0,MIT OR Apache-2.0,crates.io,num_enum_derive zbus_macros zvariant_derive
-proc-macro2,1.0.112,MIT OR Apache-2.0,crates.io,arg_enum_proc_macro async-recursion async-trait bindgen bytemuck_derive cstr derivative derive_more displaydoc enum-iterator-derive enumflags2_derive equator-macro foreign-types-macros futures-macro gloo-worker-macros interpolate_name jni-macros multiversion-macros num-derive num_enum_derive pin-project-internal prettyplease quote serde_derive serde_repr strum_macros syn synstructure thiserror-impl tracing-attributes trait-set wasm-bindgen-macro-support wayland-scanner windows-implement windows-interface yoke-derive zbus_macros zbus_utils zerocopy-derive zerofrom-derive zerovec-derive zvariant_derive zvariant_utils
+proc-macro-crate,3.5.0,MIT OR Apache-2.0,crates.io,num_enum_derive
+proc-macro2,1.0.112,MIT OR Apache-2.0,crates.io,arg_enum_proc_macro async-trait bindgen bytemuck_derive cstr derivative derive_more displaydoc enum-iterator-derive equator-macro foreign-types-macros futures-macro gloo-worker-macros interpolate_name jni-macros multiversion-macros num-derive num_enum_derive pin-project-internal prettyplease quote serde_derive serde_repr strum_macros syn synstructure thiserror-impl tracing-attributes trait-set wasm-bindgen-macro-support wayland-scanner windows-implement windows-interface yoke-derive zbus_macros zbus_utils zerocopy-derive zerofrom-derive zerovec-derive
 profiling,1.0.18,MIT OR Apache-2.0,crates.io,rav1e wgpu wgpu-core wgpu-hal
 profiling-procmacros,1.0.18,MIT OR Apache-2.0,crates.io,profiling
 pxfm,0.2.4,BSD-3-Clause OR Apache-2.0,crates.io,moxcms
 quick-error,2.0.1,MIT/Apache-2.0,crates.io,image-webp ravif tiff
 quick-xml,0.41.0,MIT,crates.io,wayland-scanner
-quote,1.0.47,MIT OR Apache-2.0,crates.io,arg_enum_proc_macro async-recursion async-trait bindgen bytemuck_derive cstr derivative derive_more displaydoc enum-iterator-derive enumflags2_derive equator-macro foreign-types-macros futures-macro gloo-worker-macros interpolate_name jni-macros jni-sys-macros multiversion-macros num-derive num_enum_derive pin-project-internal profiling-procmacros serde_derive serde_repr strum_macros syn synstructure thiserror-impl tracing-attributes trait-set wasm-bindgen-macro wasm-bindgen-macro-support wayland-scanner windows-implement windows-interface yoke-derive zbus_macros zbus_utils zerocopy-derive zerofrom-derive zerovec-derive zvariant_derive zvariant_utils
+quote,1.0.47,MIT OR Apache-2.0,crates.io,arg_enum_proc_macro async-trait bindgen bytemuck_derive cstr derivative derive_more displaydoc enum-iterator-derive equator-macro foreign-types-macros futures-macro gloo-worker-macros interpolate_name jni-macros jni-sys-macros multiversion-macros num-derive num_enum_derive pin-project-internal profiling-procmacros serde_derive serde_repr strum_macros syn synstructure thiserror-impl tracing-attributes trait-set wasm-bindgen-macro wasm-bindgen-macro-support wayland-scanner windows-implement windows-interface yoke-derive zbus_macros zbus_utils zerocopy-derive zerofrom-derive zerovec-derive
 r-efi,5.3.0,MIT OR Apache-2.0 OR LGPL-2.1-or-later,crates.io,getrandom
 r-efi,7.2.0,MIT OR Apache-2.0 OR LGPL-2.1-or-later,crates.io,getrandom
 rand,0.8.8,MIT OR Apache-2.0,crates.io,ordered-float warpui_core
@@ -385,7 +379,7 @@ rustc-hash,1.1.0,Apache-2.0/MIT,crates.io,bindgen cosmic-text naga naga-types wg
 rustc-hash,2.1.5,Apache-2.0 OR MIT,crates.io,warpui_core
 rustc_version,0.4.1,MIT OR Apache-2.0,crates.io,derive_more jni-macros pathfinder_simd
 rustix,0.38.44,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT,crates.io,calloop calloop-wayland-source smithay-client-toolkit which winit
-rustix,1.1.7,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT,crates.io,async-io async-process async-signal ferric-fs ferric-platform gethostname polling tempfile wayland-backend wayland-client wayland-cursor wl-clipboard-rs x11rb zbus
+rustix,1.1.7,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT,crates.io,async-io ferric-fs ferric-platform gethostname polling tempfile wayland-backend wayland-client wayland-cursor wl-clipboard-rs x11rb
 rustversion,1.0.23,MIT OR Apache-2.0,crates.io,num_enum pinned wasm-bindgen
 rustybuzz,0.20.1,MIT,crates.io,cosmic-text usvg
 same-file,1.0.6,Unlicense/MIT,crates.io,walkdir
@@ -394,14 +388,13 @@ scopeguard,1.2.0,MIT OR Apache-2.0,crates.io,lock_api
 sctk-adwaita,0.10.1,MIT,crates.io,winit
 self_cell,1.3.0,Apache-2.0 OR GPL-2.0-only,crates.io,cosmic-text
 semver,1.0.28,MIT OR Apache-2.0,crates.io,rustc_version
-serde,1.0.230,MIT OR Apache-2.0,crates.io,ahash bincode bytes chrono enumflags2 gloo-utils gloo-worker keyboard-types notify-rust ordered-float rand rand_core serde_json smol_str url vec1 warpui warpui_core zbus zbus_names zbus_utils zcheapstr zvariant zvariant_utils
+serde,1.0.230,MIT OR Apache-2.0,crates.io,ahash bincode bytes chrono gloo-utils gloo-worker keyboard-types notify-rust ordered-float rand rand_core serde_json smol_str url vec1 warpui warpui_core zbus zbus_utils zcheapstr
 serde_core,1.0.230,MIT OR Apache-2.0,crates.io,bitflags log serde serde_json time toml_datetime uuid
 serde_derive,1.0.230,MIT OR Apache-2.0,crates.io,serde serde_core
 serde_json,1.0.157,MIT OR Apache-2.0,crates.io,gloo-utils warpui_core
 serde_repr,0.1.21,MIT OR Apache-2.0,crates.io,zbus
 shlex,1.3.0,MIT OR Apache-2.0,crates.io,bindgen
 shlex,2.0.1,MIT OR Apache-2.0,crates.io,cc
-signal-hook-registry,1.4.9,MIT OR Apache-2.0,crates.io,async-signal
 simd-adler32,0.3.10,MIT,crates.io,fdeflate miniz_oxide zune-inflate
 simd_cesu8,1.2.1,Apache-2.0 OR MIT,crates.io,jni jni-macros
 simd_helpers,0.1.1,MIT,crates.io,rav1e
@@ -409,7 +402,7 @@ simdutf8,0.1.5,MIT OR Apache-2.0,crates.io,simd_cesu8
 simplecss,0.2.2,Apache-2.0 OR MIT,crates.io,usvg
 siphasher,1.0.6,MIT OR Apache-2.0,crates.io,svgtypes usvg
 skrifa,0.22.3,MIT OR Apache-2.0,crates.io,swash
-slab,0.4.12,MIT,crates.io,async-executor async-io async-signal calloop futures-util
+slab,0.4.12,MIT,crates.io,async-executor async-io calloop futures-util
 slotmap,1.1.1,Zlib,crates.io,fontdb glow
 smallvec,1.16.7,MIT OR Apache-2.0,crates.io,exr icu_normalizer idna kurbo parking_lot_core rstar rustybuzz warpui_core wayland-backend wgpu wgpu-core wgpu-hal
 smithay-client-toolkit,0.19.2,MIT,crates.io,sctk-adwaita winit
@@ -423,8 +416,8 @@ strum_macros,0.27.2,MIT,crates.io,warpui_core
 svgtypes,0.16.2,Apache-2.0 OR MIT,crates.io,resvg usvg
 swash,0.1.19,Apache-2.0 OR MIT,crates.io,cosmic-text
 syn,1.0.109,MIT OR Apache-2.0,crates.io,derivative trait-set
-syn,2.0.119,MIT OR Apache-2.0,crates.io,arg_enum_proc_macro bindgen derive_more enum-iterator-derive enumflags2_derive equator-macro gloo-worker-macros interpolate_name jni-sys-macros multiversion-macros num-derive num_enum_derive prettyplease profiling-procmacros strum_macros thiserror-impl windows-implement windows-interface zerocopy-derive
-syn,3.0.10,MIT OR Apache-2.0,crates.io,async-recursion async-trait bytemuck_derive displaydoc foreign-types-macros futures-macro jni-macros pin-project-internal serde_derive serde_repr synstructure thiserror-impl tracing-attributes wasm-bindgen-macro-support yoke-derive zbus_macros zbus_utils zerofrom-derive zerovec-derive zvariant_derive zvariant_utils
+syn,2.0.119,MIT OR Apache-2.0,crates.io,arg_enum_proc_macro bindgen derive_more enum-iterator-derive equator-macro gloo-worker-macros interpolate_name jni-sys-macros multiversion-macros num-derive num_enum_derive prettyplease profiling-procmacros strum_macros thiserror-impl windows-implement windows-interface zerocopy-derive
+syn,3.0.10,MIT OR Apache-2.0,crates.io,async-trait bytemuck_derive displaydoc foreign-types-macros futures-macro jni-macros pin-project-internal serde_derive serde_repr synstructure thiserror-impl tracing-attributes wasm-bindgen-macro-support yoke-derive zbus_macros zbus_utils zerofrom-derive zerovec-derive
 synstructure,0.14.0,MIT,crates.io,yoke-derive zerofrom-derive
 sys-locale,0.3.2,MIT OR Apache-2.0,crates.io,cosmic-text
 takecell,0.1.2,MIT,crates.io,warpui
@@ -453,7 +446,7 @@ toml_datetime,1.1.3+spec-1.1.0,MIT OR Apache-2.0,crates.io,toml_edit
 toml_edit,0.19.15,MIT OR Apache-2.0,crates.io,proc-macro-crate
 toml_edit,0.25.22+spec-1.1.0,MIT OR Apache-2.0,crates.io,proc-macro-crate
 toml_parser,1.1.7+spec-1.1.0,MIT OR Apache-2.0,crates.io,toml_edit
-tracing,0.1.45,MIT,crates.io,warp_errors warpui_core winit zbus
+tracing,0.1.45,MIT,crates.io,warp_errors warpui_core winit
 tracing-attributes,0.1.32,MIT,crates.io,tracing
 tracing-core,0.1.37,MIT,crates.io,tracing
 trait-set,0.3.0,MIT,crates.io,warpui_core
@@ -483,7 +476,7 @@ version_check,0.9.5,MIT/Apache-2.0,crates.io,ahash slotmap
 versions,5.0.1,MIT,crates.io,native-dialog
 waker-fn,1.2.0,Apache-2.0 OR MIT,crates.io,futures-lite
 walkdir,2.5.1,Unlicense/MIT,crates.io,font-kit
-warpui,0.0.0,MIT,git+https://github.com/warpdotdev/warp.git#1ee63fe1878495b0a28875e95e1531d5cbb349a5 (local MIT patch sha256 94ff006b42dde3d527e999b350b9847f74a0454041e457174d3f2dc561421b6d),ferric-app
+warpui,0.0.0,MIT,git+https://github.com/warpdotdev/warp.git#1ee63fe1878495b0a28875e95e1531d5cbb349a5 (local MIT patch sha256 668e4d4fabf59634e1f54981e912e60ae119f4094e9f1e3b0399482916d140ea),ferric-app
 warpui_core,0.1.0,MIT,git+https://github.com/warpdotdev/warp.git#1ee63fe1878495b0a28875e95e1531d5cbb349a5 (local MIT patch sha256 26391211623b360ec0693f6cb406c4e1d91c20cc91d32f66e2ee98bde0992a7d),ferric-ui warpui
 wasi,0.11.1+wasi-snapshot-preview1,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT,crates.io,getrandom
 wasip2,1.0.4+wasi-0.2.12,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT,crates.io,getrandom
@@ -539,10 +532,10 @@ windows-result,0.3.4,MIT OR Apache-2.0,crates.io,windows-core
 windows-result,0.4.1,MIT OR Apache-2.0,crates.io,wgpu-hal windows-core
 windows-strings,0.4.2,MIT OR Apache-2.0,crates.io,windows-core
 windows-strings,0.5.1,MIT OR Apache-2.0,crates.io,windows-core
-windows-sys,0.101.0,MIT OR Apache-2.0,crates.io,async-io async-signal dirs-sys os_pipe polling rustix zbus
+windows-sys,0.101.0,MIT OR Apache-2.0,crates.io,async-io dirs-sys os_pipe polling rustix zbus
 windows-sys,0.52.0,MIT OR Apache-2.0,crates.io,winit
 windows-sys,0.59.0,MIT OR Apache-2.0,crates.io,global-hotkey rustix winreg
-windows-sys,0.61.2,MIT OR Apache-2.0,crates.io,arboard ctrlc errno home tempfile uds_windows winapi-util zbus zocket zruntime
+windows-sys,0.61.2,MIT OR Apache-2.0,crates.io,arboard ctrlc errno home tempfile uds_windows winapi-util zocket zruntime
 windows-targets,0.52.6,MIT OR Apache-2.0,crates.io,windows-sys
 windows-threading,0.1.0,MIT OR Apache-2.0,crates.io,windows-future
 windows-threading,0.2.1,MIT OR Apache-2.0,crates.io,windows-future
@@ -557,7 +550,7 @@ windows_x86_64_gnullvm,0.52.6,MIT OR Apache-2.0,crates.io,windows-targets
 windows_x86_64_msvc,0.52.6,MIT OR Apache-2.0,crates.io,windows-targets
 winit,0.30.13,Apache-2.0,git+https://github.com/warpdotdev/winit.git?rev=14db95a686387211d57cf2afd1d908b2d82a20fe#14db95a686387211d57cf2afd1d908b2d82a20fe,warpui
 winnow,0.5.40,MIT,crates.io,toml_edit
-winnow,1.0.5,MIT,crates.io,toml_edit toml_parser zbus zbus_names zbus_utils zvariant zvariant_utils
+winnow,1.0.5,MIT,crates.io,toml_edit toml_parser zbus zbus_utils
 winreg,0.55.0,MIT,crates.io,warpui
 wio,0.2.2,MIT/Apache-2.0,crates.io,dwrote
 wit-bindgen,0.57.1,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT,crates.io,wasip2
@@ -577,13 +570,10 @@ yazi,0.1.6,MIT OR Apache-2.0,crates.io,swash
 yeslogic-fontconfig-sys,5.0.0,MIT,crates.io,font-kit fontconfig
 yoke,0.8.4,Unicode-3.0,crates.io,icu_collections icu_provider zerotrie zerovec
 yoke-derive,0.8.4,Unicode-3.0,crates.io,yoke
-zbus,5.19.0,MIT,crates.io,warpui
-zbus,6.9.0,MIT,crates.io,notify-rust
-zbus_macros,5.19.0,MIT,crates.io,zbus
+zbus,6.9.0,MIT,crates.io,notify-rust warpui
 zbus_macros,6.9.0,MIT,crates.io,zbus
-zbus_names,4.3.5,MIT,crates.io,zbus zbus_macros
 zbus_utils,6.2.0,MIT,crates.io,zbus zbus_macros
-zcheapstr,1.4.0,MIT,crates.io,zbus zvariant
+zcheapstr,1.4.0,MIT,crates.io,zbus
 zeno,0.2.3,MIT OR Apache-2.0,crates.io,swash
 zerocopy,0.8.66,BSD-2-Clause OR Apache-2.0 OR MIT,crates.io,ahash half ppv-lite86
 zerocopy-derive,0.8.66,BSD-2-Clause OR Apache-2.0 OR MIT,crates.io,zerocopy
@@ -599,6 +589,3 @@ zruntime,0.2.5,MIT,crates.io,zbus
 zune-core,0.5.6,MIT OR Apache-2.0 OR Zlib,crates.io,image zune-jpeg
 zune-inflate,0.2.56,MIT OR Apache-2.0 OR Zlib,crates.io,exr
 zune-jpeg,0.5.19,MIT OR Apache-2.0 OR Zlib,crates.io,image resvg tiff
-zvariant,5.15.1,MIT,crates.io,zbus zbus_macros zbus_names
-zvariant_derive,5.15.1,MIT,crates.io,zvariant
-zvariant_utils,4.2.0,MIT,crates.io,zbus_macros zvariant zvariant_derive

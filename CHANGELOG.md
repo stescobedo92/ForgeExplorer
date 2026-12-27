@@ -4,6 +4,10 @@ The [workspace manifest](Cargo.toml) defines the application version. No release
 
 ## Unreleased
 
+### Security
+
+- Update the Linux and FreeBSD D-Bus client to zbus 6.9.0 for [RUSTSEC-2026-0724](docs/SECURITY.md#desktop-bus-advisory). Reject older versions in dependency checks.
+
 ### Native navigation evidence and Windows measurement controls
 
 - Exercise 14 AppKit clicks on both Mac architectures. The [window captures](docs/screenshots/EVIDENCE_MANIFEST.md#macos-pointer-navigation) show the folder, file selection, Details, the drive picker and a read-only test volume.

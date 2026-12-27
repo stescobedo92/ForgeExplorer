@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REV = "1ee63fe1878495b0a28875e95e1531d5cbb349a5"
 # Hash the exact bytes from the pinned Git blobs plus the normalized manifest
 # and reviewed edits. Never regenerate this constant as part of a build.
-TREE_SHA256 = "94ff006b42dde3d527e999b350b9847f74a0454041e457174d3f2dc561421b6d"
+TREE_SHA256 = "668e4d4fabf59634e1f54981e912e60ae119f4094e9f1e3b0399482916d140ea"
 FILES = 146
 DIRECTORIES = 31  # Below vendor/warpui, excluding that directory itself.
 CORE_TREE_SHA256 = "26391211623b360ec0693f6cb406c4e1d91c20cc91d32f66e2ee98bde0992a7d"

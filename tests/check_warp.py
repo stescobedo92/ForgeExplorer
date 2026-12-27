@@ -14,7 +14,7 @@ VENDOR = runpy.run_path(str(ROOT / "tests/check_vendor.py"))
 REV = VENDOR["REV"]
 REMOTE = "https://github.com/warpdotdev/warp.git"
 WARP = f"git+{REMOTE}?rev={REV}#{REV}"
-GRAPH_SHA256 = "4281b7be35278f2e7e073f67d98c19cbb3881537bfd3854eb639daa0410a54ce"
+GRAPH_SHA256 = "95c45ecc25f92041972101662b0cfc5faee25f1c99c4de2fa71df8d1146820cf"
 REGISTRY = "registry+https://github.com/rust-lang/crates.io-index"
 FIRST_PARTY = "LicenseRef-Ferric-Proprietary"
 FORK = re.compile(
@@ -28,6 +28,7 @@ APPLE_BINDINGS = {
     "core-foundation": "0.10.1", "core-foundation-sys": "0.8.7",
     "core-graphics": "0.25.0", "core-graphics-types": "0.2.0", "core-text": "21.1.0",
 }
+SECURITY_FLOORS = {"heapless": (0, 9, 4), "zbus": (6, 9, 0)}
 UI = {"warpui", "warpui_core"}
 ADAPTERS = {
     "command", "markdown_parser", "string-offset", "sum_tree", "warp_errors", "warp_util"
@@ -39,11 +40,11 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def check_heapless(version):
+def check_security_floor(name, version):
     require(
         re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version)
-        and tuple(map(int, version.split("."))) >= (0, 9, 4),
-        "heapless is below the reviewed security floor",
+        and tuple(map(int, version.split("."))) >= SECURITY_FLOORS[name],
+        f"{name} is below the reviewed security floor",
     )
 
 
@@ -145,8 +146,8 @@ def check_graph(packages, nodes, members):
                 or (source == SERVO_SOURCE and APPLE_BINDINGS.get(name) == package["version"]),
                 "unapproved dependency source",
             )
-            if name == "heapless":
-                check_heapless(package["version"])
+            if name in SECURITY_FLOORS:
+                check_security_floor(name, package["version"])
 
     require(ui.keys() == UI, "missing WarpUI crate")
     require(set(local.values()) == members, "unexpected workspace members")
@@ -312,9 +313,16 @@ class WarpBoundary(unittest.TestCase):
         self.reject("sum_tree", "misplaced manifest", manifest_path=str(ROOT / "Cargo.toml"))
         self.reject("warpui_core", "unexpected dependency wiring", node=True, dependencies=[])
 
+    def test_zbus_floor(self):
+        check_security_floor("zbus", "6.9.0")
+        check_security_floor("zbus", "6.10.0")
+        for version in ("5.19.0", "6.8.9", "6.9.0-rc.1"):
+            with self.subTest(version=version):
+                self.reject("zbus", "security floor", version=version)
+
     def test_heapless_floor(self):
-        check_heapless("0.9.4")
-        check_heapless("0.10.0")
+        check_security_floor("heapless", "0.9.4")
+        check_security_floor("heapless", "0.10.0")
         for version in ("0.8.0", "0.9.4-rc.1"):
             self.reject("tracing", "security floor", name="heapless", version=version)
 

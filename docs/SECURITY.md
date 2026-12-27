@@ -65,7 +65,7 @@ Inspected on 2026-12-26 on Windows x86-64, with additional Linux x86-64 artifact
 
 ### Maintenance notice register
 
-The project classifies maintenance advisories separately from vulnerabilities and unsound code. The following register covers all ten maintenance warnings in the lockfile. The two outside the desktop graphs are informational. Reachability here means inclusion in a target-specific Cargo tree, independent of dead code elimination.
+The project classifies maintenance advisories separately from vulnerabilities and unsound code. The first seven rows cover all seven current warnings. The last three are historical and left the graph in the [desktop bus update](#desktop-bus-advisory). The two outside the desktop graphs are informational. Reachability here means inclusion in a target-specific Cargo tree, independent of dead code elimination.
 
 | Crate, lockfile lines (Phase 0 → shell → navigation) | RustSec advisory | Scope and next check |
 | --- | --- | --- |
@@ -76,9 +76,9 @@ The project classifies maintenance advisories separately from vulnerabilities an
 | paste 1.0.15, 3267 → 3276 → 3284 | [2024-0436](https://rustsec.org/advisories/RUSTSEC-2024-0436.html) | Optional dependency via rav1e. Absent from active target trees. |
 | rustybuzz 0.20.1, 3937 → 3946 → 3954 | [2026-0206](https://rustsec.org/advisories/RUSTSEC-2026-0206.html) | Text shaping and SVG stack. Track upstream harfrust support. |
 | ttf-parser 0.25.1, 4623 → 4632 → 4640 | [2026-0192](https://rustsec.org/advisories/RUSTSEC-2026-0192.html) | Font stack. Restrict inputs and track migration to skrifa. |
-| zbus_names 4.3.5, 6102 → 6111 → 6118 | [2026-0371](https://rustsec.org/advisories/RUSTSEC-2026-0371.html) | Linux D-Bus names. Track WarpUI adoption of zbus 6. |
-| zvariant 5.15.1, 6274 → 6283 → 6290 | [2026-0370](https://rustsec.org/advisories/RUSTSEC-2026-0370.html) | Linux D-Bus wire format. Track the zbus 6 migration. |
-| zvariant_derive 5.15.1, 6289 → 6298 → 6305 | [2026-0372](https://rustsec.org/advisories/RUSTSEC-2026-0372.html) | Linux D-Bus derive macros. Track the zbus 6 migration. |
+| zbus_names 4.3.5, 6102 → 6111 → 6118 | [2026-0371](https://rustsec.org/advisories/RUSTSEC-2026-0371.html) | Retired with zbus 5. D-Bus names moved into zbus 6. |
+| zvariant 5.15.1, 6274 → 6283 → 6290 | [2026-0370](https://rustsec.org/advisories/RUSTSEC-2026-0370.html) | Retired with zbus 5. The wire format lives in zbus 6. |
+| zvariant_derive 5.15.1, 6289 → 6298 → 6305 | [2026-0372](https://rustsec.org/advisories/RUSTSEC-2026-0372.html) | Retired with zbus 5. Derives moved into zbus 6. |
 
 ### Verification record
 
@@ -313,3 +313,11 @@ The verifier checked the Windows PE flags NX, ASLR, high-entropy VA and System32
 - **Low, resolved.** A second drive could have displaced the expected drive between the initial and final checks. The [native reader test](../crates/ferric-fs/tests/macos_navigation.rs) now requires exactly the startup root and the named fixture for capture. The controller rechecks the sole volume name, device, filesystem ID and read-only flags around capture and input. The picker rejects a third drive icon. The runner must remain exclusive during every operation.
 - **Low, resolved.** Header-only image checks could accept incomplete data. The [image verifier](../tests/navigation_macos.py) now checks PNG chunks, checksums, geometry and bounded decompression, compares filtered scanlines and requires the exact filename set. The retained evidence also underwent full pixel decoding and visual inspection.
 - ASVS 2.2.1, 15.4.1–2 and 16.5.2. The Windows [preflight](WINDOWS_COLD.md#check-readiness-without-launching) checks the active reservation and lightweight series before an observation. The final review binds the published array to two readings of the original evidence. Fourteen synthetic unit tests and an isolated [NTFS exercise](../tests/diagnostics/cold_ntfs.py) covered interrupted and exhausted trials, replay, replacement and missing proof. This cannot establish reviewer honesty or replace an independent first-display observation.
+
+## Desktop bus advisory
+
+2026-12-27 · ASVS 15.1.2 and 15.2.4. **Medium, resolved.** An unfiltered [hosted inspection](https://github.com/stescobedo92/ForgeExplorer/actions/runs/52111307211/job/161134724076) reported [RUSTSEC-2026-0724](https://github.com/RustSec/advisory-db/blob/main/crates/zbus/RUSTSEC-2026-0724.md) in zbus 5.19.0. An unrecognized D-Bus header could interrupt delivery of later desktop events. The [upstream correction](https://github.com/z-galaxy/zbus/pull/2251) shipped in 6.9.0.
+
+The [reviewed dependency change](DEPENDENCIES_AND_LICENSES.md#desktop-bus-client) keeps session and system buses separate and preserves the portal's 200 ms limit. The [graph check](../tests/check_warp.py) rejects versions below 6.9.0 and prereleases. The [advisory check](../scripts/check-advisories.py) dropped three obsolete maintenance entries. No vulnerability exceptions were added.
+
+Independent review confirmed a single zbus version, unchanged retained checksums and client features. The local unfiltered audit checked 605 packages against 1,695 advisories and found zero vulnerabilities and seven reviewed maintenance notices. Cargo Deny passed advisories, bans, licenses and sources. The [private Linux portal](../tests/theme_linux.py) exercised a dark, light and dark cycle in a single release window followed by normal shutdown. The NetworkManager and logind proxies were compiled but no system network or sleep events were triggered.

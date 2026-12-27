@@ -4,6 +4,8 @@
 
 The initial working directory was empty. `git status` reported no repository. A new repository was initialized on `main` in the owner's existing ForgeExplorer directory. The application is named Ferric Files. The owner approved [the private origin](https://github.com/stescobedo92/ForgeExplorer). Local `main` tracks `origin/main`. No package or release tag exists.
 
+The [desktop D-Bus update](SECURITY.md#desktop-bus-advisory) addresses a new RustSec advisory. The graph now contains 605 packages with seven reviewed maintenance notices, five on desktop targets. Counts in the earlier gate records refer to those revisions.
+
 ## What runs
 
 The native shell supports Home, six local folder shortcuts, [drive navigation](screenshots/01-gpu/windows-drives.png), Back, Forward, Up, Refresh and independent tab histories. [Large directories](screenshots/EVIDENCE_MANIFEST.md#x11-software-and-phase-2-views) have virtual rows, icons, natural name sorting, keyboard and modifier selection. The worker API supports optional metadata, filtering, grouping and debounced polling. Windows, Linux and macOS monitor the visible local folder and refresh on detected timestamp changes. The [Mac click sequence](MACOS_VERIFICATION.md#pointer-and-window-verification) uses a private home and a temporary read-only disk. [Window evidence](screenshots/EVIDENCE_MANIFEST.md#macos-pointer-navigation) covers Apple Silicon and Intel. Additional columns, filter and group controls, file operations, search, networking and persistence are outstanding.
@@ -126,7 +128,7 @@ Run from the repository root after the [developer setup](DEVELOPER_GUIDE.md). Us
 
 The independent [OWASP inspection](SECURITY.md#findings-and-fixes) logged zero Critical or High, two resolved Medium, one resolved and one open Low, and two Informational findings. The affected heapless version was removed. Compiler remapping eliminated the observed developer path leak. Release inspection has read-only permissions. Audit scanned 618 packages against 1,691 advisories with zero known vulnerabilities or unsoundness notices. Ten maintenance notices remain tracked. Cargo-deny returned zero errors, 50 duplicate-version warnings and one deprecated license-expression warning. Eight Windows endpoint snapshots found no TCP or UDP endpoints. Sampling has limited temporal coverage.
 
-Recheck the eight desktop maintenance notices at every dependency change. Resolve the Roboto provenance discrepancy or remove that font before redistribution. Original project rights are reserved pending the owner's license choice. No security sign-off exists for browsing, mutation, untrusted file decoding, native macOS builds or distribution.
+Recheck the [maintenance register](SECURITY.md#maintenance-notice-register) at every dependency change. Resolve the Roboto provenance discrepancy or remove that font before redistribution. Original project rights are reserved pending the owner's license choice. No security sign-off exists for browsing, mutation, untrusted file decoding, native macOS builds or distribution.
 
 ## Local revisions and next gate
 
