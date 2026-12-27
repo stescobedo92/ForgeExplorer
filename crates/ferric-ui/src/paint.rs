@@ -212,7 +212,16 @@ impl Frame<'_> {
             build(mouse.is_hovered() || mouse.is_clicked())
         })
         .with_cursor(Cursor::PointingHand)
-        .on_click(move |ctx, _, _| ctx.dispatch_typed_action(action))
+        .on_click_with_modifiers(move |ctx, _, _, modifiers| {
+            let add = modifiers.ctrl || (cfg!(target_os = "macos") && modifiers.cmd);
+            let action = match action {
+                Action::Row(generation, index) if add || modifiers.shift => {
+                    Action::Modify(generation, index, add, modifiers.shift)
+                }
+                other => other,
+            };
+            ctx.dispatch_typed_action(action);
+        })
         .finish()
     }
 
@@ -441,7 +450,17 @@ impl Frame<'_> {
             }
             line.add_child(divider(p.line));
         }
-        if w > 550. {
+        let location = self.shell.tabs.current().location();
+        let directory = location.browsable() && !location.drives();
+        if w > 550. && directory {
+            let order = self.shell.listing.descending;
+            let label = match order {
+                None => en::SORT,
+                Some(false) => en::ASCENDING,
+                Some(true) => en::DESCENDING,
+            };
+            line.add_child(self.tool(Action::Sort, "glyphs/sort.svg", label, order.is_some()));
+        } else if w > 550. {
             line.add_child(
                 row(6.)
                     .with_child(icon("glyphs/sort.svg", 17., p.faint))
@@ -455,7 +474,12 @@ impl Frame<'_> {
         } else {
             "glyphs/grid.svg"
         };
-        line.add_child(self.tool(Action::ToggleView, view, en::VIEW, self.shell.list));
+        line.add_child(self.tool(
+            Action::ToggleView,
+            view,
+            en::VIEW,
+            self.shell.list || (directory && self.shell.icons),
+        ));
         line.add_child(space());
         if w >= 360. {
             line.add_child(self.tool(
@@ -837,6 +861,8 @@ impl Frame<'_> {
         } else if s.tabs.current().location().browsable() {
             if s.listing.loading {
                 Cow::Borrowed(en::LOADING)
+            } else if s.listing.sorting() {
+                Cow::Borrowed(en::SORTING)
             } else if s.listing.error.is_some() && !s.listing.rows.is_empty() {
                 Cow::Borrowed(en::PARTIAL)
             } else {
@@ -847,6 +873,11 @@ impl Frame<'_> {
         };
         let mut line = row(12.).with_main_axis_size(MainAxisSize::Max);
         line.add_child(self.text(label, 12., p.secondary));
+        let selected = s.listing.selection_count();
+        if selected > 1 && self.layout.width > 520. {
+            line.add_child(divider(p.line));
+            line.add_child(self.text(format!("{selected} {}", en::SELECTED), 12., p.secondary));
+        }
         if s.tabs.entries().len() > 1 && self.layout.width > 490. {
             line.add_child(divider(p.line));
             line.add_child(self.text(

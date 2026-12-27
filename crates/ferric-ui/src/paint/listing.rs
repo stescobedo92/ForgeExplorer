@@ -1,8 +1,12 @@
+mod grid;
 use super::*;
 use crate::browse::Row;
 use ferric_core::{EntryKind, Location};
+use grid::Grid;
 use std::ffi::OsStr;
 use warpui_core::elements::{DispatchEventResult, EventHandler};
+
+const INSET: f32 = 12.;
 
 /// O(name bytes). Preserve both ends, including a potentially meaningful extension.
 /// The display string is never used as a key or passed to an OS API.
@@ -131,7 +135,7 @@ impl Frame<'_> {
         let kind = entry.kind;
         let folder = matches!(kind, EntryKind::Drive | EntryKind::Folder);
         let state = &self.shell.listing;
-        let selected = state.selected == Some(index);
+        let selected = state.is_selected(index);
         self.target(Action::Row(state.generation, index), |over| {
             let mut line = row(12.).with_main_axis_size(MainAxisSize::Max);
             let wide = self.layout.content >= 460.;
@@ -171,7 +175,13 @@ impl Frame<'_> {
         let p = self.p;
         let state = &self.shell.listing;
         let drives = self.shell.tabs.current().location().drives();
+        self.shell.columns.set(1);
         if state.rows.is_empty() || (state.error.is_some() && self.layout.height < 240.) {
+            self.shell.visible.set(1);
+            self.shell
+                .mouse
+                .borrow_mut()
+                .retain(|a, _| !matches!(a, Action::Row(..)));
             let message = if let Some(error) = state.error {
                 en::read_error(error)
             } else if state.loading {
@@ -208,10 +218,23 @@ impl Frame<'_> {
         } else {
             45.
         };
-        let count = ((h - chrome - header) / row_h).floor().clamp(1., 256.) as usize;
+        let available = h - chrome - header;
+        // Layout::content excludes the rail but not its one-pixel divider.
+        let grid = if self.shell.icons && !drives {
+            let divider = if self.layout.rail > 0. { 1. } else { 0. };
+            Grid::fit(self.layout.content - divider - 2. * INSET, available)
+        } else {
+            None
+        };
+        let count = if let Some(grid) = grid {
+            self.shell.columns.set(grid.columns);
+            grid.capacity()
+        } else {
+            (available / row_h).floor().clamp(1., 256.) as usize
+        };
         self.shell.visible.set(count);
         let start = state.first;
-        let end = (start + count).min(state.rows.len());
+        let end = start.saturating_add(count).min(state.rows.len());
         let range = start..end;
         self.shell.mouse.borrow_mut().retain(|a, _| match a {
             Action::Row(g, i) => *g == state.generation && range.contains(i),
@@ -221,7 +244,13 @@ impl Frame<'_> {
         if header > 0. {
             let mut bar = row(6.).with_main_axis_size(MainAxisSize::Max);
             if self.layout.content >= 340. {
-                let heading = if drives { en::DRIVES } else { en::NAME };
+                let heading = if drives {
+                    en::DRIVES
+                } else if grid.is_some() {
+                    en::ICONS
+                } else {
+                    en::NAME
+                };
                 bar.add_child(self.strong(heading, 13., p.secondary));
             }
             bar.add_child(space());
@@ -230,7 +259,8 @@ impl Frame<'_> {
             {
                 bar.add_child(self.text(en::read_error(error), 12., p.secondary));
             }
-            if state.error.is_none()
+            if grid.is_none()
+                && state.error.is_none()
                 && self.layout.content >= 460.
                 && start == 0
                 && end == state.rows.len()
@@ -260,13 +290,17 @@ impl Frame<'_> {
                     .finish(),
             ));
         }
-        for index in range {
-            if let Some(entry) = state.rows.get(index) {
-                page.add_child(self.entry(index, entry, row_h));
+        if let Some(grid) = grid {
+            page.add_child(grid.render(self, range));
+        } else {
+            for index in range {
+                if let Some(entry) = state.row(index) {
+                    page.add_child(self.entry(index, entry, row_h));
+                }
             }
         }
         let body = Container::new(page.finish())
-            .with_horizontal_padding(12.)
+            .with_horizontal_padding(INSET)
             .finish();
         EventHandler::new(body)
             .on_scroll_wheel(|ctx, _, delta, _| {

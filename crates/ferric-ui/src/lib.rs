@@ -85,11 +85,17 @@ enum Action {
     Up,
     Refresh,
     Row(u64, usize),
+    Modify(u64, usize, bool, bool),
     Page(bool),
     Wheel(bool),
     ToggleNav,
     ToggleDetails,
     ToggleView,
+    Sort,
+    Horizontal(bool),
+    Extend(bool),
+    Boundary(bool),
+    Bulk(bool),
     ToggleQuick,
     ToggleRecent,
     CycleTheme,
@@ -120,6 +126,15 @@ const BINDINGS: &[(&str, Action)] = &[
     ("f6", Action::Focus),
     ("up", Action::MoveFocus(true)),
     ("down", Action::MoveFocus(false)),
+    ("left", Action::Horizontal(true)),
+    ("right", Action::Horizontal(false)),
+    ("shift-up", Action::Extend(true)),
+    ("shift-down", Action::Extend(false)),
+    ("home", Action::Boundary(true)),
+    ("end", Action::Boundary(false)),
+    ("cmdorctrl-a", Action::Bulk(false)),
+    ("cmdorctrl-i", Action::Bulk(true)),
+    ("cmdorctrl-shift-S", Action::Sort),
     ("enter", Action::Activate),
     ("escape", Action::Escape),
 ];
@@ -177,6 +192,8 @@ pub fn open(app: &mut AppContext, theme: Theme, reader: Reader) -> Result<(), Mi
                 nav: true,
                 details: false,
                 list: false,
+                icons: false,
+                columns: Cell::new(1),
                 quick: true,
                 recent: true,
                 focused: None,
@@ -262,6 +279,8 @@ struct Shell {
     nav: bool,
     details: bool,
     list: bool,
+    icons: bool,
+    columns: Cell<usize>,
     quick: bool,
     recent: bool,
     focused: Option<usize>,
@@ -298,15 +317,23 @@ impl Entity for Shell {
 impl TypedActionView for Shell {
     type Action = Action;
 
-    /// O(1) amortized, except for a closed tab's O(tab count) index shift.
+    /// Navigation is O(1) amortized. Range and bulk selection are O(entries).
+    /// Tab closure shifts the subsequent tabs. Comparisons run on the worker.
     fn handle_action(&mut self, action: &Action, ctx: &mut ViewContext<Self>) {
         use Action::*;
         let action = match *action {
             CloseActive => Close(self.tabs.selected()),
             other => other,
         };
+        if let Row(generation, index) | Modify(generation, index, ..) = action
+            && !self.listing.accepts(generation, index, self.visible.get())
+        {
+            return;
+        }
         let previous = self.tabs.current().location().clone();
         let tab = self.tabs.selected();
+        let columns = self.columns.get();
+        let visible = self.visible.get();
         if !matches!(action, Focus | MoveFocus(_) | Activate) {
             self.focused = None;
         }
@@ -331,9 +358,10 @@ impl TypedActionView for Shell {
             Page(back) => self.listing.scroll(back, self.visible.get()),
             Wheel(back) => {
                 if back || self.listing.first + self.visible.get() < self.listing.rows.len() {
-                    self.listing.scroll(back, 1);
+                    self.listing.scroll(back, columns);
                 }
             }
+            Modify(_, index, add, range) => self.listing.modify(index, add, range),
             Row(generation, i) => {
                 if let Some(next) = self.listing.activate(generation, i, &previous) {
                     self.tabs.current_mut().navigate(next);
@@ -341,7 +369,32 @@ impl TypedActionView for Shell {
             }
             ToggleNav => self.nav = !self.nav,
             ToggleDetails => self.details = !self.details,
-            ToggleView => self.list = !self.list,
+            ToggleView if previous.browsable() && !previous.drives() => {
+                (self.icons, self.list) = match (self.icons, self.list) {
+                    (false, false) => (true, false),
+                    (true, _) => (false, true),
+                    (false, true) => (false, false),
+                };
+            }
+            ToggleView => {
+                self.icons = false;
+                self.list = !self.list;
+            }
+            Sort => self.sort_by_name(ctx),
+            Horizontal(back) if columns > 1 => {
+                self.listing.move_by(back, 1, false, visible, columns)
+            }
+            Horizontal(_) => {}
+            Extend(back) => self.listing.move_by(back, columns, true, visible, columns),
+            Boundary(start) => {
+                let index = if start {
+                    0
+                } else {
+                    self.listing.rows.len().saturating_sub(1)
+                };
+                self.listing.focus(index, false, visible, columns);
+            }
+            Bulk(invert) => self.listing.select_bulk(invert),
             ToggleQuick => self.quick = !self.quick,
             ToggleRecent => self.recent = !self.recent,
             CycleTheme => self.theme = self.theme.cycle(),
@@ -354,16 +407,7 @@ impl TypedActionView for Shell {
                 };
             }
             MoveFocus(back) if self.focused.is_none() && !self.listing.rows.is_empty() => {
-                let state = &mut self.listing;
-                let i = match (state.selected, back) {
-                    (None, _) => state.first,
-                    (Some(i), true) => i.saturating_sub(1),
-                    (Some(i), false) => (i + 1).min(state.rows.len() - 1),
-                };
-                state.selected = Some(i);
-                state.first = state
-                    .first
-                    .clamp((i + 1).saturating_sub(self.visible.get()), i);
+                self.listing.move_by(back, columns, false, visible, columns);
             }
             MoveFocus(reverse) => self.move_focus(reverse),
             Activate => {
@@ -380,7 +424,7 @@ impl TypedActionView for Shell {
             }
             Escape => {
                 self.focused = None;
-                self.listing.selected = None;
+                self.listing.clear_selection();
             }
             Minimize => ctx.minimize_window(),
             Maximize => ctx.toggle_maximized_window(),

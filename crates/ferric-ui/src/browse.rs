@@ -1,126 +1,28 @@
 //! One reader in flight per window. Only the latest navigation intent can publish.
 use super::{Action, Shell};
-use ferric_core::{Entries, Entry, EntryKind, Location, ReadError, Reader};
-use std::ffi::OsStr;
+pub(super) use ferric_core::directory::Row;
+use ferric_core::{
+    Entries, Location, ReadError, Reader,
+    directory::{
+        Directory as Rows, EntryId, MAX_NAMES, MAX_ROWS, Order, PAGE_SIZE as BATCH, Page, Query,
+        Selection, SelectionMode,
+    },
+};
 use std::sync::{
     Arc,
     atomic::{AtomicBool, Ordering},
 };
 use warpui_core::ViewContext;
 
-// Each task yields to the UI before requesting more. Bound the active directory
-// by both row count and raw name storage, even on a continuously growing disk.
-const BATCH: usize = 512;
-const MAX_ROWS: usize = 131_072;
-const MAX_NAMES: usize = 16 * 1024 * 1024;
-
-/// Borrow display data without allocating a native string for every row.
-/// Navigation still validates the original name through Location::enter.
-#[derive(Clone, Copy)]
-pub(super) struct Row<'a> {
-    pub name: &'a OsStr,
-    pub kind: EntryKind,
-}
-
-impl Row<'_> {
-    pub fn enter(self, current: &Location) -> Option<Location> {
-        if !matches!(self.kind, EntryKind::Drive | EntryKind::Folder) {
-            return None;
-        }
-        current.enter(&Entry {
-            name: self.name.to_owned(),
-            kind: self.kind,
-        })
-    }
-}
-
-// Names are kept byte-for-byte. Valid UTF-8 shares one allocation per batch.
-// A native name that cannot round-trip through str stays in its original form.
-enum Slot {
-    Text {
-        bytes: std::ops::Range<u32>,
-        kind: EntryKind,
-    },
-    Native(u32),
-}
-
-#[derive(Default)]
-struct Page {
-    slots: Vec<Slot>,
-    text: String,
-    native: Vec<Entry>,
-}
-
-impl Page {
-    fn push(&mut self, entry: Entry) -> Result<(), ReadError> {
-        let slot = if let Some(name) = entry.name.to_str() {
-            let start = u32::try_from(self.text.len()).map_err(|_| ReadError::Limit)?;
-            self.text.push_str(name);
-            let end = u32::try_from(self.text.len()).map_err(|_| ReadError::Limit)?;
-            Slot::Text {
-                bytes: start..end,
-                kind: entry.kind,
-            }
-        } else {
-            let index = u32::try_from(self.native.len()).map_err(|_| ReadError::Limit)?;
-            self.native.push(entry);
-            Slot::Native(index)
-        };
-        self.slots.push(slot);
-        Ok(())
-    }
-
-    fn get(&self, index: usize) -> Option<Row<'_>> {
-        match self.slots.get(index)? {
-            Slot::Text { bytes, kind } => Some(Row {
-                name: OsStr::new(self.text.get(bytes.start as usize..bytes.end as usize)?),
-                kind: *kind,
-            }),
-            Slot::Native(i) => {
-                let entry = self.native.get(*i as usize)?;
-                Some(Row {
-                    name: &entry.name,
-                    kind: entry.kind,
-                })
-            }
-        }
-    }
-}
-
-#[derive(Default)]
-pub(super) struct Rows {
-    pages: Vec<Page>,
-    count: usize,
-}
-
-impl Rows {
-    // Each non-final batch owns exactly BATCH slots. Publishing a page
-    // transfers three small vector headers without copying its items.
-    fn append(&mut self, page: Page) {
-        debug_assert!(self.count.is_multiple_of(BATCH));
-        if !page.slots.is_empty() {
-            self.count += page.slots.len();
-            self.pages.push(page);
-        }
-    }
-
-    pub fn len(&self) -> usize {
-        self.count
-    }
-    pub fn is_empty(&self) -> bool {
-        self.count == 0
-    }
-    pub fn get(&self, index: usize) -> Option<Row<'_>> {
-        self.pages.get(index / BATCH)?.get(index % BATCH)
-    }
-}
-
 #[derive(Default)]
 pub(super) struct Listing {
     pub generation: u64,
     pub rows: Rows,
     pub first: usize,
-    pub selected: Option<usize>,
+    selected: Option<usize>,
+    order: Option<Order>,
+    selection: Selection,
+    pub descending: Option<bool>,
     pub error: Option<ReadError>,
     pub loading: bool,
     names: usize,
@@ -146,13 +48,178 @@ impl Listing {
         self.rows = Rows::default();
         self.first = 0;
         self.names = 0;
-        self.selected = None;
+        self.clear_selection();
+        self.order = None;
+        self.descending = None;
         self.error = None;
         self.loading = loading;
     }
 
+    fn id(&self, index: usize) -> Option<EntryId> {
+        match &self.order {
+            Some(order) => order.id(index),
+            None => self.rows.id(index),
+        }
+    }
+
+    pub fn row(&self, index: usize) -> Option<Row<'_>> {
+        self.rows.entry(self.id(index)?)
+    }
+
     pub fn selected(&self) -> Option<Row<'_>> {
-        self.rows.get(self.selected?)
+        self.row(self.selected?)
+    }
+
+    pub fn clear_selection(&mut self) {
+        self.selected = None;
+        self.selection.clear();
+    }
+
+    pub fn is_selected(&self, index: usize) -> bool {
+        self.selected == Some(index) || self.id(index).is_some_and(|id| self.selection.contains(id))
+    }
+
+    pub fn selection_count(&self) -> usize {
+        self.selection
+            .len()
+            .max(usize::from(self.selected.is_some()))
+    }
+
+    /// A plain click or arrow key requires no index allocation. Only build
+    /// an identity order for ranges after the final batch has arrived.
+    fn prepare_selection(&mut self) {
+        let order = self.order.get_or_insert_with(|| self.rows.native_order());
+        if let Some(old) = self.selected
+            && self.selection.is_empty()
+        {
+            self.selection.select(order, old, SelectionMode::Replace);
+        }
+    }
+
+    /// Reject offscreen and stale pointer events before any focus changes.
+    pub fn accepts(&self, generation: u64, index: usize, visible: usize) -> bool {
+        self.generation == generation
+            && (self.first..self.first.saturating_add(visible)).contains(&index)
+            && self.id(index).is_some()
+    }
+
+    fn complete(&self) -> bool {
+        !self.loading && self.error.is_none() && !self.rows.is_empty()
+    }
+
+    pub fn modify(&mut self, index: usize, add: bool, range: bool) {
+        if !self.complete() || self.id(index).is_none() {
+            return;
+        }
+        self.prepare_selection();
+        if let Some(order) = &self.order {
+            let mode = match (add, range) {
+                (true, true) => SelectionMode::AddRange,
+                (_, true) => SelectionMode::Extend,
+                _ => SelectionMode::Toggle,
+            };
+            self.selection.select(order, index, mode);
+            self.selected = if order
+                .id(index)
+                .is_some_and(|id| self.selection.contains(id))
+            {
+                Some(index)
+            } else {
+                order
+                    .ids()
+                    .iter()
+                    .position(|&id| self.selection.contains(id))
+            };
+        }
+    }
+
+    pub fn select_bulk(&mut self, invert: bool) {
+        if !self.complete() {
+            return;
+        }
+        self.prepare_selection();
+        if let Some(order) = &self.order {
+            if invert {
+                self.selection.invert(order);
+            } else {
+                self.selection.select_all(order);
+            }
+            self.selected = self
+                .selection
+                .focus()
+                .and_then(|id| order.ids().iter().position(|&x| x == id));
+        }
+    }
+
+    pub fn focus(&mut self, index: usize, extend: bool, visible: usize, columns: usize) {
+        if self.id(index).is_none() {
+            return;
+        }
+        if extend {
+            if !self.complete() {
+                return;
+            }
+            self.modify(index, false, true);
+        } else {
+            self.selection.clear();
+            self.selected = Some(index);
+        }
+        let stride = columns.max(1);
+        if index < self.first {
+            self.first = index - index % stride;
+        } else if index >= self.first.saturating_add(visible.max(1)) {
+            let offset = (index - self.first) / stride;
+            self.first += (offset + 1).saturating_sub((visible / stride).max(1)) * stride;
+        }
+    }
+
+    pub fn move_by(
+        &mut self,
+        back: bool,
+        step: usize,
+        extend: bool,
+        visible: usize,
+        columns: usize,
+    ) {
+        let next = match self.selected {
+            None => self.first,
+            Some(i) if back => i.saturating_sub(step),
+            Some(i) => i
+                .saturating_add(step)
+                .min(self.rows.len().saturating_sub(1)),
+        };
+        self.focus(next, extend, visible, columns);
+    }
+
+    pub fn sorting(&self) -> bool {
+        !self.loading
+            && self
+                .active
+                .as_ref()
+                .is_some_and(|flag| !flag.load(Ordering::Relaxed))
+    }
+
+    /// Only a result from the current generation may replace hit targets.
+    /// Selection bits use source IDs, so only the focus position needs remapping.
+    fn publish_order(
+        &mut self,
+        generation: u64,
+        order: Option<Order>,
+        descending: Option<bool>,
+    ) -> bool {
+        if generation != self.generation {
+            return false;
+        }
+        let focus = self.selected.and_then(|i| self.id(i));
+        self.generation = self.generation.wrapping_add(1);
+        self.order = order;
+        self.descending = descending;
+        self.selected = focus.and_then(|id| match &self.order {
+            Some(order) => order.ids().iter().position(|&x| x == id),
+            None => Some(id.index()),
+        });
+        self.first = self.selected.unwrap_or(0);
+        true
     }
 
     /// O(1) index lookup plus one path copy for directory navigation.
@@ -165,9 +232,10 @@ impl Listing {
         if self.generation != generation {
             return None;
         }
-        let entry = self.rows.get(index)?;
+        let next = self.row(index)?.enter(current);
+        self.selection.clear();
         self.selected = Some(index);
-        entry.enter(current)
+        next
     }
 
     /// O(1) per page, with no reread or layout for skipped entries.
@@ -213,7 +281,7 @@ impl Batch {
             names = names
                 .checked_add(entry.name.len())
                 .ok_or(ReadError::Limit)?;
-            if names > MAX_NAMES || count + rows.slots.len() >= MAX_ROWS {
+            if names > MAX_NAMES || count + rows.len() >= MAX_ROWS {
                 return Err(ReadError::Limit);
             }
             rows.push(entry)?;
@@ -227,6 +295,65 @@ impl Batch {
 }
 
 impl Shell {
+    /// Share the cancellation slot with enumeration. Changing locations during
+    /// sorting queues only the newest read and discards the old job's result.
+    pub(super) fn sort_by_name(&mut self, ctx: &mut ViewContext<Self>) {
+        let state = &mut self.listing;
+        if state.loading
+            || state.active.is_some()
+            || state.rows.is_empty()
+            || self.tabs.current().location().drives()
+        {
+            return;
+        }
+        let generation = state.generation;
+        if state.descending == Some(true) {
+            state.publish_order(generation, None, None);
+            self.mouse
+                .get_mut()
+                .retain(|a, _| !matches!(a, Action::Row(..)));
+            return;
+        }
+        let descending = state.descending.is_some();
+        let rows = state.rows.clone();
+        let flag = Arc::new(AtomicBool::new(false));
+        state.active = Some(flag.clone());
+        ctx.spawn(
+            async move {
+                rows.order(
+                    &Query {
+                        descending,
+                        ..Query::default()
+                    },
+                    &flag,
+                )
+            },
+            move |shell, result, ctx| {
+                let state = &mut shell.listing;
+                if state
+                    .active
+                    .take()
+                    .is_some_and(|token| token.load(Ordering::Relaxed))
+                    || generation != state.generation
+                {
+                    shell.fetch(None, ctx);
+                    return;
+                }
+                match result {
+                    Ok(order) => {
+                        state.publish_order(generation, Some(order), Some(descending));
+                        shell
+                            .mouse
+                            .get_mut()
+                            .retain(|a, _| !matches!(a, Action::Row(..)));
+                    }
+                    Err(error) => state.error = Some(error),
+                }
+                ctx.notify();
+            },
+        );
+    }
+
     pub(super) fn reload(&mut self, ctx: &mut ViewContext<Self>) {
         if self.listing.rows.len() > BATCH {
             // Do not free thousands of native names on the event loop. There can
@@ -276,8 +403,13 @@ impl Shell {
                 }
                 match result {
                     Ok(batch) => {
+                        if let Err(error) = state.rows.append(batch.rows) {
+                            state.loading = false;
+                            state.error = Some(error);
+                            ctx.notify();
+                            return;
+                        }
                         state.names = batch.names;
-                        state.rows.append(batch.rows);
                         state.loading = batch.next.is_some();
                         // Avoid repainting the same first page for each offscreen batch.
                         let publish = !state.loading
@@ -302,7 +434,7 @@ impl Shell {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ferric_core::Place;
+    use ferric_core::{Entry, EntryKind, Place};
 
     fn cursor(n: usize) -> Entries {
         Box::new((0..n).map(|i| {
@@ -317,17 +449,17 @@ mod tests {
     fn batches_resume_in_order_and_stop_at_limits() -> Result<(), ReadError> {
         let flag = AtomicBool::new(false);
         let first = Batch::read(cursor(BATCH + 1), &flag, 0, 0)?;
-        assert_eq!(first.rows.slots.len(), BATCH);
+        assert_eq!(first.rows.len(), BATCH);
         let second = Batch::read(
             first.next.ok_or(ReadError::Missing)?,
             &flag,
             first.names,
             BATCH,
         )?;
-        assert_eq!(second.rows.slots.len(), 1);
+        assert_eq!(second.rows.len(), 1);
         let mut rows = Rows::default();
-        rows.append(first.rows);
-        rows.append(second.rows);
+        rows.append(first.rows)?;
+        rows.append(second.rows)?;
         assert_eq!(rows.len(), BATCH + 1);
         for index in 0..=BATCH {
             let row = rows.get(index).ok_or(ReadError::Missing)?;
@@ -384,8 +516,114 @@ mod tests {
         }
         assert!(page.get(usize::MAX).is_none());
         #[cfg(any(unix, windows))]
-        assert_eq!(page.native.len(), 2);
-        assert!(std::mem::size_of::<Slot>() < std::mem::size_of::<Entry>());
+        assert_eq!(
+            (0..page.len())
+                .filter_map(|i| page.get(i))
+                .filter(|row| row.name.to_str().is_none())
+                .count(),
+            2
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn reordered_selection_keeps_ids_and_rejects_stale_actions() -> Result<(), ReadError> {
+        let mut state = Listing::default();
+        let mut page = Page::default();
+        for name in ["file10", "file2", "file3"] {
+            page.push(Entry {
+                name: name.into(),
+                kind: EntryKind::Folder,
+            })?;
+        }
+        state.rows.append(page)?;
+        state.focus(0, false, 2, 1);
+        state.focus(1, true, 2, 1);
+        let sorted = state
+            .rows
+            .order(&Query::default(), &AtomicBool::new(false))?;
+        assert!(state.publish_order(0, Some(sorted), Some(false)));
+        assert_eq!(state.selected().ok_or(ReadError::Missing)?.name, "file2");
+        assert_eq!(state.selection_count(), 2);
+        assert!(state.is_selected(0) && !state.is_selected(1) && state.is_selected(2));
+        let here = Location::section(Place::Documents);
+        assert!(state.activate(0, 1, &here).is_none());
+        assert!(state.activate(1, 1, &here).is_some());
+        assert_eq!(state.selected().ok_or(ReadError::Missing)?.name, "file3");
+        assert_eq!(state.selection_count(), 1);
+        assert!(state.publish_order(1, None, None));
+        assert!(state.is_selected(2));
+        let flag = Arc::new(AtomicBool::new(false));
+        state.active = Some(flag.clone());
+        state.reset(true);
+        assert!(flag.load(Ordering::Relaxed));
+        assert!(!state.publish_order(2, Some(Order::default()), Some(true)));
+        assert_eq!(state.selection_count(), 0);
+        assert!(state.descending.is_none() && state.row(0).is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn grid_movement_tracks_whole_rows_and_bulk_actions_require_complete_listing()
+    -> Result<(), ReadError> {
+        let mut state = Listing::default();
+        state.reset(true);
+        let batch = Batch::read(cursor(28), &AtomicBool::new(false), 0, 0)?;
+        state.rows.append(batch.rows)?;
+        state.select_bulk(false);
+        assert_eq!(state.selection_count(), 0);
+        assert!(state.order.is_none());
+        state.loading = false;
+        state.focus(19, false, 20, 5);
+        state.move_by(false, 5, true, 20, 5);
+        assert_eq!(
+            (state.first, state.selected, state.selection_count()),
+            (5, Some(24), 6)
+        );
+        state.move_by(false, 5, true, 20, 5);
+        assert_eq!(
+            (state.first, state.selected, state.selection_count()),
+            (10, Some(27), 9)
+        );
+        state.select_bulk(true);
+        assert_eq!(state.selection_count(), 19);
+        assert!(!state.is_selected(27));
+        state.select_bulk(false);
+        assert_eq!(state.selection_count(), 28);
+        state.select_bulk(true);
+        assert!(state.selected().is_none());
+        assert_eq!(state.selection_count(), 0);
+        state.focus(0, false, 20, 5);
+        assert_eq!(state.first, 0);
+        Ok(())
+    }
+
+    #[test]
+    fn stale_targets_and_incomplete_snapshots_cannot_modify_selection() -> Result<(), ReadError> {
+        let mut state = Listing::default();
+        state
+            .rows
+            .append(Batch::read(cursor(8), &AtomicBool::new(false), 0, 0)?.rows)?;
+        state.first = 2;
+        state.focus(3, false, 3, 1);
+        assert!(state.accepts(0, 2, 3) && state.accepts(0, 4, 3));
+        assert!(!state.accepts(1, 3, 3) && !state.accepts(0, 5, 3) && !state.accepts(0, 1, 3));
+        assert!(!state.accepts(0, 8, 20));
+        state.error = Some(ReadError::Limit);
+        state.select_bulk(false);
+        state.select_bulk(true);
+        state.modify(4, true, false);
+        state.focus(4, true, 3, 1);
+        assert_eq!((state.selected, state.selection_count()), (Some(3), 1));
+        assert!(state.order.is_none());
+        state.error = None;
+        state.modify(5, true, false);
+        assert_eq!(state.selection_count(), 2);
+        state.modify(7, true, true);
+        assert_eq!(state.selection_count(), 4);
+        state.modify(3, true, false);
+        assert!(!state.is_selected(3));
+        assert_eq!((state.selected, state.selection_count()), (Some(5), 3));
         Ok(())
     }
 
@@ -400,7 +638,7 @@ mod tests {
             Err(ReadError::Cancelled)
         ));
         let batch = Batch::read(cursor(5), &AtomicBool::new(false), 0, 0)?;
-        state.rows.append(batch.rows);
+        state.rows.append(batch.rows)?;
         let folder = Location::section(Place::Documents);
         assert!(state.activate(0, 1, &folder).is_none());
         assert!(state.selected().is_none());

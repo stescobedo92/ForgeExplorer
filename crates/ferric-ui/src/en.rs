@@ -9,6 +9,11 @@ pub const USAGE: &str =
     "Use ferric-app with an optional --theme=system, --theme=light or --theme=dark.";
 pub const NEW: &str = "New";
 pub const SORT: &str = "Sort";
+pub const ASCENDING: &str = "A–Z";
+pub const DESCENDING: &str = "Z–A";
+pub const ICONS: &str = "Icons";
+pub const SORTING: &str = "Sorting…";
+pub const SELECTED: &str = "selected";
 pub const VIEW: &str = "View";
 pub const DETAILS: &str = "Details";
 pub const FAVORITES: &str = "Favorites";
