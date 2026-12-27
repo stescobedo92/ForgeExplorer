@@ -235,3 +235,38 @@ run_listing_check --fixture 10k --paired
 ```
 
 The first scenario clicks Desktop, a file, a folder and a drive, then checks history and refresh. Each large test checks fixture count, first visible document, resident memory, paging in both directions and Back during refresh. The paired option also measures 30 seconds at Home before loading the directory. For driver coverage use [shutdown and trace checks](../docs/LINUX_SHUTDOWN.md#reproduction). The integrated Linux backend and heap probes require the exact current build digest. The preserved baseline is checked separately for the shutdown comparison and the historical optimization-level comparison.
+
+## Local directory and renderer checks
+
+Use the pinned toolchain in a trusted private checkout and run the release builder first. The [local results and limitations](../docs/PHASE_2.md) separate run-time measurements from worker-only timings. All commands below run from the repository root. Do not use a real home or preexisting content as a fixture.
+
+```sh
+cargo test --frozen --workspace --all-targets
+cargo clippy --frozen --workspace --all-targets -- -D warnings
+cargo test --release --frozen -p ferric-fs --lib scan::tests::benchmark_real_directory -- --ignored --exact --nocapture --test-threads=1
+python -I -B tests/check_phase2.py
+python -I -B tests/diagnostics/cold_tests.py
+python -I -B tests/smoke_macos.py --test
+```
+
+The ignored benchmark creates and removes its own files. It verifies five rounds of both sizes. The [offline checks](check_phase2.py) validate the recorded observations, hashes and unchanged limits. Regenerate observations independently when changing executable code. On Windows run `pwsh -NoProfile -File tests/fixtures_windows.ps1` and, with LLVM tools installed, `pwsh -NoProfile -File tests/coverage_windows.ps1 -DirectoryFixtures`. The latter includes the otherwise separate junction and 100,000-file cases in one isolated coverage report. Instrumented timings must stay outside performance reports.
+
+For Linux use the installed Xvfb and Mesa prerequisites listed above. The separate software-only fallback test requires the WSL lab's Mesa lavapipe ICD, CPU GL and Vulkan, no physical GPU and working pidfds. It only signals the verified probe under its own test app. Run these commands with a regular, private Cargo output directory.
+
+```sh
+cargo test --frozen -p warpui --lib rendering::
+cargo test --frozen -p warpui --lib cursor_theme
+cargo build --frozen -p ferric-fs --example fixtures
+ulimit -c 0
+run_directory_client() {
+  timeout 190s xvfb-run -a -s '-screen 0 1280x1024x24 -nolisten tcp -dpi 96' dbus-run-session -- python3 -B "$@"
+}
+run_directory_client tests/browse_linux.py --fixture 10k --paired
+run_directory_client tests/browse_linux.py --fixture 100k
+run_directory_client tests/phase2_linux.py --fixture 10k
+run_directory_client tests/phase2_linux.py --fixture 100k
+run_directory_client tests/measure_linux.py
+run_directory_client tests/x11_fallback.py
+```
+
+For [shutdown regression checks](../docs/LINUX_SHUTDOWN.md#reproduction), preserve the original build and debugger as documented there. Select `phase2` for the new candidate, run both `trace` and `burst --rounds 12`, then repeat each with `--gl-single-cpu`. Tests reject unknown build digests. The [Windows cold-start protocol](../docs/WINDOWS_COLD.md) and [native Mac observer](../docs/MACOS_VERIFICATION.md) have separate environment requirements.

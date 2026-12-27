@@ -1,5 +1,9 @@
 # Performance and size
 
+## Current directory and X11 measurements
+
+**2026-12-27** · [Release identities, raw timings, fixture details and limitations](PHASE_2.md). In a single 10,000-file tab the 30-second RSS was 79,474,688 bytes on Windows and 26,955,776 bytes on WSL2 X11. Both fit 80,000,000 bytes. The Windows peak and Linux discovery child exceed this idle budget transiently. The measured Windows focused-client p50/p95 was 137.896/204.878 ms across 20 warm launches. The [300 ms cold gate](WINDOWS_COLD.md) has zero eligible observations. Earlier results below remain specific to their versions.
+
 ## Phase 1 Windows hardware follow-up
 
 **2026-12-26 · Windows memory passed locally. Cold startup remains open.** The [experiment log](WINDOWS_HARDWARE.md) records build hashes, diagnostic controls, fixture and observer limitations. The [reference PC](#phase-0-scope) retained its system configuration. The release used its default hardware path and a 1120 × 720 client at 96 DPI. The baseline and candidate were measured in separate blocks. No change to the [budgets and protocols](#budget-checks-for-subsequent-gates) was made.

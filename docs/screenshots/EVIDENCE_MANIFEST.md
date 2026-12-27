@@ -126,3 +126,20 @@ The [independent security review](../SECURITY.md#phase-1-windows-hardware-review
 | [linux-10k.png](01-gpu/linux-10k.png) | Documents with 13 rows visible, 10,000 synthetic files loaded | `1f302b3c0f198d7783d9234738cc4b15869f1abc85efaaf29a7c4fb20dcf9cd1` |
 
 The separate `-Shell -HomeLayout -Capture -Taskbar` run verified the executable digest before and after a launch from a clean path. The [taskbar helper](../../tests/WindowsTaskbar.cs) retained only the checked application icon. The [nine Home views](../measurements/windows-p1-dx11-v7-taskbar-rgb.json) also matched the first default run. Existing Explorer cache behavior remains untested.
+
+## X11 software and Phase 2 views
+
+2026-12-27 on Ubuntu 26.04 x64 under WSL2. Each original PNG is the 1120 × 720 client of a release child on a private Xvfb display at 96 DPI. The isolated Home and synthetic Survey folders contain no personal files. The reviewer inspected all six images. [Security scope](../SECURITY.md#x11-and-directory-inspection) covers the local X11 socket, verified client, names and interaction boundaries.
+
+| ID | Capture | Observed state | SHA-256 |
+| --- | --- | --- | --- |
+| P1-X11-LIGHT | [linux-light.png](01-x11/linux-light.png) | Home in light mode. Checked against forced GL. | `f3d8861f8b22874a7f9b15ad47c71ad6f0670418edbfd375d7fb57dc3c78b87a` |
+| P1-X11-DARK | [linux-dark.png](01-x11/linux-dark.png) | Home in dark mode. Checked against forced GL. | `0efbaae74496d147d138e8b471e0bc84479822c22bff9c67a25e70e1946ca690` |
+| P2-ASCENDING | [linux-ascending.png](02-views/linux-ascending.png) | Natural name order, 1 through 13 of 10,000 | `fe5d3371860e59392f80a1c4f70310bc7c369b219a484143003a8864d90e5911` |
+| P2-ICONS | [linux-icons.png](02-views/linux-icons.png) | Twenty visible tiles out of 10,000 | `36f8ad657bdc662de2deaa12ac791f1e9b4306f5759e8664e5d9164173c8b646` |
+| P2-RANGE | [linux-range.png](02-views/linux-range.png) | Two selected files and matching status count | `2f88ebc4afac700994e347a218c257619dd9c404ceef8549c830b2a8bb028bdf` |
+| P2-100K | [linux-100k.png](02-views/linux-100k.png) | First 13 entries after the count reached 100,000 | `c650431dd238a112a792b540cf8ee9e9d1c525b1eafad6e29b4965fb780d758a` |
+
+The first two captures use `85520bb1934809549c728489962bfd4ee68c5beb` and [smoke_linux.py](../../tests/smoke_linux.py) with the default renderer. The five matched scenes at 100% were light, dark, two tabs, hidden sidebar and Details. Maximum absolute RGB channel difference against GL was 3/255 for dark and 2/255 elsewhere. The same smoke checks passed at 150% and 300%.
+
+The remaining captures use `d5a861344f9d8492b3d1a374cd66ee9cb577311f`. [phase2_linux.py](../../tests/phase2_linux.py) recorded 26 states and 10 client hashes at each size, [10k](../measurements/linux-p2-views.json) and [100k](../measurements/linux-p2-views-large.json). [browse_linux.py](../../tests/browse_linux.py) exercised [100,000 files](../measurements/linux-p2-large.json), paging and refresh. Windows at this revision reproduced the exact [Home](01-gpu/windows-light.png) and [drive overview](01-gpu/windows-drives.png) bytes listed in the previous hardware table. [Local measurements](../PHASE_2.md) bind both executables to these results. No Mac capture or physical Linux GPU observation is claimed.

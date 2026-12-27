@@ -1,0 +1,116 @@
+{
+  "sha256": "281a1fb0efc93aee0fcd313d887eed73f13e762fda8a48672e0696a7c8d0280e",
+  "scenario": "burst",
+  "gl_single_cpu": true,
+  "passed": true,
+  "samples": [
+    {
+      "round": 1,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 2,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 3,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 4,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 5,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 6,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 7,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 8,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 9,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 10,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 11,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 12,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    }
+  ]
+}

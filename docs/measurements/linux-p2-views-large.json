@@ -1,0 +1,49 @@
+{
+  "sha256": "281a1fb0efc93aee0fcd313d887eed73f13e762fda8a48672e0696a7c8d0280e",
+  "generator_sha256": "1bde009f4fc5bdaf30033f783e6d3e3211536fe8f1a42824c7dcdc5bff9db21b",
+  "fixture": "100k",
+  "stable_client_ms": {
+    "normal": 288.757,
+    "ascending": 120.594
+  },
+  "checks": [
+    "home",
+    "normal",
+    "icons",
+    "first-icon",
+    "right-icon",
+    "down-icon",
+    "clear-icons",
+    "compact",
+    "normal-restored",
+    "all",
+    "next-page",
+    "previous-page",
+    "invert-all",
+    "end",
+    "home-row",
+    "range",
+    "inverse",
+    "range-restored",
+    "clear",
+    "clicked",
+    "toggle",
+    "click-range",
+    "clear-click",
+    "ascending",
+    "descending",
+    "native-restored"
+  ],
+  "png_sha256": {
+    "normal": "c650431dd238a112a792b540cf8ee9e9d1c525b1eafad6e29b4965fb780d758a",
+    "icons": "313ca5521a840fa103569153e34de7ea122991d5b270c885377fae0eb13a0453",
+    "compact": "82c96b5e7c7526d1731e2ebf08f178c2129899cdc63284d479e92133c5919aa8",
+    "all": "fe68749ea71fd0fda4c78ee61fc8b81110ce520fac32fba65ce402c18c92a9bb",
+    "next-page": "118bb839654e638b35da73141a7ee5211233e9878758288257f03058a9df5600",
+    "end": "2622b47e1ed7a12668a1e3b0171ca2a8e50aec3270d27245cc03817671793fa0",
+    "range": "efb2ad198c9f1ef0c6ab27699b1ed46c931419c7abac0d7f0ed639bf1ddbfa77",
+    "inverse": "56ddd834df1d83e3a522433084eea65e326a4f3c21c28a201b95e0e5e15e4d58",
+    "ascending": "69b7908cb66ce5c6f57aa76ca37594834058e8e4c6c277b01bdcfc95da55f7bd",
+    "descending": "27e8cfa5dbedcce0848edd8fbd490a40450b3ee3ed5619f7ba54b8ade8493785"
+  }
+}

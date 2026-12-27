@@ -1,0 +1,59 @@
+{
+  "sha256": "281a1fb0efc93aee0fcd313d887eed73f13e762fda8a48672e0696a7c8d0280e",
+  "invalid_parent_exit": 1,
+  "trials": [
+    {
+      "mode": "default",
+      "fault": null,
+      "probe_sampled_high_water_bytes": 144199680,
+      "loaded": [],
+      "children_after_interaction": 0,
+      "exit": 0
+    },
+    {
+      "mode": "gl",
+      "fault": null,
+      "probe_sampled_high_water_bytes": null,
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "children_after_interaction": 0,
+      "exit": 0
+    },
+    {
+      "mode": "vulkan",
+      "fault": null,
+      "probe_sampled_high_water_bytes": null,
+      "loaded": [
+        "libvulkan_lvp"
+      ],
+      "children_after_interaction": 0,
+      "exit": 0
+    },
+    {
+      "mode": "default",
+      "fault": "SIGTERM",
+      "probe_sampled_high_water_bytes": null,
+      "loaded": [
+        "libvulkan_lvp",
+        "libgallium",
+        "libEGL"
+      ],
+      "children_after_interaction": 0,
+      "exit": 0
+    },
+    {
+      "mode": "default",
+      "fault": "SIGSTOP",
+      "probe_sampled_high_water_bytes": null,
+      "loaded": [
+        "libvulkan_lvp",
+        "libgallium",
+        "libEGL"
+      ],
+      "children_after_interaction": 0,
+      "exit": 0
+    }
+  ]
+}

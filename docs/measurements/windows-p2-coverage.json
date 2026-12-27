@@ -1,0 +1,199 @@
+{
+  "ferric-core": {
+    "total": 920,
+    "covered": 890,
+    "files": [
+      {
+        "path": "crates/ferric-core/src/directory.rs",
+        "lines": 94,
+        "executed": 85
+      },
+      {
+        "path": "crates/ferric-core/src/directory/order.rs",
+        "lines": 243,
+        "executed": 233
+      },
+      {
+        "path": "crates/ferric-core/src/directory/selection.rs",
+        "lines": 73,
+        "executed": 73
+      },
+      {
+        "path": "crates/ferric-core/src/directory/tests.rs",
+        "lines": 240,
+        "executed": 240
+      },
+      {
+        "path": "crates/ferric-core/src/lib.rs",
+        "lines": 148,
+        "executed": 147
+      },
+      {
+        "path": "crates/ferric-core/src/listing.rs",
+        "lines": 122,
+        "executed": 112
+      }
+    ]
+  },
+  "fixtures": {
+    "total": 174,
+    "covered": 158,
+    "files": [
+      {
+        "path": "scripts/fixtures.rs",
+        "lines": 174,
+        "executed": 158
+      }
+    ]
+  },
+  "ferric-fs": {
+    "total": 649,
+    "covered": 590,
+    "files": [
+      {
+        "path": "crates/ferric-fs/src/lib.rs",
+        "lines": 180,
+        "executed": 164
+      },
+      {
+        "path": "crates/ferric-fs/src/scan.rs",
+        "lines": 35,
+        "executed": 35
+      },
+      {
+        "path": "crates/ferric-fs/src/scan/tests.rs",
+        "lines": 248,
+        "executed": 235
+      },
+      {
+        "path": "crates/ferric-fs/src/scan/watch.rs",
+        "lines": 64,
+        "executed": 64
+      },
+      {
+        "path": "crates/ferric-fs/src/windows_tests.rs",
+        "lines": 122,
+        "executed": 92
+      }
+    ]
+  },
+  "ferric-platform": {
+    "total": 705,
+    "covered": 205,
+    "files": [
+      {
+        "path": "crates/ferric-platform/src/windows/d3d11.rs",
+        "lines": 523,
+        "executed": 50
+      },
+      {
+        "path": "crates/ferric-platform/src/windows/mod.rs",
+        "lines": 94,
+        "executed": 86
+      },
+      {
+        "path": "crates/ferric-platform/src/windows/native.rs",
+        "lines": 88,
+        "executed": 69
+      }
+    ]
+  },
+  "ferric-settings": {
+    "total": 52,
+    "covered": 50,
+    "files": [
+      {
+        "path": "crates/ferric-settings/src/lib.rs",
+        "lines": 52,
+        "executed": 50
+      }
+    ]
+  },
+  "command": {
+    "total": 75,
+    "covered": 74,
+    "files": [
+      {
+        "path": "support/command/src/lib.rs",
+        "lines": 44,
+        "executed": 44
+      },
+      {
+        "path": "support/command/tests/capabilities.rs",
+        "lines": 31,
+        "executed": 30
+      }
+    ]
+  },
+  "markdown_parser": {
+    "total": 132,
+    "covered": 132,
+    "files": [
+      {
+        "path": "support/markdown_parser/src/lib.rs",
+        "lines": 132,
+        "executed": 132
+      }
+    ]
+  },
+  "rstar-compat": {
+    "total": 35,
+    "covered": 35,
+    "files": [
+      {
+        "path": "support/rstar-compat/src/lib.rs",
+        "lines": 35,
+        "executed": 35
+      }
+    ]
+  },
+  "string-offset": {
+    "total": 61,
+    "covered": 61,
+    "files": [
+      {
+        "path": "support/string-offset/src/lib.rs",
+        "lines": 61,
+        "executed": 61
+      }
+    ]
+  },
+  "sum_tree": {
+    "total": 267,
+    "covered": 264,
+    "files": [
+      {
+        "path": "support/sum_tree/src/lib.rs",
+        "lines": 192,
+        "executed": 189
+      },
+      {
+        "path": "support/sum_tree/src/tests.rs",
+        "lines": 75,
+        "executed": 75
+      }
+    ]
+  },
+  "warp_errors": {
+    "total": 11,
+    "covered": 11,
+    "files": [
+      {
+        "path": "support/warp_errors/src/lib.rs",
+        "lines": 11,
+        "executed": 11
+      }
+    ]
+  },
+  "warp_util": {
+    "total": 19,
+    "covered": 19,
+    "files": [
+      {
+        "path": "support/warp_util/src/lib.rs",
+        "lines": 19,
+        "executed": 19
+      }
+    ]
+  }
+}

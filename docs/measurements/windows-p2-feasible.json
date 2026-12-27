@@ -1,0 +1,11 @@
+{
+  "mode": "warm-feasibility",
+  "sha256": "79cd5871bc4e33a6c8fe9981dbf161045fd2a4c672c61e6a015ba7451112adb1",
+  "sample": {
+    "run": 1,
+    "responsive_window_ms": 94.035,
+    "initial_client_ms": 124.147,
+    "f6_dispatch_ms": 140.089,
+    "focused_client_ms": 155.986
+  }
+}
