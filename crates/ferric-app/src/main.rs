@@ -39,7 +39,7 @@ fn main() -> TerminationResult {
     };
     builder.run(move |app| {
         let reader: ferric_core::Reader = ferric_fs::list;
-        if let Err(error) = ferric_ui::open(app, theme, reader) {
+        if let Err(error) = ferric_ui::open(app, theme, reader, ferric_fs::directory_stamp) {
             // AppBuilder may have begun probing the driver before the font check.
             #[cfg(any(windows, target_os = "linux"))]
             warpui::rendering::wgpu::finish_initialization();

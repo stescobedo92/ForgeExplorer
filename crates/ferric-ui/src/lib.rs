@@ -6,6 +6,7 @@ mod layout;
 mod paint;
 
 pub use assets::Art;
+pub use browse::DirectoryStamp;
 pub use en::USAGE;
 use ferric_core::{CloseResult, Place, Reader, Tabs};
 use ferric_settings::Theme;
@@ -156,7 +157,12 @@ pub fn appearance_changed(app: &mut AppContext) {
     }
 }
 
-pub fn open(app: &mut AppContext, theme: Theme, reader: Reader) -> Result<(), MissingFont> {
+pub fn open(
+    app: &mut AppContext,
+    theme: Theme,
+    reader: Reader,
+    stamp: DirectoryStamp,
+) -> Result<(), MissingFont> {
     let font = Cache::handle(app).update(app, |cache, _| {
         find_font(|name| cache.get_or_load_system_font(name).ok())
     })?;
@@ -187,6 +193,7 @@ pub fn open(app: &mut AppContext, theme: Theme, reader: Reader) -> Result<(), Mi
                 system_dark,
                 tabs: Tabs::default(),
                 reader,
+                stamp,
                 listing: browse::Listing::default(),
                 visible: Cell::new(1),
                 nav: true,
@@ -272,6 +279,7 @@ struct Shell {
     font: FamilyId,
     tabs: Tabs,
     reader: Reader,
+    stamp: DirectoryStamp,
     listing: browse::Listing,
     visible: Cell<usize>,
     theme: Theme,

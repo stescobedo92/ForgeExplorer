@@ -12,7 +12,11 @@ use std::sync::{
     Arc,
     atomic::{AtomicBool, Ordering},
 };
+use std::time::SystemTime;
 use warpui_core::ViewContext;
+
+mod refresh;
+pub use refresh::DirectoryStamp;
 
 #[derive(Default)]
 pub(super) struct Listing {
@@ -27,6 +31,8 @@ pub(super) struct Listing {
     pub loading: bool,
     names: usize,
     active: Option<Arc<AtomicBool>>,
+    watch: Option<refresh::Watch>,
+    changed_during_sort: bool,
 }
 
 impl Drop for Listing {
@@ -44,6 +50,8 @@ impl Listing {
 
     fn reset(&mut self, loading: bool) {
         self.cancel();
+        self.watch = None;
+        self.changed_during_sort = false;
         self.generation = self.generation.wrapping_add(1);
         self.rows = Rows::default();
         self.first = 0;
@@ -349,18 +357,25 @@ impl Shell {
                     }
                     Err(error) => state.error = Some(error),
                 }
+                if std::mem::take(&mut state.changed_during_sort) {
+                    shell.refresh(ctx);
+                }
                 ctx.notify();
             },
         );
     }
 
-    pub(super) fn reload(&mut self, ctx: &mut ViewContext<Self>) {
+    fn retire_rows(&mut self, ctx: &mut ViewContext<Self>) {
         if self.listing.rows.len() > BATCH {
             // Do not free thousands of native names on the event loop. There can
             // only be another large list after a worker has delivered more batches.
             let retired = std::mem::take(&mut self.listing.rows);
             ctx.spawn(async move { drop(retired) }, |_, (), _| {});
         }
+    }
+
+    pub(super) fn reload(&mut self, ctx: &mut ViewContext<Self>) {
+        self.retire_rows(ctx);
         self.listing
             .reset(self.tabs.current().location().browsable());
         self.mouse
@@ -371,24 +386,34 @@ impl Shell {
 
     /// Backpressure is one batch. A click during a read replaces the pending
     /// location and cancels the cursor without queuing another worker.
-    fn fetch(&mut self, cursor: Option<Entries>, ctx: &mut ViewContext<Self>) {
+    fn fetch(
+        &mut self,
+        cursor: Option<(Entries, Option<SystemTime>)>,
+        ctx: &mut ViewContext<Self>,
+    ) {
         let state = &mut self.listing;
         if !state.loading || state.active.is_some() {
             return;
         }
         let location = self.tabs.current().location().clone();
         let read: Reader = self.reader;
+        let stamp = self.stamp;
         let cancel = Arc::new(AtomicBool::new(false));
         state.active = Some(cancel.clone());
         let used = state.names;
         let count = state.rows.len();
         ctx.spawn(
             async move {
-                let cursor = match cursor {
+                let (cursor, baseline) = match cursor {
                     Some(open) => open,
-                    None => read(&location, &cancel)?,
+                    None => {
+                        // Take the sample before opening the stream. A change during
+                        // any batch must still be visible to the first quiet poll.
+                        let baseline = refresh::baseline(stamp, &location, &cancel);
+                        (read(&location, &cancel)?, baseline)
+                    }
                 };
-                Batch::read(cursor, &cancel, used, count)
+                Batch::read(cursor, &cancel, used, count).map(|batch| (batch, baseline))
             },
             move |shell, result, ctx| {
                 let state = &mut shell.listing;
@@ -402,7 +427,7 @@ impl Shell {
                     return;
                 }
                 match result {
-                    Ok(batch) => {
+                    Ok((batch, baseline)) => {
                         if let Err(error) = state.rows.append(batch.rows) {
                             state.loading = false;
                             state.error = Some(error);
@@ -415,7 +440,11 @@ impl Shell {
                         let publish = !state.loading
                             || state.first + shell.visible.get() >= count
                             || state.rows.len().is_multiple_of(8192);
-                        shell.fetch(batch.next, ctx);
+                        if let Some(cursor) = batch.next {
+                            shell.fetch(Some((cursor, baseline)), ctx);
+                        } else {
+                            shell.watch_directory(baseline, ctx);
+                        }
                         if !publish {
                             return;
                         }
