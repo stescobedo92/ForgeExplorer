@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import signal
+import stat
 import subprocess
 import sys
 import tempfile
@@ -118,7 +119,98 @@ class Frame:
                 and 5 <= min(long) - max(short) <= 12)
 
 
-def exercise(server, app, window):
+def automatic_refresh(directory, ascending, home, key, read, stable):
+    """Drive changes from outside the app. Never issue Refresh or navigate to publish a change."""
+    observed = {}
+    shifted = ascending.area(270, 193, 155, 12 * 37)
+
+    def sorted_page(f):
+        return (f.pixel(156, 342) == TINT and f.rows() and f.arrows(False, True)
+                and f.sort_tool() == ascending.sort_tool())
+
+    def restored(f):
+        return sorted_page(f) and f.status() == ascending.status() and f.names() == ascending.names()
+
+    def inserted(f):
+        # The first 12 Survey labels move down exactly one row. The changed
+        # count keeps its leading digits, excluding Loading and Sorting frames.
+        return (sorted_page(f) and f.area(270, 230, 155, 12 * 37) == shifted
+                and f.status() != ascending.status()
+                and f.area(16, 695, 25, 16) == ascending.area(16, 695, 25, 16))
+
+    def at_home(f):
+        return (f.pixel(156, 180) == TINT and f.pixel(156, 342) != TINT
+                and f.area(168, 55, 389, 29) == home.area(168, 55, 389, 29)
+                and f.status() == home.status() and f.names() == home.names())
+
+    def observe(name, start, test):
+        frame = stable("automatic-" + name, test)
+        observed[name] = round((time.perf_counter_ns() - start) / 1_000_000, 3)
+        return frame
+
+    key("s", X.ControlMask | X.ShiftMask)
+    stable("watch-ascending", restored)
+    # Only modify our own additional regular file in the private, generated
+    # directory. Keep the directory and file pinned across the rename.
+    original, renamed = "A.txt", "A renamed watch marker.txt"
+    fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+
+    def marker():
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC
+        return os.fdopen(os.open(original, flags, 0o600, dir_fd=fd), "wb")
+
+    def owned(file, name):
+        info = os.stat(name, dir_fd=fd, follow_symlinks=False)
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or not os.path.samestat(info, os.fstat(file.fileno()))):
+            raise RuntimeError("Watcher marker identity changed")
+
+    try:
+        info = os.fstat(fd)
+        if info.st_uid != os.getuid() or info.st_mode & 0o077:
+            raise RuntimeError("Expected a private fixture")
+        started = time.perf_counter_ns()
+        with marker() as file:
+            created = observe("create", started, lambda f: inserted(f)
+                              and min(f.area(272, 200, 40, 22)[2::4]) < 150
+                              and min(f.area(325, 200, 165, 22)[2::4]) > 240)
+            owned(file, original)
+            try:
+                os.stat(renamed, dir_fd=fd, follow_symlinks=False)
+            except FileNotFoundError:
+                pass
+            else:
+                raise RuntimeError("Unexpected existing rename target")
+            started = time.perf_counter_ns()
+            os.rename(original, renamed, src_dir_fd=fd, dst_dir_fd=fd)
+            observe("rename", started, lambda f: inserted(f) and f.status() == created.status()
+                    and min(f.area(420, 200, 80, 22)[2::4]) < 150)
+            owned(file, renamed)
+            started = time.perf_counter_ns()
+            os.unlink(renamed, dir_fd=fd)
+            observe("delete", started, restored)
+
+        # Leave while a new change is pending, then mutate the old directory
+        # again. Reject any stale publication across three 500 ms poll periods.
+        with marker() as file:
+            key("Left", X.Mod1Mask)
+            stable("watch-away", at_home)
+            owned(file, original)
+            os.unlink(original, dir_fd=fd)
+        until = time.monotonic() + 1.6
+
+        def retained():
+            if not at_home(read()):
+                raise RuntimeError("A stale directory update replaced Home")
+            return time.monotonic() >= until
+
+        wait(retained, "Could not confirm stable Home after leaving the watched directory")
+    finally:
+        os.close(fd)
+    return dict(stable_client_ms=observed, ascending_preserved=True, stayed_home=True)
+
+
+def exercise(server, app, window, directory):
     screen = server.screen()
     if screen.root_depth != 24 or server.display.info.image_byte_order != X.LSBFirst:
         raise RuntimeError("Expected little-endian 24-bit Xvfb")
@@ -135,18 +227,22 @@ def exercise(server, app, window):
             raise RuntimeError("Client size or focus changed")
         return Frame(window.get_image(0, 0, WIDTH, HEIGHT, X.ZPixmap, 0xFFFFFF).data)
 
-    def expect(name, test, *, save=False, start=None):
+    def stable(name, test):
         previous = None
 
         def settled():
             nonlocal previous
             frame = read()
             ok = test(frame)
-            stable = ok and previous is not None and previous.data == frame.data
+            matched = ok and previous is not None and previous.data == frame.data
             previous = frame if ok else None
-            return stable
+            return matched
 
         wait(settled, f"Missing stable {name} state")
+        return previous
+
+    def expect(name, test, *, save=False, start=None):
+        previous = stable(name, test)
         if start is not None:
             elapsed[name] = round((time.perf_counter_ns() - start) / 1_000_000, 3)
         if save:
@@ -162,7 +258,17 @@ def exercise(server, app, window):
     def view():
         click(server, app, window, 470, 125)
 
-    expect("home", lambda f: f.pixel(156, 180) == TINT)
+    # Xvfb initially places the pointer over Recent, changing its text color.
+    # Match the resting position used by click() before saving the reference.
+    require_xvfb()
+    verify_window(server, app, window)
+    if server.get_input_focus().focus != window:
+        raise RuntimeError("Lost focus before Home calibration")
+    window.warp_pointer(210, 140)
+    server.sync()
+    if screen.root.query_pointer().child != window:
+        raise RuntimeError("Pointer left the private client")
+    home = expect("home", lambda f: f.pixel(156, 180) == TINT and f.area(270, 450, 155, 65).count(INK) >= 75)
     opened = time.perf_counter_ns()
     click(server, app, window, 100, 342)
     # A complete count extends beyond the shorter "Loading…" status.
@@ -242,7 +348,8 @@ def exercise(server, app, window):
     key("s", X.ControlMask | X.ShiftMask)
     expect("native-restored", lambda f: f.sort_tool() == base.sort_tool() and f.status() == base.status()
            and f.names() == base.names() and f.rows())
-    return images, checks, elapsed
+    refresh = automatic_refresh(directory, asc, home, key, read, stable)
+    return images, checks, elapsed, refresh
 
 
 def main():
@@ -260,7 +367,7 @@ def main():
         server = display.Display()
         try:
             with launch(server, BINARY, env) as (app, window, _, _):
-                images, checks, elapsed = exercise(server, app, window)
+                images, checks, elapsed, refresh = exercise(server, app, window, Path(private) / f"Ferric {scale}")
         finally:
             server.close()
     if before != (digest(BINARY), digest(FIXTURES)):
@@ -273,7 +380,8 @@ def main():
         hashes[name] = hashlib.sha256(png).hexdigest()
     print(f"Evidence at {out.name}", file=sys.stderr)
     print(json.dumps(dict(sha256=before[0], generator_sha256=before[1], fixture=scale,
-                          stable_client_ms=elapsed, checks=checks, png_sha256=hashes), indent=2))
+                          stable_client_ms=elapsed, checks=checks, png_sha256=hashes,
+                          automatic_refresh=refresh), indent=2))
 
 
 if __name__ == "__main__":
