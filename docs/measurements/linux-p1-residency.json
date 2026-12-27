@@ -1,0 +1,212 @@
+{
+  "sha256": "10cdd2bef7f1d4805ac6900c3278b2409314111f33de0663487e733cbb28021e",
+  "samples": [
+    {
+      "backend": "default",
+      "snapshots": [
+        {
+          "target_second": 1,
+          "query_start_ms": 1000.571,
+          "query_end_ms": 1008.138,
+          "shared_resident_bytes": 78884864,
+          "rss_by_mapping_bytes": {
+            "application": 13918208,
+            "font_files": 602112,
+            "graphics_or_llvm": 82542592,
+            "other_libraries": 10772480,
+            "other_mappings": 12607488,
+            "unnamed_or_special": 38158336
+          },
+          "rss_bytes": 158601216,
+          "private_resident_bytes": 79716352
+        },
+        {
+          "target_second": 5,
+          "query_start_ms": 5001.733,
+          "query_end_ms": 5009.523,
+          "shared_resident_bytes": 78884864,
+          "rss_by_mapping_bytes": {
+            "application": 13918208,
+            "font_files": 602112,
+            "graphics_or_llvm": 82542592,
+            "other_libraries": 10772480,
+            "other_mappings": 12607488,
+            "unnamed_or_special": 38158336
+          },
+          "rss_bytes": 158601216,
+          "private_resident_bytes": 79716352
+        },
+        {
+          "target_second": 15,
+          "query_start_ms": 15000.498,
+          "query_end_ms": 15008.255,
+          "shared_resident_bytes": 78884864,
+          "rss_by_mapping_bytes": {
+            "application": 13918208,
+            "font_files": 602112,
+            "graphics_or_llvm": 82542592,
+            "other_libraries": 10772480,
+            "other_mappings": 12607488,
+            "unnamed_or_special": 38158336
+          },
+          "rss_bytes": 158601216,
+          "private_resident_bytes": 79716352
+        },
+        {
+          "target_second": 30,
+          "query_start_ms": 30000.813,
+          "query_end_ms": 30009.247,
+          "shared_resident_bytes": 78884864,
+          "rss_by_mapping_bytes": {
+            "application": 13918208,
+            "font_files": 602112,
+            "graphics_or_llvm": 82542592,
+            "other_libraries": 10772480,
+            "other_mappings": 12607488,
+            "unnamed_or_special": 38158336
+          },
+          "rss_bytes": 158601216,
+          "private_resident_bytes": 79716352
+        }
+      ]
+    },
+    {
+      "backend": "gl",
+      "snapshots": [
+        {
+          "target_second": 1,
+          "query_start_ms": 1000.801,
+          "query_end_ms": 1008.276,
+          "shared_resident_bytes": 79675392,
+          "rss_by_mapping_bytes": {
+            "application": 13590528,
+            "font_files": 638976,
+            "graphics_or_llvm": 77627392,
+            "other_libraries": 10473472,
+            "other_mappings": 4149248,
+            "unnamed_or_special": 40230912
+          },
+          "rss_bytes": 146710528,
+          "private_resident_bytes": 67035136
+        },
+        {
+          "target_second": 5,
+          "query_start_ms": 5000.686,
+          "query_end_ms": 5007.521,
+          "shared_resident_bytes": 79675392,
+          "rss_by_mapping_bytes": {
+            "application": 13590528,
+            "font_files": 638976,
+            "graphics_or_llvm": 77627392,
+            "other_libraries": 10473472,
+            "other_mappings": 4149248,
+            "unnamed_or_special": 40230912
+          },
+          "rss_bytes": 146710528,
+          "private_resident_bytes": 67035136
+        },
+        {
+          "target_second": 15,
+          "query_start_ms": 15000.636,
+          "query_end_ms": 15007.476,
+          "shared_resident_bytes": 79675392,
+          "rss_by_mapping_bytes": {
+            "application": 13590528,
+            "font_files": 638976,
+            "graphics_or_llvm": 77627392,
+            "other_libraries": 10473472,
+            "other_mappings": 4149248,
+            "unnamed_or_special": 40230912
+          },
+          "rss_bytes": 146710528,
+          "private_resident_bytes": 67035136
+        },
+        {
+          "target_second": 30,
+          "query_start_ms": 30000.679,
+          "query_end_ms": 30007.608,
+          "shared_resident_bytes": 79675392,
+          "rss_by_mapping_bytes": {
+            "application": 13590528,
+            "font_files": 638976,
+            "graphics_or_llvm": 77627392,
+            "other_libraries": 10473472,
+            "other_mappings": 4149248,
+            "unnamed_or_special": 40230912
+          },
+          "rss_bytes": 146710528,
+          "private_resident_bytes": 67035136
+        }
+      ]
+    },
+    {
+      "backend": "vulkan",
+      "snapshots": [
+        {
+          "target_second": 1,
+          "query_start_ms": 1000.563,
+          "query_end_ms": 1007.621,
+          "shared_resident_bytes": 68014080,
+          "rss_by_mapping_bytes": {
+            "application": 13901824,
+            "font_files": 512000,
+            "graphics_or_llvm": 70021120,
+            "other_libraries": 10407936,
+            "other_mappings": 12607488,
+            "unnamed_or_special": 26591232
+          },
+          "rss_bytes": 134041600,
+          "private_resident_bytes": 66027520
+        },
+        {
+          "target_second": 5,
+          "query_start_ms": 5000.793,
+          "query_end_ms": 5008.871,
+          "shared_resident_bytes": 68014080,
+          "rss_by_mapping_bytes": {
+            "application": 13901824,
+            "font_files": 512000,
+            "graphics_or_llvm": 70021120,
+            "other_libraries": 10407936,
+            "other_mappings": 12607488,
+            "unnamed_or_special": 26591232
+          },
+          "rss_bytes": 134041600,
+          "private_resident_bytes": 66027520
+        },
+        {
+          "target_second": 15,
+          "query_start_ms": 15000.569,
+          "query_end_ms": 15007.757,
+          "shared_resident_bytes": 68014080,
+          "rss_by_mapping_bytes": {
+            "application": 13901824,
+            "font_files": 512000,
+            "graphics_or_llvm": 70021120,
+            "other_libraries": 10407936,
+            "other_mappings": 12607488,
+            "unnamed_or_special": 26591232
+          },
+          "rss_bytes": 134041600,
+          "private_resident_bytes": 66027520
+        },
+        {
+          "target_second": 30,
+          "query_start_ms": 30002.271,
+          "query_end_ms": 30013.754,
+          "shared_resident_bytes": 68014080,
+          "rss_by_mapping_bytes": {
+            "application": 13901824,
+            "font_files": 512000,
+            "graphics_or_llvm": 70021120,
+            "other_libraries": 10407936,
+            "other_mappings": 12607488,
+            "unnamed_or_special": 26591232
+          },
+          "rss_bytes": 134041600,
+          "private_resident_bytes": 66027520
+        }
+      ]
+    }
+  ]
+}

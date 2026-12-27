@@ -1,0 +1,41 @@
+{
+  "sha256": "10cdd2bef7f1d4805ac6900c3278b2409314111f33de0663487e733cbb28021e",
+  "samples": [
+    {
+      "state": "initial",
+      "difference_after_3s": {
+        "changed_channels": 20408,
+        "max_absolute_delta": 68
+      },
+      "last_difference": {
+        "changed_channels": 19064,
+        "max_absolute_delta": 58
+      },
+      "home_matches": false
+    },
+    {
+      "state": "focused",
+      "difference_after_3s": {
+        "changed_channels": 19118,
+        "max_absolute_delta": 58
+      },
+      "last_difference": {
+        "changed_channels": 19118,
+        "max_absolute_delta": 58
+      },
+      "home_matches": false
+    },
+    {
+      "state": "initial",
+      "difference_after_3s": {
+        "changed_channels": 19064,
+        "max_absolute_delta": 58
+      },
+      "last_difference": {
+        "changed_channels": 19064,
+        "max_absolute_delta": 58
+      },
+      "home_matches": false
+    }
+  ]
+}

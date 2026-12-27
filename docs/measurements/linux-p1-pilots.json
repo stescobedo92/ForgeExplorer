@@ -1,0 +1,41 @@
+{
+  "sha256": "10cdd2bef7f1d4805ac6900c3278b2409314111f33de0663487e733cbb28021e",
+  "display": "private_xvfb",
+  "diagnostics": [
+    {
+      "requested": "gl_gallium_d3d12",
+      "independent_glx_accelerated": true,
+      "mapped_d3d12_and_dxcore": true,
+      "home_transition": true,
+      "home_restored": true,
+      "early_rss_bytes": 177008640,
+      "early_private_resident_bytes": 121991168,
+      "exit_signal": 6,
+      "repeated": false
+    },
+    {
+      "requested": "gl_gallium_softpipe",
+      "independent_glx_accelerated": false,
+      "home_transition_seen_at_350_ms": false,
+      "home_transition_seen_in_separate_3s_check": true,
+      "full_client_restoration_calibration_passed": false,
+      "accepted_for_timing": false
+    },
+    {
+      "requested": "default_with_two_llvmpipe_workers",
+      "home_transition": true,
+      "home_restored": true,
+      "early_rss_bytes": 159830016,
+      "early_private_resident_bytes": 103370752,
+      "instrumented_heap_peak_bytes": 78950414,
+      "instrumented_default_comparison_peak_bytes": 79396008,
+      "accepted_for_timing": false
+    }
+  ],
+  "interrupted_idle_series": {
+    "requested": "unidentified_among_default_gl_vulkan",
+    "exit_signal": 11,
+    "trigger": "after_window_close_request",
+    "partial_memory_data_retained": false
+  }
+}

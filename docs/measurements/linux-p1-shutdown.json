@@ -1,0 +1,36 @@
+{
+  "sha256": "10cdd2bef7f1d4805ac6900c3278b2409314111f33de0663487e733cbb28021e",
+  "complete": true,
+  "samples": [
+    {
+      "round": 1,
+      "backend": "default",
+      "exit": 0
+    },
+    {
+      "round": 1,
+      "backend": "gl",
+      "exit": 0
+    },
+    {
+      "round": 1,
+      "backend": "vulkan",
+      "exit": 0
+    },
+    {
+      "round": 2,
+      "backend": "default",
+      "exit": 0
+    },
+    {
+      "round": 2,
+      "backend": "gl",
+      "exit": 0
+    },
+    {
+      "round": 2,
+      "backend": "vulkan",
+      "exit": 0
+    }
+  ]
+}
