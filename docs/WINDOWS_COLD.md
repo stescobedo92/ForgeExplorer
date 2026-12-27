@@ -6,6 +6,30 @@ The [current build](PHASE_2.md) also rejected the current warm boot after calibr
 
 The local V7 check verified reversible F6 calibration, a warm launch and rejection of a same-boot observation. A single warm feasibility run reached a responsive title at 96.605 ms, matched the initial client at 141.371 ms, dispatched F6 at 167.195 ms and matched the focused client at 189.437 ms. **Zero qualifying cold samples** came from that exercise.
 
+## Check readiness without launching
+
+From the checkout root, use PowerShell 7.3+ and Python 3.11+ on the measurement PC. Supply the trusted release digest recorded during a build or an earlier warm session. This example selects the Phase 2 image.
+
+```powershell
+$sha = '79cd5871bc4e33a6c8fe9981dbf161045fd2a4c672c61e6a015ba7451112adb1'
+pwsh -NoProfile -File tests/diagnostics/cold_windows.ps1 -Status -ExpectedSha256 $sha
+```
+
+`-Status` reads the boot event and the selected private records. It never opens or hashes the executable, loads the window probe, creates directories, reserves a boot or launches Ferric Files. `expected_sha256` identifies the requested series. The current executable remains unchecked.
+
+`candidates` counts complete candidate records with matching reservations. `matched_witness_records` counts structurally consistent entries in the independent export that match those candidates. Neither count establishes a cold start. The command always reports `verified_cold` as `not-assessed` and never computes a timing verdict.
+
+| State | Interpretation |
+| --- | --- |
+| `missing-calibration` | No series exists for that digest. Calibrate on a warm session. |
+| `boot-blocked` | The current boot is reserved or its full-boot record is unavailable. Preserve the reservation. |
+| `independent-controls-required` | The local repeat filter found no reservation. Independently establish cold conditions and arrange display observation before attempting the next trial. |
+| `awaiting-witness` | All 20 candidates exist. Complete the independent export without adding launches. |
+| `review-required` | All 20 pairs are present. Review the originals before running the separate validator. |
+| `invalid-setup-or-series` | A check failed. Counts are unknown. Preserve the files for diagnosis. |
+
+Exit 0 means the status query succeeded, including when the current boot is blocked. Exit 1 indicates invalid records or a failed preflight. The local Phase 2 check returned `boot-blocked`, `reserved-warm` and `same-boot`, with zero candidates and zero matched witness records.
+
 ## Collect a private series
 
 Use an exclusive trusted checkout on local storage, PowerShell 7.3+ x64, Python 3.11+ and a private, unobscured Windows desktop. Keep the same PC, display, refresh rate, default renderer, system appearance, 1120 × 720 client at 96 DPI and initial Home dataset throughout. Use a trusted release already in `target/release/ferric-app.exe`. Close competing workloads. The default pin is V7, SHA-256 `1758adc65bbab1e3171d0eaef62409939141ac810565214e623b9bdc8586c08e`.

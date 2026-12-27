@@ -2,6 +2,7 @@
 # One child after a separately calibrated full boot. No trace, display capture or cache control.
 [CmdletBinding(DefaultParameterSetName='None')]
 param(
+    [Parameter(ParameterSetName='Status', Mandatory)][switch]$Status,
     [Parameter(ParameterSetName='Calibrate', Mandatory)][switch]$Calibrate,
     [Parameter(ParameterSetName='Observe', Mandatory)][switch]$Observe,
     [Parameter(ParameterSetName='Feasibility', Mandatory)][switch]$Feasibility,
@@ -27,7 +28,9 @@ function Get-BootDigest {
             [Math]::Abs($age - [Environment]::TickCount64) -gt 120000) {
             throw 'No current full-boot record.'
         }
-        Get-FerricFocusDigest "boot27/$($event.RecordId)/$($event.TimeCreated.ToUniversalTime().Ticks)"
+        # Status must not load the desktop capture helper or touch the executable.
+        $key = "boot27/$($event.RecordId)/$($event.TimeCreated.ToUniversalTime().Ticks)"
+        [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($key)))
     }
     finally { $event.Dispose() }
 }
@@ -97,11 +100,21 @@ function Measure-One([string]$Token) {
 
 $stage = 'preflight'
 try {
-    if ((-not $Calibrate -and -not $Observe -and -not $Feasibility) -or -not $IsWindows -or
+    if ((-not $Status -and -not $Calibrate -and -not $Observe -and -not $Feasibility) -or -not $IsWindows -or
         -not [Environment]::Is64BitProcess -or -not [Environment]::UserInteractive -or
         -not [Diagnostics.Stopwatch]::IsHighResolution -or (Test-Path Env:CI) -or
         (Test-Path Env:WGPU_BACKEND) -or (Test-Path Env:WARP_USE_DIRECT_COMPOSITION) -or
         $root -cnotmatch '\A[A-Za-z]:\\') { throw 'Private local Windows desktop required.' }
+    if ($Status) {
+        $stage = 'read-only status'
+        $boot = try { (Get-BootDigest).ToLowerInvariant() } catch { 'unavailable' }
+        # Keep the private digest out of command lines and output. The reader only
+        # accesses the selected series and its corresponding reservation files.
+        $python = (Get-Command python.exe -CommandType Application | Select-Object -First 1).Source
+        $PSNativeCommandUseErrorActionPreference = $false
+        $boot | & $python -I -B (Join-Path $PSScriptRoot 'cold_validate.py') --status --sha256 $expected
+        exit $LASTEXITCODE
+    }
     $target = Join-Path $root 'target'
     $release = Join-Path $target 'release'
     $binary = Join-Path $release 'ferric-app.exe'

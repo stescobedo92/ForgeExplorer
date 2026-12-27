@@ -54,7 +54,7 @@ def client_us(value):
     return int(value * 1000)
 
 
-def bounds(observation, witness, boot, calibration_boot, reference, expected):
+def check_candidate(observation, boot, calibration_boot, reference, expected):
     fields(observation, "format sha256 boot boot_type calibration_boot reference profile cache_state presentation run")
     require(observation["format"] == "ferric-candidate-v1" and observation["sha256"] == expected)
     require(observation["boot"] == boot and integer(observation["boot_type"], 0) == 0)
@@ -73,11 +73,17 @@ def bounds(observation, witness, boot, calibration_boot, reference, expected):
     start, latest, close = (integer(run[k]) for k in ("start_before", "start_after", "close_before"))
     require(start <= latest < close and (close - start) <= 60 * hz)
     require((close - latest) * 1_000_000 > focused * hz)
+    pid = integer(run["child_pid"])
+    require(pid < 2**32)
+    return pid, hz, start, latest, close, dispatch
 
+
+def bounds(candidate, witness):
     # A single reviewed evidence item covers this full boot, launch and first displayed F6 result.
+    pid, hz, start, latest, close, dispatch = candidate
     require(witness["source"] in ("display-telemetry", "synchronized-optical"))
     require(all(witness[k] is True for k in ("full_boot", "first_launch", "cold_cache", "first_f6_displayed")))
-    require(integer(witness["child_pid"]) == integer(run["child_pid"]) < 2**32)
+    require(integer(witness["child_pid"]) == pid)
     require(integer(witness["qpc_hz"]) == hz)
     first, last = (integer(witness[k]) for k in ("present_earliest", "present_latest"))
     # F6 dispatch is rounded to the nearest microsecond in the existing client probe.
@@ -86,7 +92,8 @@ def bounds(observation, witness, boot, calibration_boot, reference, expected):
     return (first - latest) * 1_000_000 // hz, ((last - start) * 1_000_000 + hz - 1) // hz
 
 
-def validate(files, expected=IMAGE):
+def inspect_series(files, expected):
+    """Enforce the same identity and consistency checks on partial and complete records."""
     calibration = parse(files["calibration.json"])
     fields(calibration, "token boot")
     calibration_boot = fingerprint(calibration["boot"])
@@ -95,30 +102,46 @@ def validate(files, expected=IMAGE):
     image, initial, focused = token.split(":")
     require(image.lower() == fingerprint(expected) and initial != focused)
     reference = digest(token.encode("ascii"))
-    records = parse(files["witness.json"])
-    require(type(records) is list and len(records) == 20, "Need 20 independent observations")
-    names = {"calibration.json", "witness.json"}
-    evidence, boots, settings, runs, times = set(), set(), set(), set(), []
+    candidates, runs, names = {}, set(), {"calibration.json"}
+    for filename in files.keys() - {"calibration.json", "witness.json"}:
+        if not filename.endswith(".json"):
+            continue
+        boot = fingerprint(filename[:-5])
+        claim = boot + ".claim"
+        names.update((claim, filename))
+        require(files[claim] == b'{"reserved":true}')
+        candidate = check_candidate(parse(files[filename]), boot, calibration_boot, reference, expected)
+        candidates[boot] = candidate
+        pid, _, start, latest, close, _ = candidate
+        runs.add((pid, start, latest, close))
+    require(len(runs) == len(candidates) <= 20, "Repeated run or extra observation")
+    require(len({c[1] for c in candidates.values()}) <= 1, "Changed performance counter frequency")
+    records = []
+    if "witness.json" in files:
+        names.add("witness.json")
+        records = parse(files["witness.json"])
+    require(names == files.keys(), "Extra or incomplete observations")
+    require(type(records) is list and len(records) <= len(candidates))
+    evidence, boots, settings, times = set(), set(), set(), []
     for witness in records:
         fields(witness, "boot observation_sha256 evidence_sha256 setup_sha256 source full_boot "
                         "first_launch cold_cache first_f6_displayed child_pid qpc_hz present_earliest present_latest")
         boot = fingerprint(witness["boot"])
         proof = fingerprint(witness["evidence_sha256"])
-        require(boot not in boots and proof not in evidence, "Repeated boot or evidence")
+        require(boot in candidates and boot not in boots and proof not in evidence, "Unmatched boot or repeated evidence")
         evidence.add(proof)
         boots.add(boot)
-        claim, filename = boot + ".claim", boot + ".json"
-        names.update((claim, filename))
-        require(files[claim] == b'{"reserved":true}')
-        raw = files[filename]
+        raw = files[boot + ".json"]
         require(digest(raw) == witness["observation_sha256"] != proof)
         settings.add((fingerprint(witness["setup_sha256"]), witness["source"], integer(witness["qpc_hz"])))
-        observation = parse(raw)
-        times.append(bounds(observation, witness, boot, calibration_boot, reference, expected))
-        run = observation["run"]
-        runs.add((run["child_pid"], run["start_before"], run["start_after"], run["close_before"]))
-    require(len(runs) == 20 and len(settings) == 1 and names == files.keys(),
-            "Repeated run, mixed setup, extra or incomplete observations")
+        times.append(bounds(candidates[boot], witness))
+    require(len(settings) <= 1, "Mixed setup")
+    return calibration_boot, len(candidates), times
+
+
+def validate(files, expected=IMAGE):
+    _, count, times = inspect_series(files, expected)
+    require(count == len(times) == 20, "Need 20 independent observations")
     # Bound each rank separately. Never round an uncertain crossing down to a pass.
     low, high = (sorted(t[i] for t in times) for i in (0, 1))
     ranks = {key: [low[i], high[i]] for key, i in (("p50_us", 9), ("p95_us", 18))}
@@ -137,33 +160,92 @@ def read_private(path):
     return data
 
 
-def load_private(expected):
+def directory_present(folder):
+    try:
+        meta = folder.lstat()
+    except FileNotFoundError:
+        return False
+    require(stat.S_ISDIR(meta.st_mode) and not meta.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+    return True
+
+
+def load_private(expected, current=None):
     require(os.name == "nt" and "CI" not in os.environ)
     root = Path(__file__).absolute().parents[2]
-    require(re.fullmatch("[a-zA-Z]:", root.drive))
+    require(re.fullmatch("[a-zA-Z]:", root.drive) and directory_present(root))
     output = root / "target" / "phase1-diag"
     directory = output / ("cold-" + fingerprint(expected))
     reservations = output / "cold-boots"
-    for folder in (root, root / "target", output, directory, reservations):
-        meta = folder.lstat()
-        require(stat.S_ISDIR(meta.st_mode) and not meta.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+    if not directory_present(root / "target") or not directory_present(output):
+        return {}, None
+    marker = None
+    if directory_present(reservations) and current is not None:
+        try:
+            marker = read_private(reservations / (fingerprint(current) + ".claim"))
+        except FileNotFoundError:
+            pass
+    if not directory_present(directory):
+        return {}, marker
     files = {}
     for path in directory.iterdir():
         require(len(files) < 42 and re.fullmatch(r"(?:[a-f0-9]{64}\.(?:claim|json)|(?:calibration|witness)\.json)", path.name))
         files[path.name] = read_private(path)
         if path.suffix == ".claim":
             require(read_private(reservations / path.name) == b'{"observed":true}')
-    boot = fingerprint(parse(files["calibration.json"])["boot"])
-    require(read_private(reservations / (boot + ".claim")) == b'{"observed":false}')
-    return files
+    if files:
+        boot = fingerprint(parse(files["calibration.json"])["boot"])
+        require(read_private(reservations / (boot + ".claim")) == b'{"observed":false}')
+    return files, marker
+
+
+def status(files, expected, current, marker):
+    """A boot can be excluded here. Its cache state and actual presentation cannot be established."""
+    require(marker in (None, b'{"observed":false}', b'{"observed":true}'))
+    boot = "unavailable" if current is None else "unreserved"
+    if current is not None:
+        fingerprint(current)
+        if marker is not None:
+            boot = "reserved-warm" if marker == b'{"observed":false}' else "reserved-observation"
+    calibration, count, times = "missing", 0, []
+    if files:
+        previous, count, times = inspect_series(files, expected)
+        calibration = "same-boot" if previous == current else "present"
+        if previous == current:
+            require(boot == "reserved-warm")
+        if current and current + ".claim" in files:
+            require(boot == "reserved-observation")
+    if not files:
+        state = "missing-calibration"
+    elif count == 20:
+        state = "review-required" if len(times) == 20 else "awaiting-witness"
+    elif boot != "unreserved":
+        state = "boot-blocked"
+    else:
+        state = "independent-controls-required"
+    return dict(state=state, expected_sha256=fingerprint(expected), boot=boot, calibration=calibration, candidates=count,
+                matched_witness_records=len(times), required=20, verified_cold="not-assessed")
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 4 and sys.argv[1:3] == ["--status", "--sha256"]:
+        try:
+            expected = fingerprint(sys.argv[3].lower())
+            tag = sys.stdin.buffer.readline(68).strip().decode("ascii")
+            current = None if tag == "unavailable" else fingerprint(tag)
+            files, marker = load_private(expected, current)
+            result = status(files, expected, current, marker)
+        except (ValueError, OSError, KeyError, TypeError, ArithmeticError, RecursionError):
+            print(json.dumps(dict(state="invalid-setup-or-series", candidates=None,
+                                  matched_witness_records=None, required=20, verified_cold="not-assessed")))
+            sys.exit(1)
+        print(json.dumps(result, indent=2))
+        sys.exit(0)
     if sys.argv[1:] != ["--reviewed"] and not (len(sys.argv) == 4 and sys.argv[1:3] == ["--reviewed", "--sha256"]):
         sys.exit("Use --reviewed only after independent review of cold and display evidence.")
     try:
         expected = IMAGE if len(sys.argv) == 2 else fingerprint(sys.argv[3].lower())
-        result = validate(load_private(expected), expected)
+        files, _ = load_private(expected)
+        result = validate(files, expected)
     except (ValueError, OSError, KeyError, TypeError, ArithmeticError, RecursionError):
         sys.exit("Cold evidence missing, incomplete or inconsistent. No result.")
     print(json.dumps(result, indent=2))

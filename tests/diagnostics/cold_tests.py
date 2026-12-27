@@ -6,6 +6,7 @@ import unittest
 
 module = runpy.run_path(str(Path(__file__).with_name("cold_validate.py")))
 validate, digest = module["validate"], module["digest"]
+status, image = module["status"], module["IMAGE"]
 START = 1_000_000_000
 
 
@@ -36,6 +37,82 @@ def fixture():
                             qpc_hz=1_000_000, present_earliest=end - 100, present_latest=end))
     files["witness.json"] = encode(records[::-1])
     return files
+
+
+def partial(candidates, witnessed):
+    files = fixture()
+    records = json.loads(files.pop("witness.json"))
+    for ignored in records[candidates:]:
+        for suffix in (".claim", ".json"):
+            del files[ignored["boot"] + suffix]
+    if witnessed:
+        files["witness.json"] = encode(records[:witnessed])
+    return files
+
+
+class ColdStatus(unittest.TestCase):
+    hot = b'{"observed":false}'
+    used = b'{"observed":true}'
+
+    def test_boot_exclusions_and_missing_setup(self):
+        previous, other = digest(b"calibration"), digest(b"next")
+        self.assertEqual(status({}, image, other, None)["state"], "missing-calibration")
+        files = partial(0, 0)
+        for current, marker, reason in ((previous, self.hot, "reserved-warm"),
+                                         (other, self.hot, "reserved-warm"),
+                                         (other, self.used, "reserved-observation"),
+                                         (None, None, "unavailable")):
+            result = status(files, image, current, marker)
+            self.assertEqual((result["state"], result["boot"]), ("boot-blocked", reason))
+            self.assertEqual(result["candidates"], 0)
+            self.assertEqual(result["matched_witness_records"], 0)
+            self.assertEqual(result["verified_cold"], "not-assessed")
+        with self.assertRaises(ValueError):
+            status(files, image, previous, None)
+        with self.assertRaises(ValueError):
+            status(files, image, other, b'{"observed":0}')
+
+    def test_partial_counts_do_not_relax_acceptance(self):
+        for candidates, witnessed, state in (
+            (0, 0, "independent-controls-required"),
+            (6, 2, "independent-controls-required"),
+            (20, 0, "awaiting-witness"),
+            (20, 19, "awaiting-witness"),
+            (20, 20, "review-required"),
+        ):
+            files = partial(candidates, witnessed)
+            before = files.copy()
+            current = digest(b"next")
+            result = status(files, image, current, None)
+            self.assertEqual(files, before)
+            self.assertEqual(result["state"], state)
+            self.assertEqual(result["candidates"], candidates)
+            self.assertEqual(result["matched_witness_records"], witnessed)
+            self.assertEqual(result["verified_cold"], "not-assessed")
+            self.assertNotIn(current, json.dumps(result))
+            self.assertNotIn(digest(b"calibration"), json.dumps(result))
+            self.assertNotIn("comparison", result)
+            self.assertNotIn("p95_us", result)
+            if witnessed < 20:
+                with self.assertRaises(ValueError):
+                    validate(files)
+
+    def test_invalid_setup_failed_attempt_or_unmatched_witness(self):
+        files = partial(2, 1)
+        current = digest(b"next")
+        first = json.loads(files["witness.json"])[0]
+        self.assertEqual(status(files, image, first["boot"], self.used)["state"], "boot-blocked")
+        for key, bad in (
+            ("calibration.json", b"{}"),
+            (current + ".claim", b'{"reserved":true}'),
+            (first["boot"] + ".claim", b'{"reserved":false}'),
+            (first["boot"] + ".json", b'{"cache_state":"warm"}'),
+            ("witness.json", encode([first | {"boot": current}])),
+            ("witness.json", encode([first, first])),
+            ("witness.json", encode([first | {"cold_cache": False}])),
+        ):
+            with self.subTest(key=key), self.assertRaises((ValueError, KeyError)):
+                status(files | {key: bad}, image, current, None)
 
 
 class ColdSeries(unittest.TestCase):
