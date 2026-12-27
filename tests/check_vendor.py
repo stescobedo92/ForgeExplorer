@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REV = "1ee63fe1878495b0a28875e95e1531d5cbb349a5"
 # Hash the exact bytes from the pinned Git blobs plus the normalized manifest
 # and reviewed edits. Never regenerate this constant as part of a build.
-TREE_SHA256 = "a9e07f803e3536225a6f05e8585d64d02a83ef2efaaac8025dbfb64735b8fe23"
+TREE_SHA256 = "94ff006b42dde3d527e999b350b9847f74a0454041e457174d3f2dc561421b6d"
 FILES = 146
 DIRECTORIES = 31  # Below vendor/warpui, excluding that directory itself.
 CORE_TREE_SHA256 = "26391211623b360ec0693f6cb406c4e1d91c20cc91d32f66e2ee98bde0992a7d"
@@ -103,6 +103,23 @@ def verify_vendor(root=ROOT):
 
 
 class VendorBoundary(unittest.TestCase):
+    def test_macos_lifecycle_callbacks_take_one_application_argument(self):
+        verify_vendor()
+        mac = ROOT / "vendor/warpui/src/platform/mac"
+        header = (mac / "objc/app.h").read_text(encoding="utf-8")
+        delegate = (mac / "objc/app.m").read_text(encoding="utf-8")
+        rust = (mac / "app.rs").read_text(encoding="utf-8")
+        # AppKit invokes the delegate methods. Their calls into Rust are direct
+        # C function calls, with no implicit selector or notification argument.
+        for event in ("did_become_active", "did_resign_active", "will_terminate"):
+            name = f"warp_app_{event}"
+            with self.subTest(callback=name):
+                self.assertIn(f"void {name}(id app);", header)
+                self.assertEqual(delegate.count(f"{name}("), 1)
+                self.assertIn(f"{name}(note.object);", delegate)
+                signature = f'extern "C-unwind" fn {name}(this: &mut Object) {{'
+                self.assertTrue(signature in rust, f"Expected {signature}")
+
     def test_macos_requires_real_shaders_and_volatile_defaults(self):
         verify_vendor()
         package = ROOT / "vendor/warpui"

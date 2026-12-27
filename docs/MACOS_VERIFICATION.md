@@ -1,6 +1,8 @@
 # Native macOS release verification
 
-**Hosted and native results are pending.** The Windows checkout passed the three synthetic artifact and Cargo-layout tests and a full `actionlint` check. Windows cannot compile the AppKit observer, load Apple Metal shaders or demonstrate a Mac window. No runner was started or remote repository updated during this review.
+The [first matrix](https://github.com/stescobedo92/ForgeExplorer/actions/runs/52089854268) failed in font-kit on both Apple architectures. The [shared graphics bindings](DEPENDENCIES_AND_LICENSES.md) fixed that type mismatch. On revision `e0b3a7f` the [Apple Silicon job](https://github.com/stescobedo92/ForgeExplorer/actions/runs/52090574852/job/161068167507) passed the size check at 4,579,184 bytes, loaded five Metal functions, observed the native window and verified normal shutdown. The stripped SHA-256 was `385b4fd88e5bf5b66ad7fb841d17c031600b08028aa1a1966bcc030e0f9c36d5`.
+
+A separate [source regression](../tests/check_vendor.py) checks the arity of three Rust callbacks against their C declarations and direct Objective-C callers. These callbacks receive the app object only. This check accompanies the later vendor correction and complements the native launch test.
 
 The [CI workflow](../.github/workflows/ci.yml) runs the macOS check on both matrix entries after the existing locked build, tests, release path scan, invalid-option checks and size gate.
 
@@ -9,7 +11,7 @@ The [CI workflow](../.github/workflows/ci.yml) runs the macOS check on both matr
 | `macos-15-intel` | `x86_64-apple-darwin` |
 | `macos-15` | `aarch64-apple-darwin` |
 
-Each job needs Xcode with the Metal tools and libclang, a usable Metal device and a logged-in graphical session. Repository access, runner capacity and the graphics capabilities of each hosted image remain unverified. A missing compiler, GPU or WindowServer fails the check. If hosted hardware cannot run it, use the same check on an approved native Mac and record that result separately. Retain the reported binary digest, toolchain and actual runner architecture with the run.
+Each job needs Xcode with the Metal tools and libclang, a usable Metal device and a logged-in graphical session. A missing compiler, GPU or WindowServer fails the check. If hosted hardware cannot run it, use the same check on an approved native Mac and record that result separately. Retain the reported binary digest, toolchain and actual runner architecture with the run.
 
 ## Reproduce
 

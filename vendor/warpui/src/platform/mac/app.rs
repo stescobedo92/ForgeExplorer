@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 use cocoa::base::id;
 use futures_util::future::LocalBoxFuture;
-use objc::runtime::{BOOL, NO, Object, Sel, YES};
+use objc::runtime::{BOOL, NO, Object, YES};
 use objc2::rc::{Retained, autoreleasepool};
 use objc2::{AnyThread, MainThreadMarker, msg_send};
 use objc2_app_kit::{NSAlert, NSApplication, NSImage, NSRunningApplication};
@@ -308,7 +308,7 @@ pub unsafe extern "C-unwind" fn warp_app_will_finish_launching(this: &mut Object
 }
 
 #[unsafe(no_mangle)]
-pub(crate) extern "C-unwind" fn warp_app_did_become_active(this: &mut Object, _: Sel, _: id) {
+pub(crate) extern "C-unwind" fn warp_app_did_become_active(this: &mut Object) {
     let app = unsafe { get_app(this) };
     app.callbacks.app_became_active();
 }
@@ -458,13 +458,13 @@ pub(crate) extern "C-unwind" fn warp_app_notification_clicked(
 }
 
 #[unsafe(no_mangle)]
-extern "C-unwind" fn warp_app_did_resign_active(this: &mut Object, _: Sel, _: id) {
+extern "C-unwind" fn warp_app_did_resign_active(this: &mut Object) {
     let app = unsafe { get_app(this) };
     app.callbacks.app_resigned_active();
 }
 
 #[unsafe(no_mangle)]
-extern "C-unwind" fn warp_app_will_terminate(this: &mut Object, _: Sel, _: id) {
+extern "C-unwind" fn warp_app_will_terminate(this: &mut Object) {
     let app = unsafe { get_app(this) };
     app.callbacks.app_will_terminate();
 }
