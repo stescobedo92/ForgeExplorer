@@ -1,6 +1,6 @@
 # Build and release checks
 
-Phase 0 only. These workflow files have been linted locally. No GitHub run,
+The Phase 1 workflow files have been linted locally. No GitHub run,
 package, release, or signing evidence exists. There is no repository URL
 or publishing credential in this configuration.
 
@@ -49,6 +49,8 @@ The CI runner sets its Rustup host only in the disposable build environment.
 ```text
 actionlint
 python -I tests/check_warp.py
+python -I scripts/icons.py --test
+python -I scripts/icons.py
 cargo fmt --all -- --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo build --locked --workspace
@@ -57,6 +59,7 @@ cargo doc --locked --workspace --no-deps
 pwsh -NoProfile -File scripts/ci/test-size.ps1
 python -I scripts/build-release.py --test
 python -I scripts/build-release.py
+python -I tests/security_cli.py
 pwsh -NoProfile -File scripts/ci/size.ps1
 cargo bench --locked --workspace -- --test
 cargo audit
@@ -70,7 +73,7 @@ gitleaks git --no-banner --redact=100 .
 The [release wrapper](../scripts/build-release.py) remaps private source
 paths before compilation and scans the resulting binary for local path
 literals in UTF-8 and UTF-16LE. A failed scan stops CI.
-Use `pwsh -NoProfile -File tests/smoke_windows.ps1` on an interactive
+Use `pwsh -NoProfile -File tests/smoke_windows.ps1 -Shell -Capture` on an interactive
 Windows desktop after the release build. The size script reads the binary
 and writes `target/release/size.json` before failing for a budget miss.
 The gate uses decimal MB, with 20,000,000 bytes allowed and 12,000,000
@@ -81,6 +84,12 @@ in its temporary directory.
 For Linux coverage, add `llvm-tools-preview` to the pinned toolchain and run
 `cargo llvm-cov --locked --workspace --lcov --output-path lcov.info`
 in a disposable checkout.
+
+### Phase 1 additions
+
+The workflow verifies all platform exports before compilation. It runs the malformed-option suite on each native release. Both Windows targets run the shell interaction test. The x64 jobs upload the five named client PNG variants and two additional System appearance images from the private Linux portal. The taskbar and Rofi tests are local exercises. The Linux job keeps its default launch, runs nine scales at 3840 × 2400 and checks compact 200% and 300% clients at 1920 × 1080. See the [QA protocol](../tests/README.md). None of these hosted jobs has run.
+
+Local Actionlint checks passed. Six artwork regressions, 14 CLI cases per tested OS and the benchmark harnesses (29 Windows and 30 Linux tests across 15 targets each) passed. No Criterion measurement is implied. The checks below describe the earlier tool and workflow baseline.
 
 ### Tool provenance and local evidence
 
