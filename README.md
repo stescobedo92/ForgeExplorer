@@ -1,6 +1,6 @@
-# Ferric Files
+# ForgeExplorer
 
-Ferric Files is a native Rust and WarpUI file explorer. **Phase 2 is in progress on Windows and Linux.** Open **This PC** to browse local disks, or click a folder in **Quick access** to see its contents. Use Back, Forward, Up and Refresh within each tab. Browsing is read-only. Clicking a file selects it and leaves its contents untouched. In a folder, **View** cycles through rows, [icons](docs/screenshots/02-views/linux-icons.png) and compact rows. **Sort** cycles through natural name order in both directions and the original directory order. Windows and Linux refresh the active folder when its directory timestamp changes. **F5** also works for changes the filesystem does not report.
+`ForgeExplorer` is a native Rust and WarpUI file explorer. **Phase 2 is in progress on Windows and Linux.** Open **This PC** to browse local disks, or click a folder in **Quick access** to see its contents. Use Back, Forward, Up and Refresh within each tab. Browsing is read-only. Clicking a file selects it and leaves its contents untouched. In a folder, **View** cycles through rows, [icons](docs/screenshots/02-views/linux-icons.png) and compact rows. **Sort** cycles through natural name order in both directions and the original directory order. Windows and Linux refresh the active folder when its directory timestamp changes. **F5** also works for changes the filesystem does not report.
 
 ![Ferric Files Home with six shortcut folders in the Windows light theme](docs/screenshots/01-gpu/windows-light.png)
 
