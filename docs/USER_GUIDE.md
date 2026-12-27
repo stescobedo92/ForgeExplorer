@@ -13,6 +13,10 @@
 
 Windows shows letters mapped to local disk volumes. Linux shows the local filesystem root and recognized disks mounted under `/media`, `/run/media` or `/mnt`. On macOS, **This PC** shows the startup disk as `/` and accessible local volumes as `/Volumes/<name>`. **Videos** points to **Movies**. Click the circular arrow after connecting or ejecting a disk. If macOS denies folder access, choose another location or review that folder’s permission in System Settings. Virtual, remote and unrecognized mounts may be unavailable. A very large directory can display a partial-list warning at 131,072 entries or 16 MiB of raw names.
 
+[Mac drive picker](screenshots/02-macos/x86_64/macos-drives.png) · [Inside a read-only volume](screenshots/02-macos/x86_64/macos-disk-selection.png) · [All Mac navigation screenshots](screenshots/EVIDENCE_MANIFEST.md#macos-pointer-navigation)
+
+![Selected text file with its Details panel in a private macOS test folder](screenshots/02-macos/arm64/macos-details.png)
+
 ![A local folder in the private Linux test profile](screenshots/01-browse/linux-files.png)
 
 ![Home in the dark theme on Windows](screenshots/01-gpu/windows-dark.png)

@@ -4,6 +4,11 @@ The [workspace manifest](Cargo.toml) defines the application version. No release
 
 ## Unreleased
 
+### Native navigation evidence and Windows measurement controls
+
+- Exercise 14 AppKit clicks on both Mac architectures. The [window captures](docs/screenshots/EVIDENCE_MANIFEST.md#macos-pointer-navigation) show the folder, file selection, Details, the drive picker and a read-only test volume.
+- Check the Windows cold series before reserving a new boot. The final verification now rereads the independent originals and rejects changed or missing evidence.
+
 ### Local navigation on macOS and startup evidence on Windows
 
 - Browse the six local shortcuts, startup disk and recognized mounted volumes in the existing shell. Select files, enter directories, navigate back and refresh the active folder.

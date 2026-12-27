@@ -147,3 +147,41 @@ The remaining captures use `d5a861344f9d8492b3d1a374cd66ee9cb577311f`. [phase2_l
 ## Automatic folder refresh
 
 Application `d328b1f46cb7cf27ad67fdf1271edc379a92ad63` and [test](../../tests/phase2_linux.py) `a1448a09bca5451650ed938edcbacdfd683fe3d7`. On private X11, both [10k](../measurements/linux-refresh-views.json) and [100k](../measurements/linux-refresh-views-large.json) runs matched all ten prior client PNG hashes per size, including [P2-ASCENDING](02-views/linux-ascending.png), [P2-ICONS](02-views/linux-icons.png), [P2-RANGE](02-views/linux-range.png) and [P2-100K](02-views/linux-100k.png). The live checks measured creation, rename, deletion, sorted order and Home stability without F5. The images show the stable listing. The timed pixel tests establish the transitions. See [independent inspection](../SECURITY.md#hosted-dependencies-and-directory-refresh).
+
+## macOS pointer navigation
+
+Captured on 2026-12-27 from [source and test driver](https://github.com/stescobedo92/ForgeExplorer/commit/db50a109e9c380d7b56d24676863092f3c9e9f8a), using release optimization and an AppKit driver linked only to a separate test executable. The [native controller](../../tests/navigation_macos.m) posts 14 clicks per architecture and checks all 28 button events and 15 states. The [fixture and verifier](../../tests/navigation_macos.py) preserve the original window PNGs and validate them before upload. See the [test procedure](../MACOS_VERIFICATION.md#pointer-and-window-verification) and [security review](../SECURITY.md#native-pointer-tests-and-cold-measurement-controls).
+
+Back, Forward and Up each have live checks. The last two clicks return from the volume folder to the drive picker. The images below cover the nine distinct views. The `--hosted` run of `tests/navigation_macos.py` checks the event sequence and images. The [reader tests](../../crates/ferric-fs/tests/macos_navigation.rs) `macos_navigation` and `mounted_volume` cover path and drive behavior. All file names and the mounted disk image belong to isolated fixtures. The startup disk is listed only.
+
+### Apple Silicon
+
+[Native job](https://github.com/stescobedo92/ForgeExplorer/actions/runs/52107419536/job/161122334175) · 1120 × 684 pixels. SHA-256 of the click build `9cf054fbdf7ed5d5accab61f7d032336df1f6b72d0b0e96613d96eba76c9b577`. SHA-256 of the separately tested distribution executable `570b66fe9207534b5337044e4b4a3f49b25fa7f7085a5b537276993867c6ef6d`.
+
+| ID | Window | PNG SHA-256 |
+| --- | --- | --- |
+| MAC-arm64-01 | [Home before the first click](02-macos/arm64/macos-home.png) | `b2ab3fcb69d7590660be7669a82e6cb8e6d4b9e805a2c1ccc35ff375bb886549` |
+| MAC-arm64-02 | [Documents with the Workshop folder](02-macos/arm64/macos-documents.png) | `1c34daf3d37669e6998e6a32b710600f32b65024cfbb9d2246d5a56562cb16bf` |
+| MAC-arm64-03 | [File list in Workshop](02-macos/arm64/macos-folder.png) | `dded8bd51bf56eab6386cb90b4f70a5c76c6c2d471d70e324d35c9855749b874` |
+| MAC-arm64-04 | [Selected local file](02-macos/arm64/macos-selection.png) | `eb2d67df08b86488c0eeba949d73ddce656daeeae2ad54f65865d3bb866daa7a` |
+| MAC-arm64-05 | [Details of the selected local file](02-macos/arm64/macos-details.png) | `7b94f1c3e57042532707bbf86e54a471df3ffdf480954e84d8d21267e757b9e5` |
+| MAC-arm64-06 | [This PC and two drives](02-macos/arm64/macos-drives.png) | `b3219f6e6c3600b1a743e4a078f7bb0ee2beea8eb4a78a4c6142fecfb94d0030` |
+| MAC-arm64-07 | [Read-only HFS+ root](02-macos/arm64/macos-volume.png) | `3327996ec62c29628babb92ffb27922cba1bea01e52909b0e5f7cfb35e2bb060` |
+| MAC-arm64-08 | [Test Folder on the removable volume](02-macos/arm64/macos-portfolio.png) | `d38a8f9d9211ba6968258e37cffe521f647d9f5828f7bfe421ce6b2d7663b3bc` |
+| MAC-arm64-09 | [Selected notes.txt on the volume](02-macos/arm64/macos-disk-selection.png) | `ee78d3eafe44584cb16c1a84a777d8c4c97109076db628ca571c0fb44cfba599` |
+
+### Intel
+
+[Native job](https://github.com/stescobedo92/ForgeExplorer/actions/runs/52107419536/job/161122334413) · 1120 × 720 pixels. SHA-256 of the click build `6a6f168fbb4f972b21492cea9fea5d9db21dd461a68c59f503907e90dc081b35`. SHA-256 of the separately tested distribution executable `65f1db682624be4711a4a6b5621c12dbbea9e40a590e7f8ff0891c64d133ace2`.
+
+| ID | Window | PNG SHA-256 |
+| --- | --- | --- |
+| MAC-x86_64-01 | [Home before the first click](02-macos/x86_64/macos-home.png) | `93a91aa8114d5cebeff8f3751f01f17e48e0e2b5c7c41085d024ad22f13c7f9d` |
+| MAC-x86_64-02 | [Documents with the Workshop folder](02-macos/x86_64/macos-documents.png) | `708328aca30d5ba3962bf9fb5b62d6aaafe7a370a92f657fb5736c20e2de3370` |
+| MAC-x86_64-03 | [File list in Workshop](02-macos/x86_64/macos-folder.png) | `27fde3d853bf7a5d0b9384d792031fa65f001f9ab1e95bc7e1c7912e20ddc3b2` |
+| MAC-x86_64-04 | [Selected local file](02-macos/x86_64/macos-selection.png) | `82fb9ecbae45fcecfcc7cbf4bc8e17ba67fdab2f1b63605765244abedeaf6125` |
+| MAC-x86_64-05 | [Details of the selected local file](02-macos/x86_64/macos-details.png) | `60dba971acb7b7a9bbd6cee8223ab83ab3586fbb65b91ff2fafd2bb23f06a3c6` |
+| MAC-x86_64-06 | [This PC and two drives](02-macos/x86_64/macos-drives.png) | `a49030fd2cb922d7e8e0e5c8bdb3f1e2dec8e4b20ee0b7c1fe4f93a9f9542f25` |
+| MAC-x86_64-07 | [Read-only HFS+ root](02-macos/x86_64/macos-volume.png) | `e399a054a7e91e995341ca628085c4e23618a893a4b985980aa46891cf97fb7c` |
+| MAC-x86_64-08 | [Test Folder on the removable volume](02-macos/x86_64/macos-portfolio.png) | `50e8f867bcf941e485239a5935776676ad5b110078dd3ec6a579f782548c930a` |
+| MAC-x86_64-09 | [Selected notes.txt on the volume](02-macos/x86_64/macos-disk-selection.png) | `0dd8a731db00684cd936f1302bf1c8da210908f6a003bf5fe6cc77d95f536170` |

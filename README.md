@@ -4,7 +4,7 @@
 
 ![Ferric Files Home with six shortcut folders in the Windows light theme](docs/screenshots/01-gpu/windows-light.png)
 
-[Local drives](docs/screenshots/01-browse/windows-drives.png) · [Folder contents](docs/screenshots/01-browse/linux-files.png) · [100,000 files](docs/screenshots/01-browse/linux-100k.png) · [Dark theme](docs/screenshots/01-shell/windows-dark.png) · [Linux at 300%](docs/screenshots/01-shell/linux-compact-300.png) · [Application icon](docs/ICONS.md)
+[Mac folder and Details](docs/screenshots/02-macos/arm64/macos-details.png) · [Mac drives](docs/screenshots/02-macos/x86_64/macos-drives.png) · [Local drives](docs/screenshots/01-browse/windows-drives.png) · [Folder contents](docs/screenshots/01-browse/linux-files.png) · [100,000 files](docs/screenshots/01-browse/linux-100k.png) · [Dark theme](docs/screenshots/01-shell/windows-dark.png) · [Linux at 300%](docs/screenshots/01-shell/linux-compact-300.png) · [Application icon](docs/ICONS.md)
 
 [Project status](docs/PROJECT_STATUS.md) · [Screenshot evidence](docs/screenshots/EVIDENCE_MANIFEST.md) · [User guide](docs/USER_GUIDE.md) · [Developer guide](docs/DEVELOPER_GUIDE.md)
 

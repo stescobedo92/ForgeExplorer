@@ -1,6 +1,6 @@
 # Verification
 
-[macOS navigation](../docs/MACOS_VERIFICATION.md#local-navigation) runs in the native workspace suite with an isolated home. The hosted drive check runs a separate test on a temporary read-only image before and after removal. Run `python3 -I -B tests/volume_macos.py --test` for the parser and cleanup checks without mounting a volume. See [Windows startup](../docs/WINDOWS_COLD.md) for partial observer validation and the independent 20-boot requirement.
+[macOS navigation](../docs/MACOS_VERIFICATION.md#local-navigation) runs in the native workspace suite with an isolated home. The hosted drive check runs a separate test on a temporary read-only image before and after removal. Run `python3 -I -B tests/volume_macos.py --test` for the parser and cleanup checks without mounting a volume. Use `python3 -I -B tests/navigation_macos.py --test` to check capture sequencing and malformed PNG rejection without a Mac. The [AppKit test](../docs/MACOS_VERIFICATION.md#pointer-and-window-verification) runs only on disposable hosted Macs. See [Windows startup](../docs/WINDOWS_COLD.md) for partial observer validation and the independent 20-boot requirement.
 
 Run these commands at the root of a trusted checkout. Python 3.11+ and PowerShell 7.3+ are build and test tools. The application's release build does not ship either interpreter.
 

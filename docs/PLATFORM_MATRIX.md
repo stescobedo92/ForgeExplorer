@@ -1,8 +1,8 @@
 # Platform matrix
 
-## Current local checks on 2026-12-27
+## Local and hosted checks on 2026-12-27
 
-[Phase 2 results](PHASE_2.md) cover Windows x64 D3D11 and Ubuntu x64 under WSL2 with local CPU-only X11. Both passed the one-tab 10k idle RSS check. The Windows cold presentation series is empty. [Metal validation](MACOS_VERIFICATION.md) is configured for Intel and Apple silicon. The [hosted matrix](CI.md) subsequently launched and closed native windows on both Intel and Apple Silicon. The [macOS reader](MACOS_VERIFICATION.md#local-navigation) supports six folder shortcuts, the startup disk and recognized local volumes. The native navigation tests and graphical launch check cover different behaviors. The prior results below refer to earlier code.
+[Phase 2 results](PHASE_2.md) cover Windows x64 D3D11 and Ubuntu x64 under WSL2 with local CPU-only X11. Both passed the one-tab 10k idle RSS check. The Windows cold presentation series is empty. [Metal validation](MACOS_VERIFICATION.md) is configured for Intel and Apple silicon. The [hosted matrix](CI.md) subsequently launched and closed native windows on both Intel and Apple Silicon. The [macOS reader](MACOS_VERIFICATION.md#local-navigation) supports six folder shortcuts, the startup disk and recognized local volumes. Both Apple architectures also have [AppKit navigation captures](screenshots/EVIDENCE_MANIFEST.md#macos-pointer-navigation) from isolated builds with a linked click driver. The ordinary release has a separate launch and shutdown check. The prior results below refer to earlier code.
 
 ## Phase 1 local checks on 2026-12-26
 
@@ -16,7 +16,7 @@
 | [Identity](ICONS.md) | PE resource, native window icons and a 24 px taskbar icon at a clean path | Desktop file validated, X11 class checked and 24 px icon in Rofi | Eleven ICNS representations decoded off-device. No native bundle or Dock check |
 | Names and behavior | Recycle Bin placeholder, current app preference matched at launch | Trash placeholder, reversible dark/light changes on a private test portal | Trash and native window decorations intended |
 
-No operating system preferences were changed. A Windows path reused from the greeting build retained the old taskbar icon. A new path to a byte-identical executable resolved it. The X11 desktop entry has no file parameters. It was staged only for a private launcher test. Actual file access, desktop installation, graphical Wayland sessions, moving a window between differently scaled screens, high contrast, assistive technology and ARM64 remain unverified. Hosted runs and native Apple verification await the owner's remote approval.
+No operating system preferences were changed. A Windows path reused from the greeting build retained the old taskbar icon. A new path to a byte-identical executable resolved it. The X11 desktop entry has no file parameters. It was staged only for a private launcher test. Actual file access, desktop installation, graphical Wayland sessions, moving a window between differently scaled screens, high contrast, assistive technology and ARM64 remain unverified. At this earlier checkpoint, hosted runs and native Apple verification were awaiting remote approval.
 
 ## Phase 0 baseline on 2026-12-26
 
