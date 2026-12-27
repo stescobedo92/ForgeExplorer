@@ -1,4 +1,5 @@
 #Requires -Version 7.3
+param([switch]$Coverage)
 # Run in a trusted checkout without concurrent writers. No symlink privilege required.
 $ErrorActionPreference = 'Stop'
 if (!$IsWindows) { throw 'This fixture requires Windows.' }
@@ -31,6 +32,10 @@ $target = Join-Path $root 'target'
 if (![IO.Directory]::Exists($target)) { $null = New-Item -ItemType Directory -Path $target }
 Assert-FixtureDirectory $target
 $build = Join-Path $target 'qa-junction-tests'
+if ($Coverage) {
+    $build = Join-Path $target 'qa/coverage'
+    Assert-FixtureDirectory $build
+}
 if (![IO.Directory]::Exists($build)) { $null = New-Item -ItemType Directory -Path $build }
 Assert-FixtureDirectory $build
 $token = [guid]::NewGuid().ToString('N')

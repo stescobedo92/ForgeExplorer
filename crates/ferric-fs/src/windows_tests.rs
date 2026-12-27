@@ -21,6 +21,19 @@ fn fixture(label: &str, test: impl FnOnce(&Path, &Path) -> io::Result<()>) -> io
 }
 
 #[test]
+fn both_metadata_levels_deny_relative_paths_and_stream_names() {
+    let flag = AtomicBool::new(false);
+    for path in [r"relative\child", r"C:relative", r"C:\file.txt:stream"] {
+        for level in [MetadataLevel::Basic, MetadataLevel::Details] {
+            assert!(matches!(
+                open_directory(Path::new(path), level, &flag),
+                Err(ReadError::Denied)
+            ));
+        }
+    }
+}
+
+#[test]
 #[ignore = "Run with tests/fixtures_windows.ps1 on an unprivileged Windows account"]
 fn directory_rejects_a_reparse_point_as_target_and_ancestor() -> io::Result<()> {
     // The harness supplies only a random leaf token, never an arbitrary path.

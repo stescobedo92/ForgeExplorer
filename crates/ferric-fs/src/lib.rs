@@ -244,6 +244,52 @@ mod tests {
     use super::*;
 
     #[test]
+    fn scan_rejects_non_local_and_cancelled_locations_before_io() {
+        for level in [MetadataLevel::Basic, MetadataLevel::Details] {
+            for place in [Place::Home, Place::Trash, Place::Network] {
+                assert!(matches!(
+                    scan(&Location::section(place), level, &AtomicBool::new(false)),
+                    Err(ReadError::Unavailable)
+                ));
+            }
+            for place in [Place::Computer, Place::Documents] {
+                assert!(matches!(
+                    scan(&Location::section(place), level, &AtomicBool::new(true)),
+                    Err(ReadError::Cancelled)
+                ));
+            }
+        }
+    }
+
+    #[test]
+    fn public_watcher_rejects_network_and_honors_cancellation() {
+        let mut watch = Watch::new(Location::section(Place::Network));
+        assert!(matches!(
+            watch.poll(&AtomicBool::new(false)),
+            Err(ReadError::Unavailable)
+        ));
+        assert!(matches!(
+            watch.poll(&AtomicBool::new(true)),
+            Err(ReadError::Cancelled)
+        ));
+    }
+
+    #[test]
+    fn os_errors_are_reduced_to_fixed_categories() {
+        for (kind, category) in [
+            (io::ErrorKind::PermissionDenied, ReadError::Denied),
+            (io::ErrorKind::NotFound, ReadError::Missing),
+            (io::ErrorKind::NotADirectory, ReadError::Missing),
+            (io::ErrorKind::Other, ReadError::Unavailable),
+        ] {
+            assert_eq!(
+                failure(io::Error::new(kind, "synthetic private path")),
+                category
+            );
+        }
+    }
+
+    #[test]
     fn only_explicit_local_places_are_resolved() {
         for place in [Place::Home, Place::Trash, Place::Network] {
             assert!(matches!(

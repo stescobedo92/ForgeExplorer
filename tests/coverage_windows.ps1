@@ -1,4 +1,5 @@
 #Requires -Version 7
+param([switch]$DirectoryFixtures)
 # Source coverage of the adapters, fixture generator and shell state on Windows.
 $ErrorActionPreference = 'Stop'
 if (-not $IsWindows) {
@@ -28,11 +29,21 @@ try {
     $output = Join-Path $run 'results.jsonl'
     $packages = @(
         'command', 'markdown_parser', 'rstar@0.12.3+ferric', 'string-offset',
-        'sum_tree', 'warp_errors', 'warp_util', 'ferric-fs', 'ferric-core', 'ferric-settings'
+        'sum_tree', 'warp_errors', 'warp_util', 'ferric-platform', 'ferric-fs', 'ferric-core', 'ferric-settings'
     )
     $selection = foreach ($package in $packages) { '-p'; $package }
     cargo test --locked --target-dir target/qa/coverage @selection --message-format=json > $output
     if ($LASTEXITCODE -ne 0) { throw "Test failure. Inspect $output" }
+
+    if ($DirectoryFixtures) {
+        & (Join-Path $PSScriptRoot 'fixtures_windows.ps1') -Coverage
+        if ($LASTEXITCODE -ne 0) { throw 'Junction coverage failed.' }
+        $fixture = cargo test --frozen --target-dir target/qa/coverage -p ferric-fs --lib scan::tests::benchmark_real_directory -- --ignored --exact --test-threads=1
+        if ($LASTEXITCODE -ne 0 -or !($fixture -cmatch '^test result: ok\. 1 passed; 0 failed; 0 ignored;')) {
+            throw 'Directory fixture coverage failed.'
+        }
+        Write-Output 'PASS. Additional directory and junction cases instrumented.'
+    }
 
     $objects = @(Get-Content -LiteralPath $output |
         Where-Object { $_.StartsWith('{') } |

@@ -267,6 +267,33 @@ fn watch_coalesces_real_changes_and_limits_continuous_updates() -> io::Result<()
 }
 
 #[test]
+fn watch_retries_after_a_denied_scan_and_publishes_a_removal() -> io::Result<()> {
+    let mut fixture = Fixture::create()?;
+    fixture.fill(3)?;
+    let mut watch = Watch::new(Location::section(ferric_core::Place::Documents));
+    let cancel = AtomicBool::new(false);
+    let start = Instant::now();
+    let mut sample = |tick: u32, deny: bool| {
+        watch
+            .sample(start + Watch::INTERVAL * tick, &cancel, |_| {
+                if deny {
+                    return Err(ReadError::Denied);
+                }
+                open_directory(&fixture.root, MetadataLevel::Details, &cancel).map(Scan::new)
+            })
+            .map(|snapshot| snapshot.map(|d| d.len()))
+    };
+    assert_eq!(sample(0, false), Ok(Some(3)));
+    fs::remove_file(fixture.root.join(name(2)))?;
+    fixture.files -= 1;
+    assert_eq!(sample(1, true), Err(ReadError::Denied));
+    assert_eq!(sample(2, false), Ok(None));
+    assert_eq!(sample(3, false), Ok(Some(2)));
+    assert_eq!(sample(4, false), Ok(None));
+    fixture.clean()
+}
+
+#[test]
 fn failed_or_oversized_scan_never_publishes_partial_rows() {
     for (count, bytes, error) in [
         (MAX_ROWS, 0, ReadError::Limit),
