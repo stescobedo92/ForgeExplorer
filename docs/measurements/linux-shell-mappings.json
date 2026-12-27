@@ -1,0 +1,14 @@
+{
+  "sha256": "10cdd2bef7f1d4805ac6900c3278b2409314111f33de0663487e733cbb28021e",
+  "target_second": 30,
+  "rss_by_mapping_bytes": {
+    "application": 14000128,
+    "font_files": 638976,
+    "graphics_or_llvm": 82378752,
+    "other_libraries": 10616832,
+    "other_mappings": 12603392,
+    "unnamed_or_special": 38182912
+  },
+  "rss_bytes": 158420992,
+  "private_resident_bytes": 103387136
+}

@@ -1,0 +1,97 @@
+{
+  "sha256": "10cdd2bef7f1d4805ac6900c3278b2409314111f33de0663487e733cbb28021e",
+  "cycles": 3,
+  "samples": [
+    {
+      "tabs": 1,
+      "rss_by_mapping_bytes": {
+        "application": 14028800,
+        "font_files": 602112,
+        "graphics_or_llvm": 82440192,
+        "other_libraries": 10702848,
+        "other_mappings": 12709888,
+        "unnamed_or_special": 38260736
+      },
+      "rss_bytes": 158744576,
+      "private_resident_bytes": 103575552
+    },
+    {
+      "tabs": 257,
+      "rss_by_mapping_bytes": {
+        "application": 14028800,
+        "font_files": 602112,
+        "graphics_or_llvm": 82440192,
+        "other_libraries": 10702848,
+        "other_mappings": 15925248,
+        "unnamed_or_special": 39370752
+      },
+      "rss_bytes": 163069952,
+      "private_resident_bytes": 107900928
+    },
+    {
+      "tabs": 1,
+      "rss_by_mapping_bytes": {
+        "application": 14028800,
+        "font_files": 602112,
+        "graphics_or_llvm": 82440192,
+        "other_libraries": 10702848,
+        "other_mappings": 15937536,
+        "unnamed_or_special": 39432192
+      },
+      "rss_bytes": 163143680,
+      "private_resident_bytes": 107974656
+    },
+    {
+      "tabs": 257,
+      "rss_by_mapping_bytes": {
+        "application": 14028800,
+        "font_files": 602112,
+        "graphics_or_llvm": 82440192,
+        "other_libraries": 10702848,
+        "other_mappings": 15925248,
+        "unnamed_or_special": 39432192
+      },
+      "rss_bytes": 163131392,
+      "private_resident_bytes": 107962368
+    },
+    {
+      "tabs": 1,
+      "rss_by_mapping_bytes": {
+        "application": 14028800,
+        "font_files": 602112,
+        "graphics_or_llvm": 82440192,
+        "other_libraries": 10702848,
+        "other_mappings": 15937536,
+        "unnamed_or_special": 39444480
+      },
+      "rss_bytes": 163155968,
+      "private_resident_bytes": 107986944
+    },
+    {
+      "tabs": 257,
+      "rss_by_mapping_bytes": {
+        "application": 14028800,
+        "font_files": 602112,
+        "graphics_or_llvm": 82440192,
+        "other_libraries": 10702848,
+        "other_mappings": 15925248,
+        "unnamed_or_special": 39444480
+      },
+      "rss_bytes": 163143680,
+      "private_resident_bytes": 107974656
+    },
+    {
+      "tabs": 1,
+      "rss_by_mapping_bytes": {
+        "application": 14028800,
+        "font_files": 602112,
+        "graphics_or_llvm": 82440192,
+        "other_libraries": 10702848,
+        "other_mappings": 15937536,
+        "unnamed_or_special": 39444480
+      },
+      "rss_bytes": 163155968,
+      "private_resident_bytes": 107986944
+    }
+  ]
+}

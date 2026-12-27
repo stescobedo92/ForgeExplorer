@@ -1,0 +1,399 @@
+{
+  "baseline_sha256": "11c7527e449fbc06ca4f0cf21354c29524d195e766bb5747c3b542d0b691d633",
+  "prewarm_sha256": "b5e5d3967810af7324ee2efd1de0b09b365024bae0ce56ff61cb22152c041c03",
+  "client_geometry_px_at_dpi": "1120x720@96",
+  "comparison": [
+    {
+      "metric": "responsive_window_ms",
+      "baseline_p50_ms": 105.823,
+      "baseline_p95_ms": 179.996,
+      "prewarm_p50_ms": 99.059,
+      "prewarm_p95_ms": 173.896,
+      "paired_median_delta_ms": -1.179,
+      "paired_mad_ms": 5.6525,
+      "prewarm_faster_pairs": 12
+    },
+    {
+      "metric": "initial_client_ms",
+      "baseline_p50_ms": 247.297,
+      "baseline_p95_ms": 302.889,
+      "prewarm_p50_ms": 245.817,
+      "prewarm_p95_ms": 311.348,
+      "paired_median_delta_ms": 4.3635,
+      "paired_mad_ms": 15.7385,
+      "prewarm_faster_pairs": 7
+    },
+    {
+      "metric": "focused_client_ms",
+      "baseline_p50_ms": 280.902,
+      "baseline_p95_ms": 337.288,
+      "prewarm_p50_ms": 275.841,
+      "prewarm_p95_ms": 345.918,
+      "paired_median_delta_ms": 2.7245,
+      "paired_mad_ms": 18.5765,
+      "prewarm_faster_pairs": 8
+    }
+  ],
+  "samples": [
+    {
+      "pair": 1,
+      "baseline_first": true,
+      "baseline": {
+        "run": 1,
+        "responsive_window_ms": 179.996,
+        "initial_client_ms": 234.106,
+        "f6_dispatch_ms": 239.529,
+        "focused_client_ms": 266.171
+      },
+      "prewarm": {
+        "run": 1,
+        "responsive_window_ms": 160.311,
+        "initial_client_ms": 214.289,
+        "f6_dispatch_ms": 216.749,
+        "focused_client_ms": 247.331
+      }
+    },
+    {
+      "pair": 2,
+      "baseline_first": false,
+      "prewarm": {
+        "run": 2,
+        "responsive_window_ms": 153.957,
+        "initial_client_ms": 203.809,
+        "f6_dispatch_ms": 206.52,
+        "focused_client_ms": 236.85
+      },
+      "baseline": {
+        "run": 2,
+        "responsive_window_ms": 149.629,
+        "initial_client_ms": 203.322,
+        "f6_dispatch_ms": 205.603,
+        "focused_client_ms": 235.987
+      }
+    },
+    {
+      "pair": 3,
+      "baseline_first": true,
+      "baseline": {
+        "run": 3,
+        "responsive_window_ms": 151.454,
+        "initial_client_ms": 208.616,
+        "f6_dispatch_ms": 209.888,
+        "focused_client_ms": 227.245
+      },
+      "prewarm": {
+        "run": 3,
+        "responsive_window_ms": 92.383,
+        "initial_client_ms": 235.733,
+        "f6_dispatch_ms": 237.868,
+        "focused_client_ms": 267.438
+      }
+    },
+    {
+      "pair": 4,
+      "baseline_first": false,
+      "prewarm": {
+        "run": 4,
+        "responsive_window_ms": 115.878,
+        "initial_client_ms": 248.008,
+        "f6_dispatch_ms": 250.56,
+        "focused_client_ms": 278.116
+      },
+      "baseline": {
+        "run": 4,
+        "responsive_window_ms": 193.973,
+        "initial_client_ms": 253.469,
+        "f6_dispatch_ms": 255.716,
+        "focused_client_ms": 284.15
+      }
+    },
+    {
+      "pair": 5,
+      "baseline_first": true,
+      "baseline": {
+        "run": 5,
+        "responsive_window_ms": 120.35,
+        "initial_client_ms": 268.481,
+        "f6_dispatch_ms": 270.459,
+        "focused_client_ms": 300.46
+      },
+      "prewarm": {
+        "run": 5,
+        "responsive_window_ms": 91.656,
+        "initial_client_ms": 253.302,
+        "f6_dispatch_ms": 257.268,
+        "focused_client_ms": 281.27
+      }
+    },
+    {
+      "pair": 6,
+      "baseline_first": false,
+      "prewarm": {
+        "run": 6,
+        "responsive_window_ms": 118.088,
+        "initial_client_ms": 275.338,
+        "f6_dispatch_ms": 277.778,
+        "focused_client_ms": 309.171
+      },
+      "baseline": {
+        "run": 6,
+        "responsive_window_ms": 105.823,
+        "initial_client_ms": 247.297,
+        "f6_dispatch_ms": 249.626,
+        "focused_client_ms": 280.902
+      }
+    },
+    {
+      "pair": 7,
+      "baseline_first": true,
+      "baseline": {
+        "run": 7,
+        "responsive_window_ms": 112.279,
+        "initial_client_ms": 267.998,
+        "f6_dispatch_ms": 270.173,
+        "focused_client_ms": 297.698
+      },
+      "prewarm": {
+        "run": 7,
+        "responsive_window_ms": 84.837,
+        "initial_client_ms": 231.663,
+        "f6_dispatch_ms": 233.64,
+        "focused_client_ms": 264.925
+      }
+    },
+    {
+      "pair": 8,
+      "baseline_first": false,
+      "prewarm": {
+        "run": 8,
+        "responsive_window_ms": 92.976,
+        "initial_client_ms": 245.361,
+        "f6_dispatch_ms": 250.843,
+        "focused_client_ms": 272.758
+      },
+      "baseline": {
+        "run": 8,
+        "responsive_window_ms": 91.932,
+        "initial_client_ms": 239.31,
+        "f6_dispatch_ms": 241.46,
+        "focused_client_ms": 270.621
+      }
+    },
+    {
+      "pair": 9,
+      "baseline_first": true,
+      "baseline": {
+        "run": 9,
+        "responsive_window_ms": 93.902,
+        "initial_client_ms": 230.627,
+        "f6_dispatch_ms": 232.552,
+        "focused_client_ms": 262.825
+      },
+      "prewarm": {
+        "run": 9,
+        "responsive_window_ms": 91.822,
+        "initial_client_ms": 239.822,
+        "f6_dispatch_ms": 241.836,
+        "focused_client_ms": 271.066
+      }
+    },
+    {
+      "pair": 10,
+      "baseline_first": false,
+      "prewarm": {
+        "run": 10,
+        "responsive_window_ms": 89.711,
+        "initial_client_ms": 235.194,
+        "f6_dispatch_ms": 237.381,
+        "focused_client_ms": 269.727
+      },
+      "baseline": {
+        "run": 10,
+        "responsive_window_ms": 85.092,
+        "initial_client_ms": 226.737,
+        "f6_dispatch_ms": 228.554,
+        "focused_client_ms": 259.513
+      }
+    },
+    {
+      "pair": 11,
+      "baseline_first": true,
+      "baseline": {
+        "run": 11,
+        "responsive_window_ms": 90.149,
+        "initial_client_ms": 281.829,
+        "f6_dispatch_ms": 282.998,
+        "focused_client_ms": 313.451
+      },
+      "prewarm": {
+        "run": 11,
+        "responsive_window_ms": 93.164,
+        "initial_client_ms": 250.633,
+        "f6_dispatch_ms": 253.582,
+        "focused_client_ms": 280.831
+      }
+    },
+    {
+      "pair": 12,
+      "baseline_first": false,
+      "prewarm": {
+        "run": 12,
+        "responsive_window_ms": 90.98,
+        "initial_client_ms": 245.817,
+        "f6_dispatch_ms": 250.272,
+        "focused_client_ms": 275.841
+      },
+      "baseline": {
+        "run": 12,
+        "responsive_window_ms": 96.76,
+        "initial_client_ms": 270.042,
+        "f6_dispatch_ms": 277.739,
+        "focused_client_ms": 304.312
+      }
+    },
+    {
+      "pair": 13,
+      "baseline_first": true,
+      "baseline": {
+        "run": 13,
+        "responsive_window_ms": 94.363,
+        "initial_client_ms": 237.676,
+        "f6_dispatch_ms": 241.28,
+        "focused_client_ms": 267.473
+      },
+      "prewarm": {
+        "run": 13,
+        "responsive_window_ms": 99.059,
+        "initial_client_ms": 323.425,
+        "f6_dispatch_ms": 325.579,
+        "focused_client_ms": 352.513
+      }
+    },
+    {
+      "pair": 14,
+      "baseline_first": false,
+      "prewarm": {
+        "run": 14,
+        "responsive_window_ms": 107.049,
+        "initial_client_ms": 311.348,
+        "f6_dispatch_ms": 313.473,
+        "focused_client_ms": 345.918
+      },
+      "baseline": {
+        "run": 14,
+        "responsive_window_ms": 107.076,
+        "initial_client_ms": 302.889,
+        "f6_dispatch_ms": 304.431,
+        "focused_client_ms": 337.288
+      }
+    },
+    {
+      "pair": 15,
+      "baseline_first": true,
+      "baseline": {
+        "run": 15,
+        "responsive_window_ms": 105.499,
+        "initial_client_ms": 251.235,
+        "f6_dispatch_ms": 254.105,
+        "focused_client_ms": 281.671
+      },
+      "prewarm": {
+        "run": 15,
+        "responsive_window_ms": 101.985,
+        "initial_client_ms": 267.533,
+        "f6_dispatch_ms": 273.405,
+        "focused_client_ms": 299.984
+      }
+    },
+    {
+      "pair": 16,
+      "baseline_first": false,
+      "prewarm": {
+        "run": 16,
+        "responsive_window_ms": 105.592,
+        "initial_client_ms": 293.443,
+        "f6_dispatch_ms": 295.437,
+        "focused_client_ms": 311.024
+      },
+      "baseline": {
+        "run": 16,
+        "responsive_window_ms": 113.558,
+        "initial_client_ms": 263.924,
+        "f6_dispatch_ms": 265.989,
+        "focused_client_ms": 297.754
+      }
+    },
+    {
+      "pair": 17,
+      "baseline_first": true,
+      "baseline": {
+        "run": 17,
+        "responsive_window_ms": 97.376,
+        "initial_client_ms": 250.626,
+        "f6_dispatch_ms": 252.554,
+        "focused_client_ms": 283.683
+      },
+      "prewarm": {
+        "run": 17,
+        "responsive_window_ms": 97.098,
+        "initial_client_ms": 253.063,
+        "f6_dispatch_ms": 255.601,
+        "focused_client_ms": 282.724
+      }
+    },
+    {
+      "pair": 18,
+      "baseline_first": false,
+      "prewarm": {
+        "run": 18,
+        "responsive_window_ms": 107.503,
+        "initial_client_ms": 258.01,
+        "f6_dispatch_ms": 260.02,
+        "focused_client_ms": 291.453
+      },
+      "baseline": {
+        "run": 18,
+        "responsive_window_ms": 95.283,
+        "initial_client_ms": 334.677,
+        "f6_dispatch_ms": 335.928,
+        "focused_client_ms": 367.146
+      }
+    },
+    {
+      "pair": 19,
+      "baseline_first": true,
+      "baseline": {
+        "run": 19,
+        "responsive_window_ms": 176.853,
+        "initial_client_ms": 234.699,
+        "f6_dispatch_ms": 236.082,
+        "focused_client_ms": 268.108
+      },
+      "prewarm": {
+        "run": 19,
+        "responsive_window_ms": 173.896,
+        "initial_client_ms": 237.375,
+        "f6_dispatch_ms": 239.344,
+        "focused_client_ms": 271.42
+      }
+    },
+    {
+      "pair": 20,
+      "baseline_first": false,
+      "prewarm": {
+        "run": 20,
+        "responsive_window_ms": 174.995,
+        "initial_client_ms": 238.553,
+        "f6_dispatch_ms": 241.254,
+        "focused_client_ms": 270.553
+      },
+      "baseline": {
+        "run": 20,
+        "responsive_window_ms": 174.381,
+        "initial_client_ms": 224.444,
+        "f6_dispatch_ms": 225.621,
+        "focused_client_ms": 241.926
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 ## Phase 0 scope
 
-The application opens a single WarpUI welcome window. It has no folder model, file operations or benchmark targets yet. Binary size is the only product budget measurable with this surface. A responsive native window alone does not establish that the first frame has been painted or that input has been handled.
+Phase 0 opened a single WarpUI welcome window. That release had no folder model, file operations or benchmark targets. Binary size was the only product budget measurable with that surface. A responsive native window alone does not establish that the first frame has been painted or that input has been handled.
 
 The reference machine runs Windows 11 Pro 10.0.26300 on a Core i9-12900K with 16 cores, 24 logical processors, 31.75 GiB visible RAM and a Samsung 980 PRO 1 TB NVMe drive. The display uses Intel UHD Graphics 770, driver 31.0.101.3959, at 1920 × 1080 and 60 Hz. Linux observations use Ubuntu 26.04.1 under WSL2 on the same computer, kernel 6.18.58.1-microsoft-standard-WSL2, 24 logical processors and 15.49 GiB visible RAM. WSL results describe this virtualized system only. MB is decimal throughout the budget.
 
@@ -22,7 +22,7 @@ pwsh -NoProfile -File scripts/ci/size.ps1
 
 The initial Windows executable measured 10,657,792 bytes with zero COFF symbols, yet contained 504 UTF-8 references to the local Cargo tree and one to the checkout. The driver rejected that build. Its scan covers literal UTF-8 and UTF-16LE prefixes, including slash variants and common case variants. It cannot prove the absence of encoded strings, unlisted paths, alternate spellings or private information in debugging files. Keep PDBs and Cargo reports out of release packages. No claim of byte-for-byte reproducibility has been tested.
 
-## Measurements
+## Phase 0 measurements
 
 ### Executable sizes
 
@@ -123,7 +123,173 @@ WarpUI flags [this Intel UHD 770 with DirectX 12 or Vulkan](https://github.com/w
 
 **Decision.** Retain WarpUI's default adapter selection. The memory result alone does not justify disabling the other backends. No production backend change or budget exception was made.
 
-**Next experiment.** On the same binary, alternate the default and DirectX 12 configurations in isolated child processes. Record adapter selection, first presentation, acknowledged input and presentation intervals during a fixed redraw workload. Profile startup CPU and private allocations by stack. Capture both working set and committed bytes at 1, 5, 15 and 30 seconds. Repeat on a second GPU and test recovery when the preferred backend cannot initialize. Use the results to identify avoidable startup allocations while retaining a working fallback. Keep this experiment separate from the 20 genuine cold runs and the folder memory gate.
+### Loaded image residency
+
+The [second graphics profile](measurements/windows-hello-images.json) used the same Phase 0 executable for all six permutations of three backend masks. Each mask ran six times, twice in each position. The following medians average the third and fourth ordered observations. Run `pwsh -NoProfile -File scripts/measure-windows.ps1 -ImageProfile` with the original binary to repeat.
+
+| Child backend mask | Working set, bytes | Private resident, bytes | All loaded images, resident bytes | Graphics images, resident bytes | Executable, resident bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Default | 150,575,104 | 74,170,368 | 54,575,104 | 31,162,368 | 5,148,672 |
+| DirectX 12 and OpenGL | 140,781,568 | 69,320,704 | 48,990,208 | 25,735,168 | 5,038,080 |
+| OpenGL only | 131,739,648 | 68,427,776 | 40,423,424 | 19,423,232 | 4,849,664 |
+
+The script starts the process counter query about three seconds after the window responds. The first query completed at 7,333 ms and the remaining 17 at 3,189–3,245 ms. Keep this timing variation in mind when comparing the independent medians. Immediately after the query, a [test helper](../tests/WindowsImageResidency.cs) uses [QueryWorkingSetEx](https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-queryworkingsetex) to count valid pages within each loaded module of the same child. It reads no page contents. Only selected graphics module names and aggregate counts are recorded. The graphics and executable columns are subsets of all loaded images. Image pages may also be private. These measurements overlap and differ in timing, so adding them or deriving a precise heap size by subtraction would be misleading.
+
+Excluding Vulkan reduced the median working set by 9,793,536 bytes on this machine. The Vulkan loader and Intel Vulkan module together occupied 5,427,200 resident bytes in each default trial. They were absent from both restricted configurations. Even the OpenGL-only median exceeded 80 MB by 51,739,648 bytes before opening any folder. Dropping fallback options leaves a substantial gap.
+
+### What the pinned renderer can change
+
+- [Public rendering options](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/crates/warpui_core/src/rendering/mod.rs#L45-L78) control text strokes, GPU power preference and backend preference. WarpUI adds [1024 × 1024 glyph textures on demand](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/crates/warpui/src/rendering/glyph_cache.rs#L13-L132). A [single RGBA8 level](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/crates/warpui/src/rendering/wgpu/texture_with_bind_group.rs#L25-L38) contains 4 MiB of texels. This describes resource capacity, without predicting host residency. The [rectangle renderer](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/crates/warpui/src/rendering/wgpu/renderer/rect.rs#L93-L96) reserves space from the current layer's rectangle count.
+- The [device request](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/crates/warpui/src/rendering/wgpu/resources.rs#L662-L671) inherits wgpu's [performance-oriented memory hint](https://docs.rs/crate/wgpu-types/30.0.2/source/src/device.rs#57). For DirectX 12 and Vulkan, [minimum device and host blocks](https://docs.rs/crate/wgpu-hal/30.0.2/source/src/lib.rs#445) are 128 MiB and 64 MiB. The memory-oriented hint would reduce the minima to 8 MiB and 4 MiB. [OpenGL ignores the hint](https://docs.rs/crate/wgpu-hal/30.0.2/source/src/gles/adapter.rs#1083). A block minimum does not establish how many physical pages a process will touch.
+- [AppContext creates its own default executor](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/crates/warpui_core/src/core/app.rs#L823). Its [native worker count](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/crates/warpui_core/src/async/native/executor.rs#L144-L168) follows logical CPU count. Avoid a duplicate pool and bound submitted work.
+- The app requests one UI font family. Separately, WarpUI [prepares an SVG database at startup](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/crates/warpui_core/src/core/app.rs#L870-L875) even for the welcome screen. This task [discovers system fonts and loads the bundled fallback](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/crates/warpui_core/src/image_cache.rs#L26-L41). Profile this path independently of the app's icon count before proposing an upstream option to skip font discovery for text-free SVG assets.
+
+The pin exposes no supported application setting for these allocation sizes. Keep the default adapter selection and measure private allocations by stack before adding caches. For an upstream experiment, compare lazy adapter enumeration that preserves fallback with eager initialization. Test presentation intervals, acknowledged input, committed memory and recovery when the first backend fails on this GPU and a second GPU. No production fix or exception follows from these profiles.
+
+## Phase 1 shell measurements
+
+The shell opens one Home tab with built-in destinations. Both accepted executables came from revision `6fb3e8ef4a941100e00056b69044d7961ebbd485`. They have no medium-folder dataset. The reference launches used a 1120 × 720 client at 96 DPI, normal system appearance and the default adapter selection. Neither the true cold gate nor the folder memory gate has been demonstrated.
+
+### Release size
+
+| Platform | Stripped bytes | Growth since Phase 0 | Margin below 20 MB | Excess over 12 MB |
+| --- | ---: | ---: | ---: | ---: |
+| Windows x86-64, MSVC | 13,433,856 | 2,773,504 | 6,566,144 | 1,433,856 |
+| Ubuntu x86-64, WSL2 | 17,468,720 | 2,155,128 | 2,531,280 | 5,468,720 |
+| macOS and ARM64 | Pending | Pending | Pending | Pending |
+
+Windows SHA-256 is `11c7527e449fbc06ca4f0cf21354c29524d195e766bb5747c3b542d0b691d633`. The executable has zero COFF symbols. Raw sections consist of 10,434,048 bytes of `.text`, 2,637,312 of `.rdata`, 4,608 of `.data`, 287,744 of `.pdata`, 29,184 of `.rsrc` and 39,936 of `.reloc`, plus 1,024 header bytes. The increase in `.text` accounts for 84.8% of the file growth. The new Windows resource section is only 29,184 bytes.
+
+On the matching private Windows PDB, `llvm-pdbutil-21 dump --modules --section-contribs target/release/ferric_app.pdb` attributed 10,351,332 of 10,355,166 reported `.text` contribution bytes to the merged LTO object. This excludes section padding. It cannot separate the costs of individual Rust crates. Verify the PDB identifier against the executable with `llvm-pdbutil-21 dump --summary` and `llvm-readobj --coff-debug-directory`. Keep the raw module report private.
+
+Linux SHA-256 is `10cdd2bef7f1d4805ac6900c3278b2409314111f33de0663487e733cbb28021e`. The stripped ELF contains 13,411,606 bytes of `.text`, 1,430,036 of `.rodata`, 1,006,176 of `.eh_frame` and 563,256 of `.rela.dyn`. Code accounts for 83.9% of the growth. Both platforms meet the hard cap and exceed the stretch target. Prioritize code attribution from a symbolized companion build and controlled release-profile comparisons. The numbers give little reason to sacrifice artwork quality.
+
+### Warm startup and memory
+
+| Observed event after process creation | Windows p50, ms | Windows p95, ms | Linux p50, ms | Linux p95, ms |
+| --- | ---: | ---: | ---: | ---: |
+| Responsive title on Windows, viewable X11 window on Linux | 256.441 | 283.931 | 27.707 | 33.559 |
+| Initial Home row matched | 345.652 | 384.938 | 87.618 | 100.520 |
+| Focused Home row matched after F6 | 379.485 | 416.452 | 101.172 | 110.054 |
+
+Each platform completed 20 measured launches with clean exits. In the [Windows observations](measurements/windows-shell-interactive.json), every title was responsive within 300 ms. Every initial and focused capture came later. The interval from F6 dispatch to the focused capture had p50/p95 of 29.609/31.656 ms. In the [Linux observations](measurements/linux-shell.json), the corresponding interval was 12.635/14.159 ms. The required cold test remains open. Both runs used warm caches and the display environments differ.
+
+| Untouched Home tab | Windows working set, bytes | Linux RSS, bytes |
+| --- | ---: | ---: |
+| Target 1 s | 170,053,632 | 158,154,752 |
+| Target 5 s | 170,053,632 | 158,154,752 |
+| Target 15 s | 161,816,576 | 158,154,752 |
+| Target 30 s | 161,792,000 | 158,154,752 |
+
+The first [Windows memory query](measurements/windows-shell-residency.json) spanned 1,015–5,048 ms. Its result has poor time resolution. Peak working set reached 170,053,632 bytes. At 30 seconds, 71,057,408 bytes were private resident and 90,734,592 nonprivate. Linux reported 102,998,016 private resident bytes and 128,736,256 proportional resident bytes at 30 seconds. The four Linux samples cannot establish a lifetime peak. The empty shell already exceeds 80 MB by 81,792,000 bytes on Windows and 78,154,752 bytes on this Linux configuration. Private memory alone cannot satisfy the RSS target.
+
+The [visible-tab retention test](../crates/ferric-ui/src/paint.rs) covers 10,000 successive tab openings. The shell now releases hover state for tabs outside the visible range. This bounds retained interaction state as the strip scrolls. There is no measured claim of single-tab RSS savings from this change.
+
+### Windows protocol
+
+Run `pwsh -NoProfile -File scripts/measure-windows.ps1 -Interactive` from the trusted checkout on a steady interactive desktop. Keep the display, window size, theme, pointer position and system load fixed. Do not interact with the window. The [focus probe](../tests/measure_windows_focus.ps1) uses [client-only capture and targeted F6 messages](../tests/WindowsCapture.cs) exclusively on its launched child. It checks the title, process and window handle, then verifies the owner before each native operation. No global input, desktop capture or screenshot files are used.
+
+An untimed launch calibrates the initial Home row and its focused appearance, then requires a second F6 to restore the same pixels. The probe samples two vertical strips at logical x coordinates 18 and 42 from y 96 through 224, scaled with the window's DPI. It rejects a hidden navigation pane, a changed scale or client size, an unresponsive window, a missing transition, a timeout or an abnormal exit.
+
+Each of 20 measured launches starts its stopwatch immediately before process creation. It records the responsive title, the first matching initial client capture, dispatch of F6 and the first matching focused capture. Timings include scheduling, polling and [PrintWindow](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-printwindow) overhead. The final capture bounds the time to an observed client response. It cannot establish the physical screen presentation time. Hashing the executable and calibrating before the trials warm caches. The cold gate still requires 20 independent cold sessions and presentation evidence.
+
+The original Phase 0 release served as a negative control. Its responsive welcome window had no F6 behavior and the interactive probe rejected it during calibration.
+
+### Rejected Windows startup experiment
+
+WarpUI [parses bundled assets synchronously](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/crates/warpui_core/src/assets/asset_cache.rs#L423-L429). The [first SVG](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/crates/warpui_core/src/image_cache.rs#L273-L284) may wait for the shared font database. We tested starting its existing one-time scan earlier to overlap window and graphics setup. The experimental executable measured 13,438,464 bytes, 4,608 above baseline, with SHA-256 `b5e5d3967810af7324ee2efd1de0b09b365024bae0ce56ff61cb22152c041c03`.
+
+To reproduce, build two private working copies of the accepted revision with the same locked toolchain and `python -I scripts/build-release.py`. Apply only this change to the second copy before building.
+
+```diff
+--- a/crates/ferric-app/src/main.rs
++++ b/crates/ferric-app/src/main.rs
+@@ -25,6 +25,12 @@ fn main() -> TerminationResult {
+         let _ = writeln!(std::io::stderr(), "{}", ferric_ui::USAGE);
+         std::process::exit(2);
+     };
++    // Overlap WarpUI's single, shared SVG font scan with graphics initialization.
++    // On failure the toolkit still schedules its normal background prewarm.
++    #[cfg(windows)]
++    let _ = std::thread::Builder::new()
++        .name("svg-fonts".into())
++        .spawn(warpui::image_cache::prewarm_svg_font_db);
+     let builder = AppBuilder::new(callbacks(), Box::new(ferric_ui::Art), None);
+     #[cfg(target_os = "linux")]
+     let builder = {
+```
+
+Use this revision of the measurement harness. Keep the original executable at `target/release/ferric-app.exe` and stage the alternate at `target/prewarm/release/ferric-app.exe`. Run `pwsh -NoProfile -File scripts/measure-windows.ps1 -PrewarmComparison`. This verifies distinct executable hashes, calibrates each build, requires matching client geometry and pixels and alternates which build launches first across 20 pairs. The first attempt timed out in the first pair. It produced no usable measurements. We added separate diagnostics for geometry changes and state timeouts. We then restarted from both calibrations with identical acceptance criteria. All 40 measured launches completed in the [full retest](measurements/windows-shell-prewarm.json).
+
+| Warm event | Baseline p50 / p95, ms | Earlier scan p50 / p95, ms | Paired median change, ms | Median absolute deviation, ms | Earlier scan faster |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Responsive window | 105.823 / 179.996 | 99.059 / 173.896 | −1.1790 | 5.6525 | 12 of 20 |
+| Initial Home row | 247.297 / 302.889 | 245.817 / 311.348 | +4.3635 | 15.7385 | 7 of 20 |
+| Focus after F6 | 280.902 / 337.288 | 275.841 / 345.918 | +2.7245 | 18.5765 | 8 of 20 |
+
+Each difference is alternate minus baseline within the same pair. For the paired median and unscaled median absolute deviation, use the midpoint of the two central observations. The per-build percentiles use nearest ranks. This distinction explains why the two p50 values alone can suggest a gain even when most matched trials are slower.
+
+The same baseline showed a focused p50 of 379.485 ms in the independent warm series and 280.902 ms in these pairs. This variation makes an unpaired speedup claim unreliable. Within pairs the typical change was smaller than the variation, the focused p95 increased by 8.630 ms and both focused p95 values exceeded 300 ms. We rejected the extra thread, retained the original implementation and kept the cold target unchanged.
+
+### Windows memory change since Phase 0
+
+The [shell profile](measurements/windows-shell-images.json) repeats the [welcome-window experiment](measurements/windows-hello-images.json) with the accepted release and the same `-ImageProfile` protocol. An initial attempt stopped because a child exited before sampling. No partial measurements were kept. We added exit-status diagnostics and ran all 18 launches again. The full series completed with normal exits. All queries ended between 3,211 and 3,319 ms after the window responded. The early exit and the separate comparison timeout were not reproduced. Their causes remain unknown.
+
+| Child backend mask | Median working set, bytes | Change from welcome, bytes | Median private resident, bytes | Median loaded images, resident bytes | Median graphics images, resident bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Default | 170,747,904 | +20,172,800 | 79,968,256 | 56,238,080 | 31,158,272 |
+| DirectX 12 and OpenGL | 160,841,728 | +20,060,160 | 74,647,552 | 50,667,520 | 25,731,072 |
+| OpenGL only | 151,885,824 | +20,146,176 | 73,732,096 | 42,078,208 | 19,415,040 |
+
+All three configurations grew by about 20 MB. The selected graphics images changed by at most 8 KiB. On the default mask, median residency of all loaded images grew by 1,662,976 bytes, including 925,696 bytes in the executable. The larger change is outside the loaded image measurements. Comparing private and nonprivate medians separately, private residency grew by 5,797,888 bytes and nonprivate residency by 14,698,496 bytes. Independently computed medians need not sum to the median total.
+
+The 1120 × 720 shell and 640 × 400 welcome window also differ in client size. At four bytes per pixel, a single full-size image would require 2,201,600 more bytes before padding. The actual number, formats and residence of graphics allocations were not measured. Hold client dimensions constant and profile heap and graphics allocation stacks before attributing the increase to particular resources. Preserve the adapter fallback and the 80 MB RSS target.
+
+### Linux protocol
+
+The [Linux driver](../tests/measure_linux.py) reuses the [X11 smoke helpers](../tests/smoke_linux.py). It requires Python 3.11+, Python Xlib, Xvfb and xauth. The reference VM uses Python 3.14.4, Python Xlib 0.33, Xvfb 21.1.22 and Mesa Vulkan drivers 26.2.4. The local run supplies Python Xlib through a trusted, private `deps/usr/lib/python3/dist-packages` path in `PYTHONPATH`. A system installation of `python3-xlib` needs no override. Run on an isolated software-rendered display with the same `CARGO_TARGET_DIR` as the build.
+
+```sh
+VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json \
+  xvfb-run -a -s "-screen 0 1280x1024x24 -nolisten tcp -dpi 96" \
+  python3 -B tests/measure_linux.py
+```
+
+The driver verifies a private X authority file and an empty display. It launches only the selected build and uses X11 for this child. Without a window manager it must explicitly grant focus to the new application window. The probe checks the PID, title, viewability and focus before sending F6 directly to that window. It compares a 25 × 129 pixel region of the Home row in memory. One calibration tests both directions. The 20 warm trials time process creation through the first viewable window, initial matching client capture and focused capture. This includes test overhead. The synthetic X server and software renderer cannot establish native display or GPU performance.
+
+A separate child receives no synthetic input. At 1, 5, 15 and 30 seconds after viewability, the driver reads its [Linux memory totals](https://docs.kernel.org/filesystems/proc.html) from `smaps_rollup`. RSS includes all resident pages. Private residency sums clean and dirty private pages. PSS apportions shared pages among mappings. The kernel reports these in KiB, converted to bytes here. The script requires successful child exit and the same executable hash throughout. Append `--check-debug` to exercise calibration, one input trial and one memory sample on a debug build without emitting benchmark data.
+
+### Linux resident mappings
+
+A separate [30-second profile](measurements/linux-shell-mappings.json) on the same Xvfb display measured **158,420,992 bytes RSS**. The [probe](../tests/profile_linux.py) reads only its own verified release child's [per-mapping counters](https://github.com/torvalds/linux/blob/master/Documentation/filesystems/proc.rst) and emits fixed category totals. No mapping names leave the probe.
+
+| Mapping group | Resident bytes |
+| --- | ---: |
+| Graphics and LLVM libraries | 82,378,752 |
+| Unnamed and special regions, including heap and stacks | 38,182,912 |
+| Application image | 14,000,128 |
+| Other mapped objects | 12,603,392 |
+| Other shared libraries | 10,616,832 |
+| Mapped font files | 638,976 |
+
+These groups classify mappings by name. They cannot assign every allocation to its owner. Resident font file pages exclude parsed font structures, for example. The graphics and LLVM libraries alone exceeded the entire 80 MB allowance on this Mesa software renderer. Repeat on hardware and separate GPU library pages from application allocations before changing the renderer. Keep counting shared pages for acceptance. The result does not establish memory use on a physical Linux desktop.
+
+```sh
+(cd tests && python3 -B -m unittest profile_linux)
+timeout 60s xvfb-run -a -s '-screen 0 1280x1024x24 -nolisten tcp -dpi 96' \
+  dbus-run-session -- python3 -B tests/profile_linux.py
+```
+
+### Tab retention under repeated overflow
+
+Using the same X11 conditions, append `--tabs` to the `tests/profile_linux.py` command. It focuses a Desktop tab, then sends 256 new-tab shortcuts and 256 close shortcuts per cycle for three cycles. It checks the selected row and active tab after each batch and the return to a single Desktop tab. The retest also requires identical overflow frames across all three cycles. The [captured status bar](screenshots/01-shell/linux-overflow.png) reads 257 / 257.
+
+| RSS in bytes | First Desktop | After first close batch | After second | After third |
+| --- | ---: | ---: | ---: | ---: |
+| [Initial run](measurements/linux-shell-tabs.json) | 158,744,576 | 163,143,680 | 163,155,968 | 163,155,968 |
+| [Repeat with frame check](measurements/linux-shell-tabs-retest.json) | 158,543,872 | 162,963,456 | 162,963,456 | 162,963,456 |
+
+RSS remained about 4.4 MB above the initial one-tab sample after the first cycle. The next two cycles added 12,288 bytes in the initial run and zero in the repeat. This bounds the observed change over these cycles only. The application retains up to 32 closed tabs by design. No allocation ownership or general leak-free claim follows from RSS alone.
 
 ## Budget checks for subsequent gates
 

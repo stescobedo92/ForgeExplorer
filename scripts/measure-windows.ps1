@@ -1,30 +1,61 @@
 #Requires -Version 7
-# One warm-up and 20 launches of the trusted local Windows build.
-# Observe the window separately from any later first-frame or input marker.
-param([switch]$Residency, [switch]$BackendProfile)
+# The default and interactive probes each use one warm-up and 20 new processes.
+param(
+    [switch]$Residency,
+    [switch]$BackendProfile,
+    [switch]$ImageProfile,
+    [switch]$Interactive,
+    [switch]$PrewarmComparison
+)
 
 $ErrorActionPreference = 'Stop'
 if (-not $IsWindows) {
     throw 'Run this probe on an interactive Windows desktop.'
 }
-if ($Residency -and $BackendProfile) {
+$modes = $Residency, $BackendProfile, $ImageProfile, $Interactive, $PrewarmComparison
+if (@($modes | Where-Object IsPresent).Count -gt 1) {
     throw 'Choose a single probe.'
 }
 
-$release = Join-Path (Split-Path -Parent $PSScriptRoot) 'target/release'
-$binary = Get-Item -LiteralPath (Join-Path $release 'ferric-app.exe')
-if ($binary.PSIsContainer -or ($binary.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
-    $binary.Length -eq 0) {
-    throw 'Expected a nonempty regular release executable.'
+$root = Split-Path -Parent $PSScriptRoot
+$target = Join-Path $root 'target'
+function Get-FerricRelease {
+    param([switch]$Prewarm)
+    $directories = @($target)
+    if ($Prewarm) { $directories += Join-Path $target 'prewarm' }
+    $release = Join-Path $directories[-1] 'release'
+    foreach ($directory in ($directories + $release)) {
+        if ((Get-Item -LiteralPath $directory).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            throw 'Measurement requires a local build directory without links.'
+        }
+    }
+    $file = Get-Item -LiteralPath (Join-Path $release 'ferric-app.exe')
+    if ($file.PSIsContainer -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+        $file.Length -eq 0) {
+        throw 'Expected a nonempty regular release executable.'
+    }
+    $file
 }
+if ($ImageProfile) {
+    Add-Type -LiteralPath (Join-Path $root 'tests/WindowsImageResidency.cs')
+}
+if ($Interactive -or $PrewarmComparison) {
+    . (Join-Path $root 'tests/measure_windows_focus.ps1')
+}
+$binary = Get-FerricRelease
 
 function Measure-FerricResidency {
-    param([Diagnostics.Process]$Child, [int[]]$Seconds = @(1, 5, 15, 30))
+    param(
+        [Diagnostics.Process]$Child,
+        [int[]]$Seconds = @(1, 5, 15, 30),
+        [int]$Run = 1,
+        [string]$Backend = 'default'
+    )
     $clock = [Diagnostics.Stopwatch]::StartNew()
     foreach ($second in $Seconds) {
         $remaining = [Math]::Max(0L, $second * 1000 - $clock.ElapsedMilliseconds)
         if ($Child.WaitForExit([int]$remaining)) {
-            throw 'The child exited before the residency sample.'
+            throw "Run $Run ($Backend) exited with code $($Child.ExitCode) before the $second s sample."
         }
         $started = $clock.ElapsedMilliseconds
         $row = Get-CimInstance -ClassName Win32_PerfRawData_PerfProc_Process -Filter "IDProcess=$($Child.Id)" -OperationTimeoutSec 5
@@ -50,11 +81,12 @@ function Measure-FerricResidency {
 }
 
 function Measure-FerricWindow {
-    param([int]$Run, [string]$Backend = 'default')
-    $start = [Diagnostics.ProcessStartInfo]::new($binary.FullName)
+    param([int]$Run, [string]$Backend = 'default', $Reference, [switch]$Prewarm)
+    $file = if ($Prewarm) { $candidate } else { $binary }
+    $start = [Diagnostics.ProcessStartInfo]::new($file.FullName)
     $start.UseShellExecute = $false
-    $start.WorkingDirectory = $release
-    if ($BackendProfile) {
+    $start.WorkingDirectory = $file.DirectoryName
+    if ($BackendProfile -or $ImageProfile) {
         $null = $start.Environment.Remove('WGPU_BACKEND')
         $null = $start.Environment.Remove('WARP_USE_DIRECT_COMPOSITION')
         if ($Backend -eq 'dx12-dxgi') {
@@ -79,31 +111,61 @@ function Measure-FerricWindow {
             }
             Start-Sleep -Milliseconds 5
         } while ($true)
-        $watch.Stop()
-        if ($BackendProfile) {
-            $counters = Measure-FerricResidency -Child $child -Seconds 3
+        if ($Interactive -or $PrewarmComparison) {
+            $observations = Measure-FerricFocus $child $watch $Run $Reference
+        }
+        elseif ($BackendProfile -or $ImageProfile) {
+            $watch.Stop()
+            $counters = Measure-FerricResidency -Child $child -Seconds 3 -Run $Run -Backend $Backend
             $child.Refresh()
             $modules = $child.Modules
+            $images = 0L
+            $executable = 0L
+            $drivers = 0L
             $graphics = foreach ($module in $modules) {
+                if ($ImageProfile) {
+                    $resident = [FerricImageResidency]::ResidentBytes($child, $module)
+                    $images += $resident
+                    if ($module.ModuleName -eq 'ferric-app.exe') {
+                        $executable = $resident
+                    }
+                }
                 if ($module.ModuleName -match '^(?:vulkan-1|d3d\d+(?:core|sdklayers)?|d3dcompiler_\d+|dcomp|dxgi|opengl32|libegl|libglesv2|igd\w+|igvk\w+|igc\w*|igxelpicd\w*)\.dll$') {
-                    [pscustomobject]@{
+                    $image = [ordered]@{
                         name = $module.ModuleName.ToLowerInvariant()
                         mapped_bytes = $module.ModuleMemorySize
                     }
+                    if ($ImageProfile) {
+                        $image.resident_bytes = $resident
+                        $drivers += $resident
+                    }
+                    [pscustomobject]$image
                 }
             }
-            $observations = [pscustomobject]@{
+            $profile = [ordered]@{
                 backend = $Backend
                 responsive_window_ms = [Math]::Round($watch.Elapsed.TotalMilliseconds, 3)
                 counters = $counters
                 loaded_module_count = $modules.Count
                 graphics_images = @($graphics | Sort-Object name)
             }
+            if ($ImageProfile) {
+                $child.Refresh()
+                if ($child.HasExited -or $executable -le 0 -or $images -lt $drivers + $executable) {
+                    throw 'Failed to sample loaded images.'
+                }
+                $profile.run = $Run
+                $profile.images_resident_bytes = $images
+                $profile.graphics_resident_bytes = $drivers
+                $profile.executable_resident_bytes = $executable
+            }
+            $observations = [pscustomobject]$profile
         }
         elseif ($Residency) {
             $observations = @(Measure-FerricResidency -Child $child)
         }
         else {
+            $watch.Stop()
             if ($child.WaitForExit(1000)) {
                 throw "Run $Run closed before the working set sample."
             }
@@ -139,13 +201,53 @@ function Measure-FerricWindow {
 }
 
 $digest = (Get-FileHash -LiteralPath $binary.FullName -Algorithm SHA256).Hash
-if ($BackendProfile) {
+if ($PrewarmComparison) {
+    $candidate = Get-FerricRelease -Prewarm
+    $candidateDigest = (Get-FileHash -LiteralPath $candidate.FullName -Algorithm SHA256).Hash
+    if ($candidateDigest -eq $digest) {
+        throw 'A comparison requires two different builds.'
+    }
+    $reference = Measure-FerricWindow -Run 0
+    $other = Measure-FerricWindow -Run 0 -Prewarm
+    if ($reference.geometry -ne $other.geometry -or $reference.initial -ne $other.initial -or
+        $reference.focused -ne $other.focused) {
+        throw 'The two builds must paint the same reference states.'
+    }
+    # Alternate AB and BA to give each build ten first and ten second positions.
+    $samples = @(foreach ($run in 1..20) {
+        $first = $run % 2 -eq 1
+        $trial = [ordered]@{ pair = $run; baseline_first = $first }
+        $order = if ($first) { 'baseline', 'prewarm' } else { 'prewarm', 'baseline' }
+        foreach ($name in $order) {
+            $trial[$name] = Measure-FerricWindow -Run $run -Reference $reference -Prewarm:($name -eq 'prewarm')
+        }
+        [pscustomobject]$trial
+    })
+    if ($candidateDigest -ne (Get-FileHash -LiteralPath $candidate.FullName -Algorithm SHA256).Hash) {
+        throw 'The comparison build changed during measurement.'
+    }
+}
+elseif ($BackendProfile) {
     $samples = @(foreach ($name in 'default', 'dx12', 'vulkan', 'gl', 'dx12-dxgi') {
         Measure-FerricWindow -Run 1 -Backend $name
     })
 }
+elseif ($ImageProfile) {
+    # Each mask occurs first, second and third twice across all six orders.
+    $run = 0
+    $samples = @(foreach ($order in '012','120','201','210','102','021') {
+        foreach ($index in $order.ToCharArray()) {
+            $name = @('default', 'dx12,gl', 'gl')[[int][string]$index]
+            Measure-FerricWindow -Run (++$run) -Backend $name
+        }
+    })
+}
 elseif ($Residency) {
     $samples = @(Measure-FerricWindow -Run 1)
+}
+elseif ($Interactive) {
+    $reference = Measure-FerricWindow -Run 0
+    $samples = @(foreach ($run in 1..20) { Measure-FerricWindow -Run $run -Reference $reference })
 }
 else {
     $null = Measure-FerricWindow -Run 0
@@ -154,12 +256,38 @@ else {
 if ($digest -ne (Get-FileHash -LiteralPath $binary.FullName -Algorithm SHA256).Hash) {
     throw 'The executable changed during measurement.'
 }
-if ($Residency -or $BackendProfile) {
+if ($PrewarmComparison) {
+    [ordered]@{
+        baseline_sha256 = $digest.ToLowerInvariant()
+        prewarm_sha256 = $candidateDigest.ToLowerInvariant()
+        client_geometry_px_at_dpi = $reference.geometry
+        comparison = @(Compare-FerricFocus $samples)
+        samples = $samples
+    } | ConvertTo-Json -Depth 5
+    return
+}
+if ($Residency -or $BackendProfile -or $ImageProfile) {
     [ordered]@{sha256 = $digest.ToLowerInvariant(); samples = $samples} | ConvertTo-Json -Depth 6
     return
 }
 # Nearest ranks for 20 observations are 10 and 19 (zero-based indices 9, 18).
 $times = @($samples.responsive_window_ms | Sort-Object)
+if ($Interactive) {
+    $painted = @($samples.initial_client_ms | Sort-Object)
+    $focused = @($samples.focused_client_ms | Sort-Object)
+    [ordered]@{
+        sha256 = $digest.ToLowerInvariant()
+        client_geometry_px_at_dpi = $reference.geometry
+        warm_window_p50_ms = $times[9]
+        warm_window_p95_ms = $times[18]
+        warm_initial_client_p50_ms = $painted[9]
+        warm_initial_client_p95_ms = $painted[18]
+        warm_focused_client_p50_ms = $focused[9]
+        warm_focused_client_p95_ms = $focused[18]
+        samples = $samples
+    } | ConvertTo-Json -Depth 3
+    return
+}
 $memory = @($samples.working_set_bytes | Sort-Object)
 [ordered]@{
     sha256 = $digest.ToLowerInvariant()

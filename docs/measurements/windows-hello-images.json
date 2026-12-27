@@ -1,0 +1,1223 @@
+{
+  "sha256": "7d2e64c674f80b9645bd5a1cf7dde6eec04a435179812435abb8b1fdee18ea03",
+  "samples": [
+    {
+      "backend": "default",
+      "responsive_window_ms": 172.721,
+      "counters": {
+        "target_second": 3,
+        "query_start_ms": 3019,
+        "query_end_ms": 7333,
+        "working_set_bytes": 134328320,
+        "private_resident_bytes": 58257408,
+        "nonprivate_resident_bytes": 76070912,
+        "peak_working_set_bytes": 150626304,
+        "private_commit_bytes": 85663744
+      },
+      "loaded_module_count": 65,
+      "graphics_images": [
+        {
+          "name": "d3d12.dll",
+          "mapped_bytes": 143360,
+          "resident_bytes": 110592
+        },
+        {
+          "name": "d3d12core.dll",
+          "mapped_bytes": 3469312,
+          "resident_bytes": 1150976
+        },
+        {
+          "name": "d3dcompiler_47.dll",
+          "mapped_bytes": 4714496,
+          "resident_bytes": 425984
+        },
+        {
+          "name": "dxgi.dll",
+          "mapped_bytes": 1318912,
+          "resident_bytes": 532480
+        },
+        {
+          "name": "igc64.dll",
+          "mapped_bytes": 72744960,
+          "resident_bytes": 12804096
+        },
+        {
+          "name": "igd12dxva64.dll",
+          "mapped_bytes": 57364480,
+          "resident_bytes": 1847296
+        },
+        {
+          "name": "igdgmm64.dll",
+          "mapped_bytes": 4280320,
+          "resident_bytes": 1277952
+        },
+        {
+          "name": "igdml64.dll",
+          "mapped_bytes": 1277952,
+          "resident_bytes": 208896
+        },
+        {
+          "name": "igvk64.dll",
+          "mapped_bytes": 17850368,
+          "resident_bytes": 4730880
+        },
+        {
+          "name": "igxelpicd64.dll",
+          "mapped_bytes": 17444864,
+          "resident_bytes": 7000064
+        },
+        {
+          "name": "opengl32.dll",
+          "mapped_bytes": 1097728,
+          "resident_bytes": 376832
+        },
+        {
+          "name": "vulkan-1.dll",
+          "mapped_bytes": 1630208,
+          "resident_bytes": 696320
+        }
+      ],
+      "run": 1,
+      "images_resident_bytes": 54575104,
+      "graphics_resident_bytes": 31162368,
+      "executable_resident_bytes": 5148672
+    },
+    {
+      "backend": "dx12,gl",
+      "responsive_window_ms": 177.939,
+      "counters": {
+        "target_second": 3,
+        "query_start_ms": 3009,
+        "query_end_ms": 3195,
+        "working_set_bytes": 140800000,
+        "private_resident_bytes": 69332992,
+        "nonprivate_resident_bytes": 71467008,
+        "peak_working_set_bytes": 140800000,
+        "private_commit_bytes": 99753984
+      },
+      "loaded_module_count": 63,
+      "graphics_images": [
+        {
+          "name": "d3d12.dll",
+          "mapped_bytes": 143360,
+          "resident_bytes": 110592
+        },
+        {
+          "name": "d3d12core.dll",
+          "mapped_bytes": 3469312,
+          "resident_bytes": 1150976
+        },
+        {
+          "name": "d3dcompiler_47.dll",
+          "mapped_bytes": 4714496,
+          "resident_bytes": 425984
+        },
+        {
+          "name": "dxgi.dll",
+          "mapped_bytes": 1318912,
+          "resident_bytes": 532480
+        },
+        {
+          "name": "igc64.dll",
+          "mapped_bytes": 72744960,
+          "resident_bytes": 12804096
+        },
+        {
+          "name": "igd12dxva64.dll",
+          "mapped_bytes": 57364480,
+          "resident_bytes": 1847296
+        },
+        {
+          "name": "igdgmm64.dll",
+          "mapped_bytes": 4280320,
+          "resident_bytes": 1282048
+        },
+        {
+          "name": "igdml64.dll",
+          "mapped_bytes": 1277952,
+          "resident_bytes": 208896
+        },
+        {
+          "name": "igxelpicd64.dll",
+          "mapped_bytes": 17444864,
+          "resident_bytes": 7000064
+        },
+        {
+          "name": "opengl32.dll",
+          "mapped_bytes": 1097728,
+          "resident_bytes": 376832
+        }
+      ],
+      "run": 2,
+      "images_resident_bytes": 48992256,
+      "graphics_resident_bytes": 25739264,
+      "executable_resident_bytes": 5038080
+    },
+    {
+      "backend": "gl",
+      "responsive_window_ms": 103.829,
+      "counters": {
+        "target_second": 3,
+        "query_start_ms": 3008,
+        "query_end_ms": 3212,
+        "working_set_bytes": 131751936,
+        "private_resident_bytes": 68440064,
+        "nonprivate_resident_bytes": 63311872,
+        "peak_working_set_bytes": 131751936,
+        "private_commit_bytes": 89899008
+      },
+      "loaded_module_count": 53,
+      "graphics_images": [
+        {
+          "name": "dxgi.dll",
+          "mapped_bytes": 1318912,
+          "resident_bytes": 507904
+        },
+        {
+          "name": "igc64.dll",
+          "mapped_bytes": 72744960,
+          "resident_bytes": 9973760
+        },
+        {
+          "name": "igdgmm64.dll",
+          "mapped_bytes": 4280320,
+          "resident_bytes": 1249280
+        },
+        {
+          "name": "igdml64.dll",
+          "mapped_bytes": 1277952,
+          "resident_bytes": 208896
+        },
+        {
+          "name": "igxelpicd64.dll",
+          "mapped_bytes": 17444864,
+          "resident_bytes": 7069696
+        },
+        {
+          "name": "opengl32.dll",
+          "mapped_bytes": 1097728,
+          "resident_bytes": 409600
+        }
+      ],
+      "run": 3,
+      "images_resident_bytes": 40419328,
+      "graphics_resident_bytes": 19419136,
+      "executable_resident_bytes": 4849664
+    },
+    {
+      "backend": "dx12,gl",
+      "responsive_window_ms": 130.31,
+      "counters": {
+        "target_second": 3,
+        "query_start_ms": 3005,
+        "query_end_ms": 3209,
+        "working_set_bytes": 140578816,
+        "private_resident_bytes": 69111808,
+        "nonprivate_resident_bytes": 71467008,
+        "peak_working_set_bytes": 140578816,
+        "private_commit_bytes": 99192832
+      },
+      "loaded_module_count": 63,
+      "graphics_images": [
+        {
+          "name": "d3d12.dll",
+          "mapped_bytes": 143360,
+          "resident_bytes": 110592
+        },
+        {
+          "name": "d3d12core.dll",
+          "mapped_bytes": 3469312,
+          "resident_bytes": 1150976
+        },
+        {
+          "name": "d3dcompiler_47.dll",
+          "mapped_bytes": 4714496,
+          "resident_bytes": 425984
+        },
+        {
+          "name": "dxgi.dll",
+          "mapped_bytes": 1318912,
+          "resident_bytes": 532480
+        },
+        {
+          "name": "igc64.dll",
+          "mapped_bytes": 72744960,
+          "resident_bytes": 12804096
+        },
+        {
+          "name": "igd12dxva64.dll",
+          "mapped_bytes": 57364480,
+          "resident_bytes": 1847296
+        },
+        {
+          "name": "igdgmm64.dll",
+          "mapped_bytes": 4280320,
+          "resident_bytes": 1277952
+        },
+        {
+          "name": "igdml64.dll",
+          "mapped_bytes": 1277952,
+          "resident_bytes": 208896
+        },
+        {
+          "name": "igxelpicd64.dll",
+          "mapped_bytes": 17444864,
+          "resident_bytes": 7000064
+        },
+        {
+          "name": "opengl32.dll",
+          "mapped_bytes": 1097728,
+          "resident_bytes": 376832
+        }
+      ],
+      "run": 4,
+      "images_resident_bytes": 48988160,
+      "graphics_resident_bytes": 25735168,
+      "executable_resident_bytes": 5038080
+    },
+    {
+      "backend": "gl",
+      "responsive_window_ms": 131.263,
+      "counters": {
+        "target_second": 3,
+        "query_start_ms": 3002,
+        "query_end_ms": 3224,
+        "working_set_bytes": 131846144,
+        "private_resident_bytes": 68534272,
+        "nonprivate_resident_bytes": 63311872,
+        "peak_working_set_bytes": 131846144,
+        "private_commit_bytes": 90107904
+      },
+      "loaded_module_count": 53,
+      "graphics_images": [
+        {
+          "name": "dxgi.dll",
+          "mapped_bytes": 1318912,
+          "resident_bytes": 507904
+        },
+        {
+          "name": "igc64.dll",
+          "mapped_bytes": 72744960,
+          "resident_bytes": 9973760
+        },
+        {
+          "name": "igdgmm64.dll",
+          "mapped_bytes": 4280320,
+          "resident_bytes": 1253376
+        },
+        {
+          "name": "igdml64.dll",
+          "mapped_bytes": 1277952,
+          "resident_bytes": 208896
+        },
+        {
+          "name": "igxelpicd64.dll",
+          "mapped_bytes": 17444864,
+          "resident_bytes": 7069696
+        },
+        {
+          "name": "opengl32.dll",
+          "mapped_bytes": 1097728,
+          "resident_bytes": 409600
+        }
+      ],
+      "run": 5,
+      "images_resident_bytes": 40423424,
+      "graphics_resident_bytes": 19423232,
+      "executable_resident_bytes": 4849664
+    },
+    {
+      "backend": "default",
+      "responsive_window_ms": 182.332,
+      "counters": {
+        "target_second": 3,
+        "query_start_ms": 3006,
+        "query_end_ms": 3212,
+        "working_set_bytes": 150257664,
+        "private_resident_bytes": 74194944,
+        "nonprivate_resident_bytes": 76062720,
+        "peak_working_set_bytes": 150257664,
+        "private_commit_bytes": 104333312
+      },
+      "loaded_module_count": 65,
+      "graphics_images": [
+        {
+          "name": "d3d12.dll",
+          "mapped_bytes": 143360,
+          "resident_bytes": 110592
+        },
+        {
+          "name": "d3d12core.dll",
+          "mapped_bytes": 3469312,
+          "resident_bytes": 1150976
+        },
+        {
+          "name": "d3dcompiler_47.dll",
+          "mapped_bytes": 4714496,
+          "resident_bytes": 425984
+        },
+        {
+          "name": "dxgi.dll",
+          "mapped_bytes": 1318912,
+          "resident_bytes": 532480
+        },
+        {
+          "name": "igc64.dll",
+          "mapped_bytes": 72744960,
+          "resident_bytes": 12804096
+        },
+        {
+          "name": "igd12dxva64.dll",
+          "mapped_bytes": 57364480,
+          "resident_bytes": 1847296
+        },
+        {
+          "name": "igdgmm64.dll",
+          "mapped_bytes": 4280320,
+          "resident_bytes": 1277952
+        },
+        {
+          "name": "igdml64.dll",
+          "mapped_bytes": 1277952,
+          "resident_bytes": 208896
+        },
+        {
+          "name": "igvk64.dll",
+          "mapped_bytes": 17850368,
+          "resident_bytes": 4730880
+        },
+        {
+          "name": "igxelpicd64.dll",
+          "mapped_bytes": 17444864,
+          "resident_bytes": 7000064
+        },
+        {
+          "name": "opengl32.dll",
+          "mapped_bytes": 1097728,
+          "resident_bytes": 376832
+        },
+        {
+          "name": "vulkan-1.dll",
+          "mapped_bytes": 1630208,
+          "resident_bytes": 696320
+        }
+      ],
+      "run": 6,
+      "images_resident_bytes": 54575104,
+      "graphics_resident_bytes": 31162368,
+      "executable_resident_bytes": 5148672
+    },
+    {
+      "backend": "gl",
+      "responsive_window_ms": 94.866,
+      "counters": {
+        "target_second": 3,
+        "query_start_ms": 3000,
+        "query_end_ms": 3202,
+        "working_set_bytes": 131297280,
+        "private_resident_bytes": 67977216,
+        "nonprivate_resident_bytes": 63320064,
+        "peak_working_set_bytes": 131297280,
+        "private_commit_bytes": 89239552
+      },
+      "loaded_module_count": 53,
+      "graphics_images": [
+        {
+          "name": "dxgi.dll",
+          "mapped_bytes": 1318912,
+          "resident_bytes": 507904
+        },
+        {
+          "name": "igc64.dll",
+          "mapped_bytes": 72744960,
+          "resident_bytes": 9973760
+        },
+        {
+          "name": "igdgmm64.dll",
+          "mapped_bytes": 4280320,
+          "resident_bytes": 1253376
+        },
+        {
+          "name": "igdml64.dll",
+          "mapped_bytes": 1277952,
+          "resident_bytes": 208896
+        },
+        {
+          "name": "igxelpicd64.dll",
+          "mapped_bytes": 17444864,
+          "resident_bytes": 7069696
+        },
+        {
+          "name": "opengl32.dll",
+          "mapped_bytes": 1097728,
+          "resident_bytes": 409600
+        }
+      ],
+      "run": 7,
+      "images_resident_bytes": 40423424,
+      "graphics_resident_bytes": 19423232,
+      "executable_resident_bytes": 4849664
+    },
+    {
+      "backend": "default",
+      "responsive_window_ms": 147.378,
+      "counters": {
+        "target_second": 3,
+        "query_start_ms": 3003,
+        "query_end_ms": 3206,
+        "working_set_bytes": 150212608,
+        "private_resident_bytes": 74145792,
+        "nonprivate_resident_bytes": 76066816,
+        "peak_working_set_bytes": 150212608,
+        "private_commit_bytes": 104546304
+      },
+      "loaded_module_count": 65,
+      "graphics_images": [
+        {
+          "name": "d3d12.dll",
+          "mapped_bytes": 143360,
+          "resident_bytes": 110592
+        },
+        {
+          "name": "d3d12core.dll",
+          "mapped_bytes": 3469312,
+          "resident_bytes": 1150976
+        },
+        {
+          "name": "d3dcompiler_47.dll",
+          "mapped_bytes": 4714496,
+          "resident_bytes": 425984
+        },
+        {
+          "name": "dxgi.dll",
+          "mapped_bytes": 1318912,
+          "resident_bytes": 532480
+        },
+        {
+          "name": "igc64.dll",
+          "mapped_bytes": 72744960,
+          "resident_bytes": 12804096
+        },
+        {
+          "name": "igd12dxva64.dll",
+          "mapped_bytes": 57364480,
+          "resident_bytes": 1847296
+        },
+        {
+          "name": "igdgmm64.dll",
+          "mapped_bytes": 4280320,
+          "resident_bytes": 1277952
+        },
+        {
+          "name": "igdml64.dll",
+          "mapped_bytes": 1277952,
+          "resident_bytes": 208896
+        },
+        {
+          "name": "igvk64.dll",
+          "mapped_bytes": 17850368,
+          "resident_bytes": 4730880
+        },
+        {
+          "name": "igxelpicd64.dll",
+          "mapped_bytes": 17444864,
+          "resident_bytes": 7000064
+        },
+        {
+          "name": "opengl32.dll",
+          "mapped_bytes": 1097728,
+          "resident_bytes": 376832
+        },
+        {
+          "name": "vulkan-1.dll",
+          "mapped_bytes": 1630208,
+          "resident_bytes": 696320
+        }
+      ],
+      "run": 8,
+      "images_resident_bytes": 54575104,
+      "graphics_resident_bytes": 31162368,
+      "executable_resident_bytes": 5148672
+    },
+    {
+      "backend": "dx12,gl",
+      "responsive_window_ms": 162.738,
+      "counters": {
+        "target_second": 3,
+        "query_start_ms": 3010,
+        "query_end_ms": 3204,
+        "working_set_bytes": 140763136,
+        "private_resident_bytes": 69308416,
+        "nonprivate_resident_bytes": 71454720,
+        "peak_working_set_bytes": 140763136,
+        "private_commit_bytes": 99241984
+      },
+      "loaded_module_count": 63,
+      "graphics_images": [
+        {
+          "name": "d3d12.dll",
+          "mapped_bytes": 143360,
+          "resident_bytes": 110592
+        },
+        {
+          "name": "d3d12core.dll",
+          "mapped_bytes": 3469312,
+          "resident_bytes": 1150976
+        },
+        {
+          "name": "d3dcompiler_47.dll",
+          "mapped_bytes": 4714496,
+          "resident_bytes": 425984
+        },
+        {
+          "name": "dxgi.dll",
+          "mapped_bytes": 1318912,
+          "resident_bytes": 532480
+        },
+        {
+          "name": "igc64.dll",
+          "mapped_bytes": 72744960,
+          "resident_bytes": 12804096
+        },
+        {
+          "name": "igd12dxva64.dll",
+          "mapped_bytes": 57364480,
+          "resident_bytes": 1847296
+        },
+        {
+          "name": "igdgmm64.dll",
+          "mapped_bytes": 4280320,
+          "resident_bytes": 1277952
+        },
+        {
+          "name": "igdml64.dll",
+          "mapped_bytes": 1277952,
+          "resident_bytes": 208896
+        },
+        {
+          "name": "igxelpicd64.dll",
+          "mapped_bytes": 17444864,
+          "resident_bytes": 7000064
+        },
+        {
+          "name": "opengl32.dll",
+          "mapped_bytes": 1097728,
+          "resident_bytes": 376832
+        }
+      ],
+      "run": 9,
+      "images_resident_bytes": 48988160,
+      "graphics_resident_bytes": 25735168,
+      "executable_resident_bytes": 5038080
+    },
+    {
+      "backend": "gl",
+      "responsive_window_ms": 94.793,
+      "counters": {
+        "target_second": 3,
+        "query_start_ms": 3013,
+        "query_end_ms": 3218,
+        "working_set_bytes": 131727360,
+        "private_resident_bytes": 68415488,
+        "nonprivate_resident_bytes": 63311872,
+        "peak_working_set_bytes": 131727360,
+        "private_commit_bytes": 89419776
+      },
+      "loaded_module_count": 53,
+      "graphics_images": [
+        {
+          "name": "dxgi.dll",
+          "mapped_bytes": 1318912,
+          "resident_bytes": 507904
+        },
+        {
+          "name": "igc64.dll",
+          "mapped_bytes": 72744960,
+          "resident_bytes": 9973760
+        },
+        {
+          "name": "igdgmm64.dll",
+          "mapped_bytes": 4280320,
+          "resident_bytes": 1253376
+        },
+        {
+          "name": "igdml64.dll",
+          "mapped_bytes": 1277952,
+          "resident_bytes": 208896
+        },
+        {
+          "name": "igxelpicd64.dll",
+          "mapped_bytes": 17444864,
+          "resident_bytes": 7069696
+        },
+        {
+          "name": "opengl32.dll",
+          "mapped_bytes": 1097728,
+          "resident_bytes": 409600
+        }
+      ],
+      "run": 10,
+      "images_resident_bytes": 40423424,
+      "graphics_resident_bytes": 19423232,
+      "executable_resident_bytes": 4849664
+    },
+    {
+      "backend": "dx12,gl",
+      "responsive_window_ms": 62.867,
+      "counters": {
+        "target_second": 3,
+        "query_start_ms": 3001,
+        "query_end_ms": 3231,
+        "working_set_bytes": 142999552,
+        "private_resident_bytes": 69337088,
+        "nonprivate_resident_bytes": 73662464,
+        "peak_working_set_bytes": 142999552,
+        "private_commit_bytes": 99434496
+      },
+      "loaded_module_count": 67,
+      "graphics_images": [
+        {
+          "name": "d3d12.dll",
+          "mapped_bytes": 143360,
+          "resident_bytes": 110592
+        },
+        {
+          "name": "d3d12core.dll",
+          "mapped_bytes": 3469312,
+          "resident_bytes": 1150976
+        },
+        {
+          "name": "d3dcompiler_47.dll",
+          "mapped_bytes": 4714496,
+          "resident_bytes": 425984
+        },
+        {
+          "name": "dxgi.dll",
+          "mapped_bytes": 1318912,
+          "resident_bytes": 532480
+        },
+        {
+          "name": "igc64.dll",
+          "mapped_bytes": 72744960,
+          "resident_bytes": 12804096
+        },
+        {
+          "name": "igd12dxva64.dll",
+          "mapped_bytes": 57364480,
+          "resident_bytes": 1847296
+        },
+        {
+          "name": "igdgmm64.dll",
+          "mapped_bytes": 4280320,
+          "resident_bytes": 1277952
+        },
+        {
+          "name": "igdml64.dll",
+          "mapped_bytes": 1277952,
+          "resident_bytes": 208896
+        },
+        {
+          "name": "igxelpicd64.dll",
+          "mapped_bytes": 17444864,
+          "resident_bytes": 7000064
+        },
+        {
+          "name": "opengl32.dll",
+          "mapped_bytes": 1097728,
+          "resident_bytes": 376832
+        }
+      ],
+      "run": 11,
+      "images_resident_bytes": 51224576,
+      "graphics_resident_bytes": 25735168,
+      "executable_resident_bytes": 5095424
+    },
+    {
+      "backend": "default",
+      "responsive_window_ms": 66.559,
+      "counters": {
+        "target_second": 3,
+        "query_start_ms": 3001,
+        "query_end_ms": 3189,
+        "working_set_bytes": 153067520,
+        "private_resident_bytes": 74940416,
+        "nonprivate_resident_bytes": 78127104,
+        "peak_working_set_bytes": 153067520,
+        "private_commit_bytes": 105222144
+      },
+      "loaded_module_count": 69,
+      "graphics_images": [
+        {
+          "name": "d3d12.dll",
+          "mapped_bytes": 143360,
+          "resident_bytes": 110592
+        },
+        {
+          "name": "d3d12core.dll",
+          "mapped_bytes": 3469312,
+          "resident_bytes": 1150976
+        },
+        {
+          "name": "d3dcompiler_47.dll",
+          "mapped_bytes": 4714496,
+          "resident_bytes": 425984
+        },
+        {
+          "name": "dxgi.dll",
+          "mapped_bytes": 1318912,
+          "resident_bytes": 532480
+        },
+        {
+          "name": "igc64.dll",
+          "mapped_bytes": 72744960,
+          "resident_bytes": 12804096
+        },
+        {
+          "name": "igd12dxva64.dll",
+          "mapped_bytes": 57364480,
+          "resident_bytes": 1847296
+        },
+        {
+          "name": "igdgmm64.dll",
+          "mapped_bytes": 4280320,
+          "resident_bytes": 1277952
+        },
+        {
+          "name": "igdml64.dll",
+          "mapped_bytes": 1277952,
+          "resident_bytes": 208896
+        },
+        {
+          "name": "igvk64.dll",
+          "mapped_bytes": 17850368,
+          "resident_bytes": 4730880
+        },
+        {
+          "name": "igxelpicd64.dll",
+          "mapped_bytes": 17444864,
+          "resident_bytes": 7000064
+        },
+        {
+          "name": "opengl32.dll",
+          "mapped_bytes": 1097728,
+          "resident_bytes": 376832
+        },
+        {
+          "name": "vulkan-1.dll",
+          "mapped_bytes": 1630208,
+          "resident_bytes": 696320
+        }
+      ],
+      "run": 12,
+      "images_resident_bytes": 56676352,
+      "graphics_resident_bytes": 31162368,
+      "executable_resident_bytes": 5156864
+    },
+    {
+      "backend": "dx12,gl",
+      "responsive_window_ms": 51.018,
+      "counters": {
+        "target_second": 3,
+        "query_start_ms": 3007,
+        "query_end_ms": 3218,
+        "working_set_bytes": 142974976,
+        "private_resident_bytes": 69451776,
+        "nonprivate_resident_bytes": 73523200,
+        "peak_working_set_bytes": 142974976,
+        "private_commit_bytes": 99872768
+      },
+      "loaded_module_count": 67,
+      "graphics_images": [
+        {
+          "name": "d3d12.dll",
+          "mapped_bytes": 143360,
+          "resident_bytes": 110592
+        },
+        {
+          "name": "d3d12core.dll",
+          "mapped_bytes": 3469312,
+          "resident_bytes": 1150976
+        },
+        {
+          "name": "d3dcompiler_47.dll",
+          "mapped_bytes": 4714496,
+          "resident_bytes": 425984
+        },
+        {
+          "name": "dxgi.dll",
+          "mapped_bytes": 1318912,
+          "resident_bytes": 532480
+        },
+        {
+          "name": "igc64.dll",
+          "mapped_bytes": 72744960,
+          "resident_bytes": 12804096
+        },
+        {
+          "name": "igd12dxva64.dll",
+          "mapped_bytes": 57364480,
+          "resident_bytes": 1847296
+        },
+        {
+          "name": "igdgmm64.dll",
+          "mapped_bytes": 4280320,
+          "resident_bytes": 1277952
+        },
+        {
+          "name": "igdml64.dll",
+          "mapped_bytes": 1277952,
+          "resident_bytes": 208896
+        },
+        {
+          "name": "igxelpicd64.dll",
+          "mapped_bytes": 17444864,
+          "resident_bytes": 7000064
+        },
+        {
+          "name": "opengl32.dll",
+          "mapped_bytes": 1097728,
+          "resident_bytes": 376832
+        }
+      ],
+      "run": 13,
+      "images_resident_bytes": 51085312,
+      "graphics_resident_bytes": 25735168,
+      "executable_resident_bytes": 5046272
+    },
+    {
+      "backend": "default",
+      "responsive_window_ms": 70.513,
+      "counters": {
+        "target_second": 3,
+        "query_start_ms": 3012,
+        "query_end_ms": 3217,
+        "working_set_bytes": 152129536,
+        "private_resident_bytes": 74018816,
+        "nonprivate_resident_bytes": 78110720,
+        "peak_working_set_bytes": 152129536,
+        "private_commit_bytes": 104284160
+      },
+      "loaded_module_count": 69,
+      "graphics_images": [
+        {
+          "name": "d3d12.dll",
+          "mapped_bytes": 143360,
+          "resident_bytes": 110592
+        },
+        {
+          "name": "d3d12core.dll",
+          "mapped_bytes": 3469312,
+          "resident_bytes": 1150976
+        },
+        {
+          "name": "d3dcompiler_47.dll",
+          "mapped_bytes": 4714496,
+          "resident_bytes": 425984
+        },
+        {
+          "name": "dxgi.dll",
+          "mapped_bytes": 1318912,
+          "resident_bytes": 532480
+        },
+        {
+          "name": "igc64.dll",
+          "mapped_bytes": 72744960,
+          "resident_bytes": 12804096
+        },
+        {
+          "name": "igd12dxva64.dll",
+          "mapped_bytes": 57364480,
+          "resident_bytes": 1847296
+        },
+        {
+          "name": "igdgmm64.dll",
+          "mapped_bytes": 4280320,
+          "resident_bytes": 1282048
+        },
+        {
+          "name": "igdml64.dll",
+          "mapped_bytes": 1277952,
+          "resident_bytes": 208896
+        },
+        {
+          "name": "igvk64.dll",
+          "mapped_bytes": 17850368,
+          "resident_bytes": 4730880
+        },
+        {
+          "name": "igxelpicd64.dll",
+          "mapped_bytes": 17444864,
+          "resident_bytes": 7000064
+        },
+        {
+          "name": "opengl32.dll",
+          "mapped_bytes": 1097728,
+          "resident_bytes": 376832
+        },
+        {
+          "name": "vulkan-1.dll",
+          "mapped_bytes": 1630208,
+          "resident_bytes": 696320
+        }
+      ],
+      "run": 14,
+      "images_resident_bytes": 56676352,
+      "graphics_resident_bytes": 31166464,
+      "executable_resident_bytes": 5156864
+    },
+    {
+      "backend": "gl",
+      "responsive_window_ms": 53.37,
+      "counters": {
+        "target_second": 3,
+        "query_start_ms": 3011,
+        "query_end_ms": 3245,
+        "working_set_bytes": 134238208,
+        "private_resident_bytes": 68730880,
+        "nonprivate_resident_bytes": 65507328,
+        "peak_working_set_bytes": 134238208,
+        "private_commit_bytes": 90456064
+      },
+      "loaded_module_count": 57,
+      "graphics_images": [
+        {
+          "name": "dxgi.dll",
+          "mapped_bytes": 1318912,
+          "resident_bytes": 507904
+        },
+        {
+          "name": "igc64.dll",
+          "mapped_bytes": 72744960,
+          "resident_bytes": 9973760
+        },
+        {
+          "name": "igdgmm64.dll",
+          "mapped_bytes": 4280320,
+          "resident_bytes": 1249280
+        },
+        {
+          "name": "igdml64.dll",
+          "mapped_bytes": 1277952,
+          "resident_bytes": 208896
+        },
+        {
+          "name": "igxelpicd64.dll",
+          "mapped_bytes": 17444864,
+          "resident_bytes": 7069696
+        },
+        {
+          "name": "opengl32.dll",
+          "mapped_bytes": 1097728,
+          "resident_bytes": 409600
+        }
+      ],
+      "run": 15,
+      "images_resident_bytes": 42647552,
+      "graphics_resident_bytes": 19419136,
+      "executable_resident_bytes": 4894720
+    },
+    {
+      "backend": "default",
+      "responsive_window_ms": 217.393,
+      "counters": {
+        "target_second": 3,
+        "query_start_ms": 3002,
+        "query_end_ms": 3207,
+        "working_set_bytes": 150892544,
+        "private_resident_bytes": 74801152,
+        "nonprivate_resident_bytes": 76091392,
+        "peak_working_set_bytes": 150892544,
+        "private_commit_bytes": 105156608
+      },
+      "loaded_module_count": 65,
+      "graphics_images": [
+        {
+          "name": "d3d12.dll",
+          "mapped_bytes": 143360,
+          "resident_bytes": 110592
+        },
+        {
+          "name": "d3d12core.dll",
+          "mapped_bytes": 3469312,
+          "resident_bytes": 1150976
+        },
+        {
+          "name": "d3dcompiler_47.dll",
+          "mapped_bytes": 4714496,
+          "resident_bytes": 425984
+        },
+        {
+          "name": "dxgi.dll",
+          "mapped_bytes": 1318912,
+          "resident_bytes": 532480
+        },
+        {
+          "name": "igc64.dll",
+          "mapped_bytes": 72744960,
+          "resident_bytes": 12804096
+        },
+        {
+          "name": "igd12dxva64.dll",
+          "mapped_bytes": 57364480,
+          "resident_bytes": 1847296
+        },
+        {
+          "name": "igdgmm64.dll",
+          "mapped_bytes": 4280320,
+          "resident_bytes": 1277952
+        },
+        {
+          "name": "igdml64.dll",
+          "mapped_bytes": 1277952,
+          "resident_bytes": 208896
+        },
+        {
+          "name": "igvk64.dll",
+          "mapped_bytes": 17850368,
+          "resident_bytes": 4730880
+        },
+        {
+          "name": "igxelpicd64.dll",
+          "mapped_bytes": 17444864,
+          "resident_bytes": 7000064
+        },
+        {
+          "name": "opengl32.dll",
+          "mapped_bytes": 1097728,
+          "resident_bytes": 376832
+        },
+        {
+          "name": "vulkan-1.dll",
+          "mapped_bytes": 1630208,
+          "resident_bytes": 696320
+        }
+      ],
+      "run": 16,
+      "images_resident_bytes": 54575104,
+      "graphics_resident_bytes": 31162368,
+      "executable_resident_bytes": 5148672
+    },
+    {
+      "backend": "gl",
+      "responsive_window_ms": 100.568,
+      "counters": {
+        "target_second": 3,
+        "query_start_ms": 3009,
+        "query_end_ms": 3224,
+        "working_set_bytes": 131276800,
+        "private_resident_bytes": 67952640,
+        "nonprivate_resident_bytes": 63324160,
+        "peak_working_set_bytes": 131276800,
+        "private_commit_bytes": 89407488
+      },
+      "loaded_module_count": 53,
+      "graphics_images": [
+        {
+          "name": "dxgi.dll",
+          "mapped_bytes": 1318912,
+          "resident_bytes": 507904
+        },
+        {
+          "name": "igc64.dll",
+          "mapped_bytes": 72744960,
+          "resident_bytes": 9973760
+        },
+        {
+          "name": "igdgmm64.dll",
+          "mapped_bytes": 4280320,
+          "resident_bytes": 1253376
+        },
+        {
+          "name": "igdml64.dll",
+          "mapped_bytes": 1277952,
+          "resident_bytes": 208896
+        },
+        {
+          "name": "igxelpicd64.dll",
+          "mapped_bytes": 17444864,
+          "resident_bytes": 7069696
+        },
+        {
+          "name": "opengl32.dll",
+          "mapped_bytes": 1097728,
+          "resident_bytes": 409600
+        }
+      ],
+      "run": 17,
+      "images_resident_bytes": 40423424,
+      "graphics_resident_bytes": 19423232,
+      "executable_resident_bytes": 4849664
+    },
+    {
+      "backend": "dx12,gl",
+      "responsive_window_ms": 153.782,
+      "counters": {
+        "target_second": 3,
+        "query_start_ms": 3008,
+        "query_end_ms": 3220,
+        "working_set_bytes": 140550144,
+        "private_resident_bytes": 69062656,
+        "nonprivate_resident_bytes": 71487488,
+        "peak_working_set_bytes": 140550144,
+        "private_commit_bytes": 99577856
+      },
+      "loaded_module_count": 63,
+      "graphics_images": [
+        {
+          "name": "d3d12.dll",
+          "mapped_bytes": 143360,
+          "resident_bytes": 110592
+        },
+        {
+          "name": "d3d12core.dll",
+          "mapped_bytes": 3469312,
+          "resident_bytes": 1150976
+        },
+        {
+          "name": "d3dcompiler_47.dll",
+          "mapped_bytes": 4714496,
+          "resident_bytes": 425984
+        },
+        {
+          "name": "dxgi.dll",
+          "mapped_bytes": 1318912,
+          "resident_bytes": 532480
+        },
+        {
+          "name": "igc64.dll",
+          "mapped_bytes": 72744960,
+          "resident_bytes": 12804096
+        },
+        {
+          "name": "igd12dxva64.dll",
+          "mapped_bytes": 57364480,
+          "resident_bytes": 1847296
+        },
+        {
+          "name": "igdgmm64.dll",
+          "mapped_bytes": 4280320,
+          "resident_bytes": 1277952
+        },
+        {
+          "name": "igdml64.dll",
+          "mapped_bytes": 1277952,
+          "resident_bytes": 208896
+        },
+        {
+          "name": "igxelpicd64.dll",
+          "mapped_bytes": 17444864,
+          "resident_bytes": 7000064
+        },
+        {
+          "name": "opengl32.dll",
+          "mapped_bytes": 1097728,
+          "resident_bytes": 376832
+        }
+      ],
+      "run": 18,
+      "images_resident_bytes": 48988160,
+      "graphics_resident_bytes": 25735168,
+      "executable_resident_bytes": 5038080
+    }
+  ]
+}
