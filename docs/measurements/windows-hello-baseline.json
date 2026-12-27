@@ -1,0 +1,109 @@
+{
+  "sha256": "7d2e64c674f80b9645bd5a1cf7dde6eec04a435179812435abb8b1fdee18ea03",
+  "warm_window_p50_ms": 241.186,
+  "warm_window_p95_ms": 320.361,
+  "working_set_p50_bytes": 150716416,
+  "working_set_p95_bytes": 152883200,
+  "samples": [
+    {
+      "run": 1,
+      "responsive_window_ms": 269.645,
+      "working_set_bytes": 150638592
+    },
+    {
+      "run": 2,
+      "responsive_window_ms": 241.186,
+      "working_set_bytes": 150605824
+    },
+    {
+      "run": 3,
+      "responsive_window_ms": 293.874,
+      "working_set_bytes": 150028288
+    },
+    {
+      "run": 4,
+      "responsive_window_ms": 320.361,
+      "working_set_bytes": 150552576
+    },
+    {
+      "run": 5,
+      "responsive_window_ms": 322.069,
+      "working_set_bytes": 150523904
+    },
+    {
+      "run": 6,
+      "responsive_window_ms": 288.762,
+      "working_set_bytes": 150003712
+    },
+    {
+      "run": 7,
+      "responsive_window_ms": 282.795,
+      "working_set_bytes": 150183936
+    },
+    {
+      "run": 8,
+      "responsive_window_ms": 271.341,
+      "working_set_bytes": 150061056
+    },
+    {
+      "run": 9,
+      "responsive_window_ms": 112.133,
+      "working_set_bytes": 152965120
+    },
+    {
+      "run": 10,
+      "responsive_window_ms": 116.522,
+      "working_set_bytes": 152870912
+    },
+    {
+      "run": 11,
+      "responsive_window_ms": 93.625,
+      "working_set_bytes": 152338432
+    },
+    {
+      "run": 12,
+      "responsive_window_ms": 87.22,
+      "working_set_bytes": 152674304
+    },
+    {
+      "run": 13,
+      "responsive_window_ms": 107.71,
+      "working_set_bytes": 152883200
+    },
+    {
+      "run": 14,
+      "responsive_window_ms": 93.905,
+      "working_set_bytes": 152735744
+    },
+    {
+      "run": 15,
+      "responsive_window_ms": 122.21,
+      "working_set_bytes": 152694784
+    },
+    {
+      "run": 16,
+      "responsive_window_ms": 132.053,
+      "working_set_bytes": 152055808
+    },
+    {
+      "run": 17,
+      "responsive_window_ms": 103.252,
+      "working_set_bytes": 152571904
+    },
+    {
+      "run": 18,
+      "responsive_window_ms": 270.197,
+      "working_set_bytes": 150118400
+    },
+    {
+      "run": 19,
+      "responsive_window_ms": 259.32,
+      "working_set_bytes": 150716416
+    },
+    {
+      "run": 20,
+      "responsive_window_ms": 248.614,
+      "working_set_bytes": 150831104
+    }
+  ]
+}
