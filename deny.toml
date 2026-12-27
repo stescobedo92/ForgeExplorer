@@ -1,0 +1,41 @@
+# Check the resolved graph across platforms. Run with cargo audit and
+# scripts/check-advisories.py to cover the entire lockfile, even unused entries.
+[advisories]
+yanked = "deny"
+# An unmaintained direct dependency always fails. The companion policy gate
+# also rejects any unreviewed transitive notice, down to package and version.
+unmaintained = "workspace"
+unsound = "all"
+
+[licenses]
+allow = [
+    "0BSD",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "ISC",
+    "LicenseRef-Ferric-Proprietary",
+    "MIT",
+    "MPL-2.0",
+    "Unicode-3.0",
+    "Zlib",
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# Private workspace path dependencies have no registry version.
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+required-git-spec = "rev"
+allow-git = [
+    "https://github.com/warpdotdev/cosmic-text.git",
+    "https://github.com/warpdotdev/dwrote-rs",
+    "https://github.com/warpdotdev/font-kit",
+    "https://github.com/warpdotdev/warp.git",
+    "https://github.com/warpdotdev/winit.git",
+]

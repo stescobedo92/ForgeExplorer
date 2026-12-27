@@ -1,0 +1,50 @@
+name: Release preflight
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions: {}
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Match the tag to the workspace version
+        run: |
+          python3 -I - <<'PY'
+          import os
+          import tomllib
+          from pathlib import Path
+
+          version = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
+          if os.environ["GITHUB_REF_NAME"] != "v" + version:
+              raise SystemExit("Release tag does not match workspace.package.version")
+          PY
+
+  verify:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  inspect:
+    uses: ./.github/workflows/inspection.yml
+    permissions:
+      contents: read
+
+  distribution:
+    needs: [version, verify, inspect]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Block publication pending Phase 11 distribution checks
+        run: |
+          echo "::error::Packages, signatures, SBOM, checksums and installed-package smoke evidence are required before creating a draft release."
+          exit 1

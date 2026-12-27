@@ -1,0 +1,142 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    # The release workflow calls this same matrix for version tags.
+    tags-ignore: ['v*.*.*']
+  pull_request:
+  workflow_call:
+
+permissions: {}
+
+env:
+  CARGO_INCREMENTAL: '0'
+  CARGO_PROFILE_DEV_DEBUG: '0'
+  CARGO_PROFILE_TEST_DEBUG: '0'
+  RUSTDOCFLAGS: -D warnings
+
+jobs:
+  verify:
+    name: Native build on ${{ matrix.runner }}
+    permissions:
+      contents: read
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            host: x86_64-pc-windows-msvc
+            capture: windows-x64.png
+          - runner: windows-11-arm
+            host: aarch64-pc-windows-msvc
+          - runner: ubuntu-24.04
+            host: x86_64-unknown-linux-gnu
+            capture: linux-x64.png
+          - runner: ubuntu-24.04-arm
+            host: aarch64-unknown-linux-gnu
+          - runner: macos-15-intel
+            host: x86_64-apple-darwin
+          - runner: macos-15
+            host: aarch64-apple-darwin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libfontconfig1-dev libfreetype6-dev libwayland-dev \
+            libx11-dev libxkbcommon-dev libxcb1-dev libxrandr-dev libxi-dev
+      - name: Verify the macOS shader toolchain
+        if: runner.os == 'macOS'
+        run: |
+          echo 'MACOSX_DEPLOYMENT_TARGET=13.0' >> "$GITHUB_ENV"
+          xcrun --sdk macosx --find metal
+          xcrun --sdk macosx --find metallib
+      - name: Activate rust-toolchain.toml and verify the native host
+        shell: bash
+        env:
+          EXPECTED_HOST: ${{ matrix.host }}
+        run: |
+          rustup set default-host "$EXPECTED_HOST"
+          rustup show active-toolchain
+          rustc --version --verbose | tr -d '\r' | tee rustc.txt
+          grep -Fx "host: $EXPECTED_HOST" rustc.txt
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/registry/cache
+          key: crates-${{ matrix.host }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo build --locked --workspace
+      - run: cargo test --locked --workspace
+      - run: cargo doc --locked --workspace --no-deps
+      - name: Check the executable size gate
+        shell: pwsh
+        run: ./scripts/ci/test-size.ps1
+      - name: Test path remapping, build and scan for private paths
+        shell: bash
+        run: |
+          interpreter=python3
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            interpreter=python
+          fi
+          "$interpreter" -I scripts/build-release.py --test
+          "$interpreter" -I scripts/build-release.py
+      - name: Measure stripped executable and enforce the 20 MB budget
+        id: size
+        shell: pwsh
+        run: ./scripts/ci/size.ps1
+      - name: Upload measurements even on a budget miss
+        if: "!cancelled() && steps.size.outcome != 'skipped'"
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: size-${{ matrix.host }}
+          path: |
+            target/release/size.json
+            rustc.txt
+          if-no-files-found: error
+          retention-days: 14
+      - name: Launch, check responsiveness and close on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./tests/smoke_windows.ps1 -Capture:($env:RUNNER_ARCH -eq 'X64')
+      - name: Capture the Linux window on an isolated X server
+        if: matrix.runner == 'ubuntu-24.04'
+        run: |
+          sudo apt-get install -y --no-install-recommends \
+            dbus-daemon fonts-dejavu-core mesa-vulkan-drivers libgl1-mesa-dri \
+            xvfb xauth x11-apps netpbm python3-xlib
+          timeout 70s xvfb-run -a -s '-screen 0 1280x800x24 -nolisten tcp' \
+            dbus-run-session -- /usr/bin/python3 -I tests/smoke_linux.py
+      - name: Upload x64 window evidence
+        if: matrix.capture != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.host }}
+          path: target/smoke-*/${{ matrix.capture }}
+          if-no-files-found: error
+          retention-days: 14
+      - name: Smoke test benchmark harnesses
+        run: cargo bench --locked --workspace -- --test
+      - name: Install pinned coverage tool
+        if: matrix.runner == 'ubuntu-24.04'
+        run: |
+          rustup component add llvm-tools-preview
+          cargo install --locked --version '=0.9.4' cargo-llvm-cov
+      - name: Measure workspace coverage
+        if: matrix.runner == 'ubuntu-24.04'
+        run: cargo llvm-cov --locked --workspace --lcov --output-path lcov.info
+      - name: Upload coverage report
+        if: matrix.runner == 'ubuntu-24.04'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-${{ matrix.host }}
+          path: lcov.info
+          if-no-files-found: error
+          retention-days: 14
