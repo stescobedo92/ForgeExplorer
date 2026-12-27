@@ -44,6 +44,11 @@ class DirectoryEvidence(unittest.TestCase):
     def check_windows_medium(self, data):
         self.assertEqual((data["tabs"], data["fixture_files"], data["exit_code"]), (1, 10_000, 0))
         self.assertEqual(data["backend_request"], "default")
+        self.assertTrue(0 < data["executable_bytes"] <= 20_000_000)
+        if data["sha256"] == WINDOWS_REFRESH:
+            report = (DOCS / "PHASE_2.md").read_text(encoding="utf-8")
+            self.assertIn(f'| {data["executable_bytes"]:,} |', report)
+            self.assertIn(WINDOWS_REFRESH, report)
         self.assertTrue(data["file_selection_refresh_and_history"])
         self.assertTrue(0 < data["first_observed_page_ms"] <= 100)
         modules = data["renderer_modules_loaded"]

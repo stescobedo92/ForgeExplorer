@@ -8,7 +8,7 @@ Production inputs `d328b1f46cb7cf27ad67fdf1271edc379a92ad63`. [Window checks](..
 
 | Local x64 client, 1120 × 720 at 96 DPI | Release bytes | First visible 10k page, ms | RSS after 30 s, bytes | Headroom vs 80 MB |
 | --- | ---: | ---: | ---: | ---: |
-| [Windows 11, Intel D3D11](measurements/windows-refresh-medium.json) | 13,483,008 | 65.537 | 79,921,152 | 78,848 |
+| [Windows 11, Intel D3D11](measurements/windows-refresh-medium.json) | 13,484,032 | 65.537 | 79,921,152 | 78,848 |
 | [Ubuntu 26.04, WSL2 X11 software](measurements/linux-refresh-medium.json) | 17,559,520 | 28.484 | 26,923,008 | 53,076,992 |
 
 - Windows SHA-256 `bd3e62331ab57f156ab264f843d581c50b34fa3ab05e2306175af4afbf4ffaa7`. The 30-second samples before and after the query agreed. The peak working set through that point was 81,506,304 bytes. The D3D11 and Intel driver modules were present and WARP was absent. Selection, manual refresh, history and close passed. The first calibration and initial interactive attempt failed to produce usable measurements. A separate calibration then passed, the same-boot cold attempt was rejected, and the [warm control](measurements/windows-refresh-warm-control.json) matched F6 at 192.864 ms. The subsequent complete [20-process warm block](measurements/windows-refresh-warm.json) yielded F6 p50/p95 of 193.426/226.124 ms. Zero qualified cold samples. The 300 ms requirement remains open.
