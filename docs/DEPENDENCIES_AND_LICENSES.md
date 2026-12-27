@@ -74,6 +74,14 @@ The total shell increase over Phase 0 is 2,773,504 bytes on Windows and 2,155,12
 
 The [upstream Google Fonts release of Roboto 2.137](https://github.com/google/fonts/commit/724bf98e9f5cb98a1d3d5044f45a2e286b817401) lists [Apache 2.0 in its metadata](https://github.com/google/fonts/blob/724bf98e9f5cb98a1d3d5044f45a2e286b817401/apache/roboto/METADATA.pb). Its regular TTF measures 171,676 bytes with SHA-256 `79e851404657dac2106b3d22ad256d47824a9a5765458edb72c9102a45816d95`. The 181,716-byte [Warp font](../THIRD_PARTY_NOTICES.md#roboto-regular) differs, including the glyph and character mapping tables. The shared version number cannot establish provenance. See [P0-04](SECURITY.md#findings-and-fixes) before packaging.
 
+## Phase 1 local diagnostics
+
+The product manifest, inventory and lockfile do not include profiler code. The [request counter](../tests/diagnostics/build.py) pins [stats_alloc 0.1.10](https://docs.rs/stats_alloc/0.1.10/src/stats_alloc/lib.rs.html), MIT, to registry checksum `5c0e04424e733e69714ca1bbb9204c1a57f09f5493439520f9f68c132ad25eec` in the private copy only. It adds one dependency without transitive packages. Its existing global allocator wrapper avoids implementing an unsafe allocator in Ferric. Counts include reallocation growth and shrinkage. This older instrumentation crate is test-only and requires renewed maintenance and source review before reuse or upgrade. The complete instrumented Windows build added 458,752 bytes, including our reporting code. The published package metadata declares MIT. No instrumented binary is distributed.
+
+The [renderer experiment](../tests/diagnostics/renderer.py) extracts only regular files from the pinned MIT `crates/warpui/src`, its build script and the repository’s MIT notice. The private control flattens the crate's resolved non-test manifest and retains the notice. Both private variants share the control's dependencies. The [release policy test](../tests/check_warp.py) still requires the original precise Git sources in the product. No vendor tree, alternate production dependency, temporary patch or AGPL component enters the repository.
+
+The [Linux profiling setup](LINUX_PROFILING.md#private-profiler-tools) records the independently verified system analysis tools. They are external development tools, used with the accepted Linux binary. They add zero product bytes.
+
 ## Refresh and review
 
 ```sh
