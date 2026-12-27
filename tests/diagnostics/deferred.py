@@ -47,25 +47,22 @@ pub(crate) fn first_attempt() -> bool {
          selected + "            on_gpu_device_selected(device_info_from_adapter_info(adapter_info));"),
     ], source)
 
-    retry = """            );
-            let resources = match create() {
-                Err(_) if crate::rendering::wgpu::first_attempt() => {
-                    if std::env::var_os("FERRIC_PROBE_REPORT").is_some() {
-                        eprintln!("retry");
-                    }
-                    crate::rendering::wgpu::reset_wgpu_instance(
-                        Box::new(window_target.owned_display_handle())
-                    );
-                    create()?
+    retry = """        );
+        let resources = match create() {
+            Err(_) if crate::rendering::wgpu::first_attempt() => {
+                if std::env::var_os("FERRIC_PROBE_REPORT").is_some() {
+                    eprintln!("retry");
                 }
-                result => result?,
-            };
-
-            enable_decorations_if_needed(&window, &resources.adapter.get_info());"""
+                crate::rendering::wgpu::reset_wgpu_instance(Box::new(window.clone()));
+                create()?
+            }
+            result => result?,
+        };
+        enable_decorations_if_needed(window, &resources.adapter.get_info());"""
     edit(window, [
-        ("            let resources = Resources::new(\n                window.clone(),",
-         "            let create = || Resources::new(\n                window.clone(),"),
-        ("            )?;\n\n            enable_decorations_if_needed(&window, &resources.adapter.get_info());", retry),
+        ("        let resources = Resources::new(\n            window.clone(),",
+         "        let create = || Resources::new(\n            window.clone(),"),
+        ("        )?;\n        enable_decorations_if_needed(window, &resources.adapter.get_info());", retry),
     ], source)
     return {name: hashlib.sha256((source / name).read_bytes()).hexdigest()
             for name in (module, device, window)}

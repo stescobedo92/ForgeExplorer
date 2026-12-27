@@ -293,7 +293,7 @@ impl Pipeline {
     }
 }
 
-mod shaders {
+pub(super) mod shaders {
     use pathfinder_color::ColorU;
     use pathfinder_geometry::rect::RectF;
 
@@ -320,7 +320,7 @@ mod shaders {
             6 => Sint32,        // Is Emoji
         ];
 
-        pub(super) fn new(
+        pub(in crate::rendering::wgpu::renderer) fn new(
             bounds: RectF,
             uv_left: RectF,
             fade_start: f32,

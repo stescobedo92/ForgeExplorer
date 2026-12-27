@@ -20,7 +20,7 @@ mod macos;
 #[cfg(target_os = "windows")]
 mod windows;
 #[cfg(target_os = "windows")]
-pub use windows::{is_local_path, known_folder, local_drives};
+pub use windows::{d3d11, is_local_path, known_folder, local_drives};
 
 #[cfg(not(any(target_os = "linux", target_os = "windows")))]
 mod unsupported {

@@ -58,7 +58,7 @@ def prepare():
         check_image(probe, report)
         reports[variant] = report
     a, b = reports.values()
-    for field in ("tree", "graph", "manifest", "lock", "revision", "resource_before", "packages"):
+    for field in ("tree", "core_tree", "wgpu_only", "graph", "manifest", "lock", "revision", "resource_before", "packages"):
         if a[field] != b[field]:
             raise ValueError("Mismatched builds")
     if (a["resource_before"] != a["resource_after"] or a["resource_after"] == b["resource_after"]

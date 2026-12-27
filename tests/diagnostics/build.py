@@ -47,7 +47,8 @@ def stage_source(probe):
     source.mkdir()
     inputs = subprocess.check_output(
         ["git", "ls-files", "-z", "--", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml",
-         "assets", "crates", "support", "vendor/warpui", "scripts/fixtures.rs"], cwd=ROOT
+         "assets", "crates", "support", "vendor/warpui", "vendor/warpui_core",
+         "scripts/fixtures.rs"], cwd=ROOT
     ).split(b"\0")
     for entry in filter(None, inputs):
         rel = Path(os.fsdecode(entry))

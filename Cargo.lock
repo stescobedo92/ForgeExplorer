@@ -1307,6 +1307,7 @@ dependencies = [
  "ferric-settings",
  "ferric-ui",
  "find-msvc-tools",
+ "png",
  "warpui",
 ]
 
@@ -1331,7 +1332,10 @@ version = "0.1.0"
 name = "ferric-platform"
 version = "0.1.0"
 dependencies = [
+ "naga",
+ "raw-window-handle 0.6.2",
  "rustix 1.1.7",
+ "windows 0.62.2",
  "x11rb",
 ]
 
@@ -4889,6 +4893,7 @@ dependencies = [
  "dispatch",
  "dispatch2",
  "dwrote",
+ "ferric-platform",
  "font-kit",
  "fontconfig",
  "fontdb",
@@ -4954,7 +4959,6 @@ dependencies = [
 [[package]]
 name = "warpui_core"
 version = "0.1.0"
-source = "git+https://github.com/warpdotdev/warp.git?rev=1ee63fe1878495b0a28875e95e1531d5cbb349a5#1ee63fe1878495b0a28875e95e1531d5cbb349a5"
 dependencies = [
  "anyhow",
  "arboard",

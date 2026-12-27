@@ -63,7 +63,7 @@ function ConvertFrom-FerricStages {
     param([string]$Text)
     $rows = [ordered]@{}
     foreach ($line in ($Text.Trim() -split '\r?\n')) {
-        if ($line -cmatch '^device (Dx12|Gl|Vulkan) (Cpu|VirtualGpu|DiscreteGpu|IntegratedGpu|Other)$') {
+        if ($line -cmatch '^device (Dx11|Dx12|Gl|Vulkan) (Cpu|VirtualGpu|DiscreteGpu|IntegratedGpu|Other)$') {
             if ($rows.Contains('device')) { throw 'Multiple device events.' }
             $rows.device = @($Matches[1], $Matches[2])
         }

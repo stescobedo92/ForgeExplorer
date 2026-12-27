@@ -1,6 +1,6 @@
 [workspace]
 members = ["crates/*", "support/*"]
-exclude = ["vendor/warpui"]
+exclude = ["vendor/warpui", "vendor/warpui_core"]
 resolver = "3"
 
 [workspace.package]
@@ -19,8 +19,9 @@ tracing = { version = "0.1", default-features = false, features = ["std"] }
 # Use only the two MIT UI crates from this repository. All adapters are
 # independent first-party implementations of the interfaces they consume.
 [patch."https://github.com/warpdotdev/warp.git"]
-# Reviewed MIT renderer patch against the exact rev above. See vendor/README.md.
+# Reviewed MIT native UI patches against the exact rev above. See vendor/README.md.
 warpui = { path = "vendor/warpui" }
+warpui_core = { path = "vendor/warpui_core" }
 command = { path = "support/command" }
 markdown_parser = { path = "support/markdown_parser" }
 string-offset = { path = "support/string-offset" }

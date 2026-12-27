@@ -105,6 +105,21 @@ mod tests {
     }
 
     #[test]
+    fn builtins_need_no_svg_fonts_and_invalid_xml_is_rejected() -> anyhow::Result<()> {
+        use warpui_core::{assets::asset_cache::Asset, image_cache::ImageType};
+
+        for name in PATHS {
+            let ImageType::Svg { svg } = ImageType::try_from_bytes(&Art.get(name)?)? else {
+                anyhow::bail!("expected a bundled SVG");
+            };
+            assert_eq!(svg.fontdb().faces().count(), 0);
+        }
+        assert!(ImageType::try_from_bytes(b"<svg><text>").is_err());
+        assert!(ImageType::try_from_bytes(&[b'<', 0xff]).is_err());
+        Ok(())
+    }
+
+    #[test]
     fn arbitrary_sources_are_inert_and_errors_private() {
         for name in [
             "../private",

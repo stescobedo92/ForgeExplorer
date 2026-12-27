@@ -31,7 +31,7 @@ def metadata(root):
 def graph(data):
     """Canonical package identities, features, aliases and all conditional edges."""
     ids = {p["id"]: (p["name"], p["version"], p["license"],
-                     WARP if p["name"] == "warpui" else p["source"])
+                     WARP if p["name"] in POLICY["UI"] else p["source"])
            for p in data["packages"]}
     if len(set(ids.values())) != len(data["packages"]):
         raise ValueError("Ambiguous graph")
@@ -126,13 +126,18 @@ def prepare(probe, variant):
     tree = POLICY["VENDOR"]["verify_vendor"](source)
     normalized = (renderer / "Cargo.toml").read_bytes()
     edit = BUILD["edit"]
+    # This comparison measures wgpu policies. Keep native probing out of
+    # every arm, including the control, without forcing a backend mask.
+    module = "vendor/warpui/src/rendering/wgpu/mod.rs"
+    edit(module, [("    start(display_handle, true);", "    start(display_handle, false);")], source)
     before = digest((source / RESOURCE).read_bytes())
     if variant in ("memory", "deferred"):
         edit(RESOURCE, [
             ("            memory_hints,\n", "            memory_hints: wgpu::MemoryHints::MemoryUsage,\n"),
             ("let memory_hints = if info.backend", "let _fallback_hint = if info.backend"),
         ], source)
-    changes = {}
+    changes = {"wgpu_only": digest((source / module).read_bytes()),
+               "core_tree": POLICY["VENDOR"]["CORE_TREE_SHA256"]}
     if variant == "deferred":
         changes["deferred"] = runpy.run_path(str(HERE / "deferred.py"))["apply"](edit, source)
     current = metadata(source)

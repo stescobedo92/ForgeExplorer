@@ -663,9 +663,63 @@ fn enable_decorations_if_needed(window: &winit::window::Window, adapter_info: &A
     }
 }
 
-struct RenderingResources {
-    resources: Resources,
-    renderer: Renderer,
+enum RenderingResources {
+    Wgpu {
+        resources: Resources,
+        renderer: Renderer,
+    },
+    #[cfg(windows)]
+    Dx11(renderer::dx11::Renderer),
+}
+
+impl RenderingResources {
+    fn wgpu(
+        window: &Arc<winit::window::Window>,
+        preference: GPUPowerPreference,
+        backend: Option<wgpu::Backend>,
+        selected: &OnGPUDeviceSelected,
+        size: Vector2F,
+        downrank: bool,
+    ) -> Result<Self> {
+        let resources = Resources::new(
+            window.clone(),
+            preference,
+            backend,
+            selected,
+            size,
+            downrank,
+        )?;
+        enable_decorations_if_needed(window, &resources.adapter.get_info());
+        let renderer = Renderer::new(&resources, GlyphConfig::default());
+        Ok(Self::Wgpu {
+            resources,
+            renderer,
+        })
+    }
+
+    #[cfg(windows)]
+    fn accelerated(
+        window: &Arc<winit::window::Window>,
+        options: &WindowOptions,
+        size: Vector2F,
+    ) -> Option<Self> {
+        if !matches!(
+            options.backend_preference,
+            None | Some(GraphicsBackend::Dx11)
+        ) || !matches!(options.style, WindowStyle::Normal)
+            || !matches!(options.background_backdrop, WindowBackdrop::None)
+            || options.background_blur_radius_pixels.is_some()
+        {
+            return None;
+        }
+        let device = crate::rendering::wgpu::take_hardware()?;
+        let canvas = device
+            .attach(window.clone(), [size.x() as u32, size.y() as u32])
+            .ok()?;
+        let renderer = renderer::dx11::Renderer::new(canvas);
+        (options.on_gpu_device_info_reported)(renderer.info());
+        Some(Self::Dx11(renderer))
+    }
 }
 
 struct Inner {
@@ -752,25 +806,25 @@ impl Window {
         let initial_surface_size = window.inner_size().to_vec2f().max(Vector2F::splat(1.));
 
         let gpu_power_preference = window_options.gpu_power_preference;
-        let backend_preference = window_options.backend_preference.map(to_wgpu_backend);
+        let backend_preference = window_options.backend_preference.and_then(to_wgpu_backend);
         let rendering_resources = if super::app::should_skip_gpu_rendering() {
             None
         } else {
-            let resources = Resources::new(
-                window.clone(),
-                gpu_power_preference,
-                backend_preference,
-                &window_options.on_gpu_device_info_reported,
-                initial_surface_size,
-                downrank_non_nvidia_vulkan_adapters,
-            )?;
-
-            enable_decorations_if_needed(&window, &resources.adapter.get_info());
-
-            let renderer = Renderer::new(&resources, GlyphConfig::default());
-            Some(RenderingResources {
-                resources,
-                renderer,
+            #[cfg(windows)]
+            let primary =
+                RenderingResources::accelerated(&window, &window_options, initial_surface_size);
+            #[cfg(not(windows))]
+            let primary = None;
+            Some(match primary {
+                Some(resources) => resources,
+                None => RenderingResources::wgpu(
+                    &window,
+                    gpu_power_preference,
+                    backend_preference,
+                    &window_options.on_gpu_device_info_reported,
+                    initial_surface_size,
+                    downrank_non_nvidia_vulkan_adapters,
+                )?,
             })
         };
 
@@ -800,7 +854,7 @@ impl Window {
 
         let window_size = inner.physical_size().to_vec2f();
 
-        let Some(RenderingResources { resources, .. }) = inner.rendering_resources.as_mut() else {
+        let Some(rendering) = inner.rendering_resources.as_mut() else {
             return Ok(());
         };
 
@@ -817,7 +871,13 @@ impl Window {
         // If the window size has changed since we last configured the
         // underlying surface, reconfigure the surface with the new size.
         if inner.surface_requires_reconfiguration || inner.surface_size != window_size {
-            resources.update_surface_size(window_size)?;
+            match rendering {
+                RenderingResources::Wgpu { resources, .. } => {
+                    resources.update_surface_size(window_size)?
+                }
+                #[cfg(windows)]
+                RenderingResources::Dx11(_) => {} // Resize at begin(), with same-frame recovery.
+            }
             inner.surface_size = window_size;
             inner.surface_requires_reconfiguration = false;
         }
@@ -849,37 +909,76 @@ impl Window {
             return Ok(());
         };
 
-        let Some(RenderingResources {
-            resources,
-            renderer,
-        }) = inner.rendering_resources.as_mut()
-        else {
-            return Ok(());
-        };
-
-        let capture_callback = self.capture_callback.borrow_mut().take();
-        let window = &inner.window;
-        renderer.render(
-            scene.as_ref(),
-            resources,
-            &|glyph_key, scale, subpixel_alignment, glyph_config, format| {
-                font_cache.rasterized_glyph(
-                    glyph_key,
-                    scale,
-                    subpixel_alignment,
-                    glyph_config,
-                    format,
-                )
-            },
-            &|glyph_key, scale, alignment| {
-                font_cache.glyph_raster_bounds(glyph_key, scale, alignment)
-            },
-            inner.surface_size,
-            Some(Box::new(|| {
-                window.pre_present_notify();
-            })),
-            capture_callback,
-        )?;
+        #[cfg(windows)]
+        if let Some(RenderingResources::Dx11(native)) = inner.rendering_resources.as_mut() {
+            // Preserve the pending capture and scene if the native path fails.
+            // A successful retry produces exactly one frame-drawn callback.
+            let fallback = if self.capture_callback.borrow().is_some() {
+                true
+            } else {
+                match native.render(&scene, font_cache, &inner.window, inner.surface_size) {
+                    Ok(true) => false,
+                    Ok(false) => {
+                        if inner.is_cloaked && !inner.surface_size.is_zero() {
+                            use crate::windowing::winit::windows::WindowExt;
+                            if inner.window.set_cloaked(false).is_ok() {
+                                inner.is_cloaked = false;
+                                inner.window.request_redraw();
+                            }
+                        }
+                        return Err(renderer::GetSurfaceTextureError::Occluded.into());
+                    }
+                    Err(_) => true,
+                }
+            };
+            if fallback {
+                drop(inner.rendering_resources.take());
+                inner.rendering_resources = Some(
+                    RenderingResources::wgpu(
+                        &inner.window,
+                        inner.gpu_power_preference,
+                        inner.backend_preference,
+                        &inner.on_gpu_device_selected,
+                        inner.surface_size.max(Vector2F::splat(1.)),
+                        false,
+                    )
+                    .map_err(|_| renderer::Error::DeviceLost)?,
+                );
+            }
+        }
+        match inner.rendering_resources.as_mut() {
+            None => return Ok(()),
+            #[cfg(windows)]
+            Some(RenderingResources::Dx11(_)) => {}
+            Some(RenderingResources::Wgpu {
+                resources,
+                renderer,
+            }) => {
+                let capture_callback = self.capture_callback.borrow_mut().take();
+                let window = &inner.window;
+                renderer.render(
+                    scene.as_ref(),
+                    resources,
+                    &|glyph_key, scale, subpixel_alignment, glyph_config, format| {
+                        font_cache.rasterized_glyph(
+                            glyph_key,
+                            scale,
+                            subpixel_alignment,
+                            glyph_config,
+                            format,
+                        )
+                    },
+                    &|glyph_key, scale, alignment| {
+                        font_cache.glyph_raster_bounds(glyph_key, scale, alignment)
+                    },
+                    inner.surface_size,
+                    Some(Box::new(|| {
+                        window.pre_present_notify();
+                    })),
+                    capture_callback,
+                )?;
+            }
+        }
 
         #[cfg(windows)]
         {
@@ -934,8 +1033,8 @@ impl Window {
             return;
         };
 
-        let resources = match Resources::new(
-            inner.window.clone(),
+        match RenderingResources::wgpu(
+            &inner.window,
             inner.gpu_power_preference,
             inner.backend_preference,
             &inner.on_gpu_device_selected,
@@ -944,21 +1043,25 @@ impl Window {
         )
         .context("Failed to recreate window renderer")
         {
-            Ok(resources) => resources,
-            Err(err) => {
-                report_error!(err.context("Failed to create window resources"));
-                return;
-            }
-        };
+            Ok(resources) => inner.rendering_resources = Some(resources),
+            Err(err) => report_error!(err.context("Failed to create window resources")),
+        }
+    }
 
-        enable_decorations_if_needed(&inner.window, &resources.adapter.get_info());
+    #[cfg(windows)]
+    pub(super) fn hardware_active(&self) -> bool {
+        self.inner.borrow().as_ref().is_some_and(|inner| {
+            matches!(inner.rendering_resources, Some(RenderingResources::Dx11(_)))
+        })
+    }
 
-        let renderer = Renderer::new(&resources, GlyphConfig::default());
-
-        let _ = inner.rendering_resources.insert(RenderingResources {
-            resources,
-            renderer,
-        });
+    #[cfg(windows)]
+    pub(super) fn release_idle_buffers(&self) {
+        if let Some(inner) = self.inner.borrow_mut().as_mut()
+            && let Some(RenderingResources::Dx11(native)) = inner.rendering_resources.as_mut()
+        {
+            native.idle();
+        }
     }
 
     pub fn has_scene(&self) -> bool {
@@ -1615,8 +1718,13 @@ impl crate::platform::Window for Window {
             .as_ref()
             .and_then(|inner| inner.rendering_resources.as_ref())
             .is_some_and(|resources| {
-                let surface = &resources.resources.surface;
-                let adapter = &resources.resources.adapter;
+                let resources = match resources {
+                    RenderingResources::Wgpu { resources, .. } => resources,
+                    #[cfg(windows)]
+                    RenderingResources::Dx11(_) => return false,
+                };
+                let surface = &resources.surface;
+                let adapter = &resources.adapter;
                 surface
                     .get_capabilities(adapter)
                     .alpha_modes
@@ -1637,24 +1745,33 @@ impl crate::platform::Window for Window {
             .borrow()
             .as_ref()
             .and_then(|inner| inner.rendering_resources.as_ref())
-            .map(|resources| from_wgpu_backend(resources.resources.adapter.get_info().backend))
+            .map(|rendering| match rendering {
+                RenderingResources::Wgpu { resources, .. } => {
+                    from_wgpu_backend(resources.adapter.get_info().backend)
+                }
+                #[cfg(windows)]
+                RenderingResources::Dx11(_) => GraphicsBackend::Dx11,
+            })
             .unwrap_or(GraphicsBackend::Empty)
     }
 
     fn supported_backends(&self) -> Vec<GraphicsBackend> {
-        self.inner
-            .borrow()
-            .as_ref()
-            .and_then(|inner| inner.rendering_resources.as_ref())
-            .map(|resources| {
-                resources
-                    .resources
-                    .supported_backends
-                    .iter()
-                    .map(|backend| from_wgpu_backend(*backend))
-                    .collect_vec()
-            })
-            .unwrap_or_default()
+        let inner = self.inner.borrow();
+        let Some(inner) = inner.as_ref() else {
+            return Vec::new();
+        };
+        match inner.rendering_resources.as_ref() {
+            Some(RenderingResources::Wgpu { resources, .. }) => resources
+                .supported_backends
+                .iter()
+                .map(|b| from_wgpu_backend(*b))
+                .collect_vec(),
+            #[cfg(windows)]
+            Some(RenderingResources::Dx11(_)) => {
+                crate::rendering::wgpu::supported_with_dx11(inner.window.clone())
+            }
+            None => Vec::new(),
+        }
     }
 
     fn uses_native_window_decorations(&self) -> bool {
@@ -1721,7 +1838,13 @@ impl platform::WindowContext for Window {
             .borrow()
             .as_ref()
             .and_then(|inner| inner.rendering_resources.as_ref())
-            .map(|resources| resources.resources.device.limits().max_texture_dimension_2d)
+            .map(|rendering| match rendering {
+                RenderingResources::Wgpu { resources, .. } => {
+                    resources.device.limits().max_texture_dimension_2d
+                }
+                #[cfg(windows)]
+                RenderingResources::Dx11(_) => 16384,
+            })
     }
 
     fn render_scene(&self, scene: Rc<Scene>) {

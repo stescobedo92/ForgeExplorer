@@ -8,25 +8,27 @@ The [all-target inventory](dependencies.csv) lists 603 external packages by name
 
 ## Local renderer and folder listing
 
-The [reviewed MIT renderer](../vendor/README.md) replaces only `warpui` from the pinned source using Cargo’s patch table. `warpui_core` remains at the Git revision. The [inventory](dependencies.csv) counts the local renderer as an external component. Run `python -I tests/check_vendor.py` before Cargo and `python -I tests/check_warp.py` to verify the complete resolved graph. The 618 package identities, enabled features and licenses remain fixed. The listing introduces six direct edges, four between internal crates and two to the existing `rustix` 1.1.7 on Linux. Those edges provide safe descriptor-relative directory access and avoid adding a new wrapper crate. Windows bindings stay in the platform layer. Neither change adds an external package.
+The [root patch table](../Cargo.toml) selects the [two reviewed MIT trees](../vendor/README.md). Both count as external in the inventory. Their Cargo metadata has a null `source` because they resolve by path. The full Git revision stays in the declarations. The [graph test](../tests/check_warp.py) checks both local manifest paths, MIT licenses, empty feature sets and all resolved edges, including target and dependency kind. Its `GRAPH_SHA256` normalizes the two verified paths to their upstream identity. The 618-package graph contains no resolved package from `warpdotdev/warp.git`.
+
+The local listing added four internal connections and two direct Linux uses of `rustix` 1.1.7 for descriptor-relative access. The Windows renderer adds four more edges and the build-time icon packer adds one, all to existing packages. See [Windows graphics dependencies](#windows-graphics-dependencies).
 
 ## Reproducing the upstream boundary
 
-The two [UI manifests](https://github.com/warpdotdev/warp/tree/1ee63fe1878495b0a28875e95e1531d5cbb349a5/crates/warpui) are part of an unpublished workspace. The [upstream license statement](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/README.md#licensing) distinguishes the two MIT packages from the rest of the repository. The [workspace manifest](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/Cargo.toml#L24-L107) supplies the six sibling paths and the default AGPL-3.0-only license.
-
-Reproduce the problem with metadata alone. After `cargo fetch --locked`, locate the root of the pinned Git dependency with the following Python snippet. Run on Python 3.11+ from the checkout. No upstream application code needs to be compiled or copied.
+The [Warp licensing statement](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/README.md#licensing) identifies the MIT exceptions to the [workspace default](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/Cargo.toml#L24-L107). Set `WARP_GIT` to an independent Git repository containing the pinned commit, outside Ferric. Run this with Python 3.11+ from Ferric’s root. It reads manifest blobs and Git tree records without checking out the application.
 
 ```python
-import json, pathlib, subprocess, tomllib
-graph = json.loads(subprocess.check_output(["cargo", "metadata", "--frozen", "--format-version", "1"]))
-ui = next(p for p in graph["packages"] if p["name"] == "warpui_core")
-root = pathlib.Path(ui["manifest_path"]).parents[2]
+import hashlib, os, subprocess, tomllib
+from pathlib import Path
+rev = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["workspace"]["dependencies"]["warpui"]["rev"]
+def git(*args):
+    return subprocess.check_output(["git", "--no-replace-objects", "-C", os.environ["WARP_GIT"], *args])
 def read(path):
-    return tomllib.loads(path.read_text(encoding="utf-8"))
-workspace = read(root / "Cargo.toml")["workspace"]
+    return tomllib.loads(git("show", f"{rev}:{path}").decode())
+workspace = read("Cargo.toml")["workspace"]
 for name in ("warpui", "warpui_core", "command", "warp_errors", "warp_util",
              "string-offset", "markdown_parser", "sum_tree"):
-    manifest = read(root / "crates" / name / "Cargo.toml")
+    base = f"crates/{name}"
+    manifest = read(f"{base}/Cargo.toml")
     license_id = manifest["package"]["license"]
     if license_id == {"workspace": True}:
         license_id = workspace["package"]["license"]
@@ -36,9 +38,12 @@ for name in ("warpui", "warpui_core", "command", "warp_errors", "warp_util",
                 and isinstance(workspace["dependencies"].get(key), dict)
                 and "path" in workspace["dependencies"][key]}
     print(name, license_id, sorted(required))
+    if name in ("warpui", "warpui_core"):
+        tree = git("ls-tree", "-rz", rev, "--", "LICENSE-MIT", f"{base}/src", f"{base}/build.rs")
+        print(hashlib.sha256(tree).hexdigest())
 ```
 
-The unmodified manifests require three AGPL packages from both UI crates, two more from the core crate and `command` on non-macOS targets. Disabling defaults leaves these edges active. [The root patch table](../Cargo.toml) redirects each package to an independent implementation built from the MIT callers' interface needs. Cargo downloads the upstream Git checkout into its cache. No AGPL source files are vendored or linked here. [The graph tests](../tests/check_warp.py) verify the exact two Git packages, empty UI feature sets, local paths, licenses and dependency edges after resolution.
+Compare the hashes with [source identity](../vendor/README.md#source-identity). Both unmodified UI manifests require three AGPL packages, Core requires two more and the non-macOS platform path requires `command`. Disabling defaults leaves these edges active. The [six adapters](WARPUI_CAPABILITY_REPORT.md#source-and-consumption) implement the MIT callers’ contracts independently. No AGPL source files are vendored or linked.
 
 ## Direct choices
 
@@ -56,42 +61,65 @@ The [capability report](WARPUI_CAPABILITY_REPORT.md) links each adapter to its c
 
 ### Phase 1 shell dependencies
 
-Seven direct edges were added to the existing lock graph. Four are first-party. No external package, version, source or checksum changed. The [603-row inventory](dependencies.csv) records three new direct consumers. All three packages use MIT OR Apache-2.0. Times below are the corresponding library units from the same clean Linux timing report, including the existing build-tool dependency. They are neither new build time nor Windows runtime measurements.
+The initial shell added seven direct edges to the lock graph, including four first-party connections. The three newly direct external packages use MIT OR Apache-2.0. Costs below are historical compilation units from the same Linux run.
 
 | Package | Why it is direct | Cost and controls |
 | --- | --- | --- |
 | `anyhow` 1.0.105 | Implements WarpUI's bundled asset interface with its required error type. A custom error would still need this conversion. | 0.53 s. Errors never include untrusted paths. No separate reporting framework. |
-| `find-msvc-tools` 0.1.18 | Locates the SDK on Windows build hosts. Avoids running a relative resource compiler, shell or a new resource framework. | 0.15 s. Build dependency only. The new PE resource section is 29,184 bytes. |
+| `find-msvc-tools` 0.1.18 | Locates the SDK on Windows build hosts. Avoids running a relative resource compiler, shell or a new resource framework. | 0.15 s. Build dependency only. The initial PE resource section was 29,184 bytes. |
 | `x11rb` 0.13.2 | Gets physical screen bounds on a local X server if the window manager supplies no active display. The toolkit fallback alone oversized a 300% window. | 2.78 s. Existing safe client, Linux only, no shell utility. The last Linux build before class and sizing changes measured 17,200,432 bytes. The final 17,468,720 includes a combined 268,288-byte increase. |
 
-The total shell increase over Phase 0 is 2,773,504 bytes on Windows and 2,155,128 on Linux, including newly linked rendering paths and assets. See [measurements](PERFORMANCE.md). The Linux desktop file uses a fixed executable basename and no user substitutions. Packaging must install to a trusted executable path. The [icon tool](ICONS.md) and test-only launchers are outside the linked application.
+The initial shell increase over Phase 0 was 2,773,504 bytes on Windows and 2,155,128 on Linux, including newly linked rendering paths and assets. See [measurements](PERFORMANCE.md). The Linux desktop file uses a fixed executable basename and no user substitutions. Packaging must install to a trusted executable path. The [icon tool](ICONS.md) and test-only launchers are outside the linked application.
+
+### Windows graphics dependencies
+
+Only `cfg(target_os = "windows")` connects [warpui](../vendor/warpui/Cargo.toml) to [ferric-platform](../crates/ferric-platform/Cargo.toml). The platform layer confines the native API calls and takes three direct dependencies already locked for other consumers. No package version or registry checksum changed.
+
+| Package and license | Purpose, cost and update checks |
+| --- | --- |
+| `raw-window-handle` 0.6.2, MIT OR Apache-2.0 OR Zlib | Lets the platform layer borrow a native handle and retain its owner without depending directly on winit. Recheck ownership and trait compatibility with winit upgrades. |
+| `windows` 0.62.2, MIT OR Apache-2.0 | Typed COM bindings for D3D11, DirectComposition, DXGI and session checks avoid hand-written vtables. Additional Windows API features affect compilation and linked code. Recheck hardware and recovery paths when updating. |
+| `png` 0.18.1, MIT OR Apache-2.0 | The Windows host build [packs the icon](../crates/ferric-app/build/icon.rs) in a 55,519-byte ICO. This adds PNG and decompression work to the build and 27,239 bytes to the input resource. The executable avoids decoding the small PNGs at startup. Check all seven RGBA representations against the originals. |
+| `naga` 30.0.2, MIT OR Apache-2.0 | The platform build uses `wgsl-in` and `hlsl-out` to translate WarpUI’s own WGSL, avoiding a second set of hand-maintained shaders. This adds a host compilation unit. Review the version-specific sampler conversion on every upgrade. |
+
+The [shader builder](../crates/ferric-platform/build/shaders.rs) requires a native Windows build host with `fxc.exe` and `d3dcompiler_47.dll` under `C:\Program Files (x86)\Windows Kits\10\bin\<version>\<host-arch>`. It selects the newest eligible SDK, validates entry points and registers, then checks the emitted DXBC containers. The x64 SDK 10.0.26100.0 produced six `.cso` files totaling 13,916 bytes. All six matched byte-for-byte in [the later Windows image](#font-comparison). Per-crate build time and linked size remain unmeasured. See [whole-build measurements](PERFORMANCE.md).
 
 ## Source, asset and maintenance review
 
 - Four other Git repositories are pinned by upstream manifests. See [notices](../THIRD_PARTY_NOTICES.md) for sources and licensing. `tauri-winrt-notification` is a transitive native notification helper. No Tauri application framework or web view is present. No Microsoft assets were copied.
-- The MIT SVG cache unconditionally [includes a fallback font](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/crates/warpui_core/src/image_cache.rs#L33-L38) from outside the two crate directories. The file is separately licensed. Its directory notice and internal font metadata disagree. Both notices are retained. Verify provenance or remove that embedded dependency in an MIT-only adaptation before distributing binaries. The shell text itself uses a system family.
+- [Upstream Core](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/crates/warpui_core/src/image_cache.rs#L33-L38) embeds an external font. [Local Core](../vendor/warpui_core/src/image_cache.rs) uses installed fonts on demand. Both historical notices remain for earlier executables containing the asset.
 - Use the BSD-3-Clause branch of `bounded-vec-deque` 0.1.1. Its alternative deprecated GPL SPDX spelling triggers one warning. Duplicate versions are recorded for future pruning. Ten maintenance notices are listed by version and target in [the security register](SECURITY.md). No claim of active maintenance is made for every transitive dependency.
 - Python, Rustup, cargo-audit, cargo-deny, LLVM coverage tools, PowerShell, Gitleaks, Actionlint and X11 capture tools are development tooling. Python Xlib, Xvfb, xwd and Netpbm are used only to capture the Linux test window. None ships in the application. See [CI](CI.md) for installation assumptions. Scheduled work and packaging remain gated.
-- The owner has not specified distribution terms for the original project. [LICENSE](../LICENSE) retains rights and all packages have `publish = false`. This is a local development record. Before distribution verify per-target notices, corresponding source obligations, font provenance, the release SBOM and owner-selected terms.
+- The owner has not specified distribution terms for the original project. [LICENSE](../LICENSE) retains rights and all packages have `publish = false`. This is a local development record. Before distribution verify per-target notices, corresponding source obligations, any embedded fonts, the release SBOM and owner-selected terms.
 
 ### Font comparison
 
-The [upstream Google Fonts release of Roboto 2.137](https://github.com/google/fonts/commit/724bf98e9f5cb98a1d3d5044f45a2e286b817401) lists [Apache 2.0 in its metadata](https://github.com/google/fonts/blob/724bf98e9f5cb98a1d3d5044f45a2e286b817401/apache/roboto/METADATA.pb). Its regular TTF measures 171,676 bytes with SHA-256 `79e851404657dac2106b3d22ad256d47824a9a5765458edb72c9102a45816d95`. The 181,716-byte [Warp font](../THIRD_PARTY_NOTICES.md#roboto-regular) differs, including the glyph and character mapping tables. The shared version number cannot establish provenance. See [P0-04](SECURITY.md#findings-and-fixes) before packaging.
+The [upstream Google Fonts release of Roboto 2.137](https://github.com/google/fonts/commit/724bf98e9f5cb98a1d3d5044f45a2e286b817401) lists [Apache 2.0 in its metadata](https://github.com/google/fonts/blob/724bf98e9f5cb98a1d3d5044f45a2e286b817401/apache/roboto/METADATA.pb). Its regular TTF measures 171,676 bytes with SHA-256 `79e851404657dac2106b3d22ad256d47824a9a5765458edb72c9102a45816d95`. The 181,716-byte [Warp font](../THIRD_PARTY_NOTICES.md#roboto-regular) differs, including the glyph and character mapping tables. The shared version number cannot establish provenance. Keep earlier images containing those bytes on hold under [P0-04](SECURITY.md#findings-and-fixes).
+
+The full font byte sequence occurred at offset 11,421,736 in Windows baseline `4e6e7952450dd925c2ff7d23a02fac68539aa6634dcbe8162c7758c2e905bafa`. It was absent from Windows release prototype `0b3d3b2d95831397facb0592098c0b317cdd92b0c7505dfeef6ab322ddd46085` and the later build `234fafce942de6bdc827fc39d378150b466bcdaa3b116ce947a106197f013248`. To repeat per image, run the following after the source audit with `image` set to the executable path. The check covers only an exact, contiguous copy.
+
+```python
+font = git("show", f"{rev}:app/assets/bundled/fonts/roboto/Roboto-Regular.ttf")
+assert hashlib.sha256(font).hexdigest() == "747e6a2e82926f4cc92aef1cd1a4de05e43bbd61ca1c8eade85386c1d6e71bf1"
+data = Path(image).read_bytes()
+print(hashlib.sha256(data).hexdigest(), data.find(font))  # -1 means absent
+```
 
 ## Phase 1 local diagnostics
 
 The product manifest, inventory and lockfile do not include profiler code. The [request counter](../tests/diagnostics/build.py) pins [stats_alloc 0.1.10](https://docs.rs/stats_alloc/0.1.10/src/stats_alloc/lib.rs.html), MIT, to registry checksum `5c0e04424e733e69714ca1bbb9204c1a57f09f5493439520f9f68c132ad25eec` in the private copy only. It adds one dependency without transitive packages. Its existing global allocator wrapper avoids implementing an unsafe allocator in Ferric. Counts include reallocation growth and shrinkage. This older instrumentation crate is test-only and requires renewed maintenance and source review before reuse or upgrade. The complete instrumented Windows build added 458,752 bytes, including our reporting code. The published package metadata declares MIT. No instrumented binary is distributed.
 
-The [renderer experiment](../tests/diagnostics/renderer.py) extracts only regular files from the pinned MIT `crates/warpui/src`, its build script and the repository’s MIT notice. The private control flattens the crate's resolved non-test manifest and retains the notice. Both private variants share the control's dependencies. The [release policy test](../tests/check_warp.py) still requires the original precise Git sources in the product. No vendor tree, alternate production dependency, temporary patch or AGPL component enters the repository.
+The [renderer experiment](../tests/diagnostics/renderer.py) verifies and stages both tracked MIT trees in disposable copies and checks graph equivalence after instrumentation. The [Windows recovery probe](../tests/diagnostics/native_recovery.py) injects device, target, resize and presentation failures only in a private copy.
 
-The [Linux profiling setup](LINUX_PROFILING.md#private-profiler-tools) records the independently verified system analysis tools. They are external development tools, used with the accepted Linux binary. They add zero product bytes.
+The [Linux profiling tools](LINUX_PROFILING.md#private-profiler-tools) run separately from the application.
 
 ## Refresh and review
 
 ```sh
+python -I tests/check_vendor.py
+python -I tests/check_warp.py
 cargo tree --locked -p ferric-app
 python -I scripts/dependency-inventory.py > docs/dependencies.csv
-python -I tests/check_warp.py
 cargo audit
 python -I scripts/check-advisories.py
 cargo deny --locked check

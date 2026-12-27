@@ -90,8 +90,18 @@ impl Pipeline {
             return None;
         }
 
+        let start_offset = per_frame_state.rect_data.len();
+        Self::append_instances(layer, scene, &mut per_frame_state.rect_data);
+        let len = per_frame_state.rect_data.len() - start_offset;
+        Some(LayerState { start_offset, len })
+    }
+
+    pub(super) fn append_instances(
+        layer: &Layer,
+        scene: &Scene,
+        rect_instance_data: &mut Vec<shader_types::RectData>,
+    ) {
         let scale_factor = scene.scale_factor();
-        let mut rect_instance_data = Vec::with_capacity(layer.rects.len());
         for rect in &layer.rects {
             let bounds = rect.bounds * scale_factor;
 
@@ -188,12 +198,6 @@ impl Pipeline {
             );
             rect_instance_data.push(rect_data);
         }
-
-        let start_offset = per_frame_state.rect_data.len();
-        let len = rect_instance_data.len();
-        per_frame_state.rect_data.append(&mut rect_instance_data);
-
-        Some(LayerState { start_offset, len })
     }
 
     pub(super) fn finalize_per_frame_state(

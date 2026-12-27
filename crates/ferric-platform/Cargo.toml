@@ -6,7 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-# Only windows/native.rs may wrap native APIs. Match every other workspace lint.
+# Native bindings are confined to the audited Windows modules.
 [lints.rust]
 unsafe_code = "deny"
 unused_must_use = "deny"
@@ -20,3 +20,19 @@ undocumented_unsafe_blocks = "deny"
 [target.'cfg(target_os = "linux")'.dependencies]
 rustix = { version = "1.1.7", features = ["fs"] }
 x11rb = { version = "0.13.2", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+raw-window-handle = "0.6.2"
+windows = { version = "0.62.2", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_DirectComposition",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_System_Threading",
+    "Win32_System_RemoteDesktop",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(windows)'.build-dependencies]
+naga = { version = "=30.0.2", default-features = false, features = ["wgsl-in", "hlsl-out"] }

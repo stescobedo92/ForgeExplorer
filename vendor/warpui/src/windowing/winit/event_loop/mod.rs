@@ -508,6 +508,8 @@ pub(super) struct EventLoop {
     /// the Integrated GPU won't be rendered to and puts it in an idle / partially loaded state that
     /// will eventually trigger these DRI3 `BadMatch` errors when we attempt to render to it.
     downrank_non_nvidia_vulkan_adapters: bool,
+    #[cfg(windows)]
+    graphics_idle: Option<std::time::Instant>,
     /// Soft keyboard manager for mobile WASM.
     #[cfg(target_family = "wasm")]
     soft_keyboard_manager: Option<std::rc::Rc<crate::platform::wasm::SoftKeyboardManager>>,
@@ -531,6 +533,8 @@ impl EventLoop {
             ime_enabled: false,
             last_ime_cursor_area: None,
             downrank_non_nvidia_vulkan_adapters: false,
+            #[cfg(windows)]
+            graphics_idle: None,
             #[cfg(target_family = "wasm")]
             soft_keyboard_manager: None,
         }
@@ -580,12 +584,10 @@ impl EventLoop {
                 }
 
                 #[cfg(windows)]
-                match add_network_connection_listener(self.proxy.clone()) {
-                    Ok(listener) => {
-                        self.state.network_connection_listener = Some(listener);
-                    }
-                    Err(e) => {
-                        log::warn!("Creating a network connection listener failed: {e:?}");
+                if self.callbacks.has_internet_reachability_changed_callback() {
+                    match add_network_connection_listener(self.proxy.clone()) {
+                        Ok(listener) => self.state.network_connection_listener = Some(listener),
+                        Err(e) => log::warn!("Creating a network connection listener failed: {e:?}"),
                     }
                 }
 
@@ -925,6 +927,24 @@ impl EventLoop {
                 }
             }
             Event::WindowEvent { window_id, event } => self.handle_window_event(window_id, event),
+            #[cfg(windows)]
+            Event::AboutToWait => {
+                // Arm one wake per idle interval, without polling or a helper thread.
+                if let Some(deadline) = self.graphics_idle {
+                    if deadline > std::time::Instant::now() {
+                        window_target.set_control_flow(ControlFlow::WaitUntil(deadline));
+                    } else {
+                        self.graphics_idle = None;
+                        self.ui_app.update(|ctx| {
+                            for id in ctx.window_ids() {
+                                if let Some(window) = ctx.windows().platform_window(id) {
+                                    downcast_window(window.as_ref()).release_idle_buffers();
+                                }
+                            }
+                        });
+                    }
+                }
+            }
             Event::LoopExiting => {
                 // Hide all open windows such that, if the application takes a
                 // second or two to clean up before exiting, this isn't visible
@@ -1021,7 +1041,13 @@ impl EventLoop {
         })();
 
         match render_result {
-            Ok(_) => self.callbacks.for_window(window).frame_drawn(),
+            Ok(_) => {
+                #[cfg(windows)]
+                if window.hardware_active() {
+                    self.graphics_idle = Some(std::time::Instant::now() + std::time::Duration::from_secs(5));
+                }
+                self.callbacks.for_window(window).frame_drawn();
+            }
             Err(err) => {
                 log::warn!("Failed to render frame: {err:#}");
                 self.callbacks.for_window(window).frame_failed_to_draw();

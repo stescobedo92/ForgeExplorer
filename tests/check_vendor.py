@@ -1,4 +1,4 @@
-"""Verify the reviewed MIT WarpUI tree before invoking Cargo. Requires no Git or network."""
+"""Verify both reviewed MIT WarpUI trees before invoking Cargo. Requires no Git or network."""
 
 import hashlib
 import os
@@ -13,9 +13,12 @@ ROOT = Path(__file__).resolve().parents[1]
 REV = "1ee63fe1878495b0a28875e95e1531d5cbb349a5"
 # Hash the exact bytes from the pinned Git blobs plus the normalized manifest
 # and reviewed edits. Never regenerate this constant as part of a build.
-TREE_SHA256 = "484177d6e0d26f585daf414f9d9a3e10143a8a469afb82d251811ac849a18fcb"
-FILES = 143
+TREE_SHA256 = "8b93663b7510ff56c629287dd1b8a5bcfe13c8283a8dd9fa569fde5ea151c0e9"
+FILES = 144
 DIRECTORIES = 31  # Below vendor/warpui, excluding that directory itself.
+CORE_TREE_SHA256 = "49e3b4251793b50bb4ff3e538f6f12aa1adea32a31dd4b2e5c3dab4daaef3dce"
+CORE_FILES = 149
+CORE_DIRECTORIES = 27
 
 
 def is_directory(path):
@@ -42,13 +45,19 @@ def fingerprint(files):
     return tree.hexdigest()
 
 
-def tree_digest(root=ROOT):
+def tree_digest(root=ROOT, *, crate="warpui"):
     """Scan a project tree in O(bytes + n log n) time with bounded file counts."""
+    if crate == "warpui":
+        file_count, directory_count = FILES, DIRECTORIES
+    elif crate == "warpui_core":
+        file_count, directory_count = CORE_FILES, CORE_DIRECTORIES
+    else:
+        raise ValueError("Unrecognized vendor crate")
     root = Path(root)
     vendor = root / "vendor"
-    source = vendor / "warpui"
+    source = vendor / crate
     if not all(is_directory(path) for path in (root, vendor, source)):
-        raise ValueError("Expected the vendor/warpui directory")
+        raise ValueError(f"Expected the vendor/{crate} directory")
     files = {}
     directories = 0
     pending = [source]
@@ -60,35 +69,49 @@ def tree_digest(root=ROOT):
                     raise ValueError("Invalid vendor path")
                 if is_directory(path):
                     directories += 1
-                    if directories > DIRECTORIES:
+                    if directories > directory_count:
                         raise ValueError("Extra vendor directory")
                     pending.append(path)
                 else:
-                    if len(files) >= FILES:
+                    if len(files) >= file_count:
                         raise ValueError("Extra vendor file")
                     with path.open("rb") as stream:
                         files[path.relative_to(source).as_posix()] = hashlib.file_digest(
                             stream, "sha256"
                         ).hexdigest()
-    if len(files) != FILES or directories != DIRECTORIES:
+    if len(files) != file_count or directories != directory_count:
         raise ValueError("Incomplete vendor tree")
     return fingerprint(files)
 
 
+def verified_digests(root=ROOT):
+    """Check each independent pin before exposing either digest to callers."""
+    pins = {"warpui": TREE_SHA256, "warpui_core": CORE_TREE_SHA256}
+    for crate, expected in pins.items():
+        try:
+            actual = tree_digest(root, crate=crate)
+        except OSError as error:
+            raise ValueError(f"Unable to verify vendor/{crate}") from error
+        if actual != expected:
+            raise ValueError(f"Vendor contents differ from the reviewed {crate} patch")
+    return pins
+
+
 def verify_vendor(root=ROOT):
-    """Return the pinned digest only after a successful standalone verification."""
-    try:
-        actual = tree_digest(root)
-    except OSError as error:
-        raise ValueError("Unable to verify vendor tree") from error
-    if actual != TREE_SHA256:
-        raise ValueError("Vendor contents differ from the reviewed WarpUI patch")
-    return actual
+    """Verify both trees and preserve the renderer digest used by diagnostic reports."""
+    return verified_digests(root)["warpui"]
 
 
 class VendorBoundary(unittest.TestCase):
     def test_reviewed_tree(self):
         self.assertEqual(verify_vendor(), TREE_SHA256)
+        self.assertEqual(tree_digest(crate="warpui_core"), CORE_TREE_SHA256)
+        self.assertNotEqual(CORE_TREE_SHA256, TREE_SHA256)
+
+    def test_crate_selection_is_restricted(self):
+        for crate in ("", "..", "WarpUI", "warpui/../warpui_core", "/warpui"):
+            with self.subTest(crate=crate), self.assertRaises(ValueError):
+                tree_digest(crate=crate)
 
     def test_paths_and_contents_are_bound_independent_of_walk_order(self):
         files = {"Cargo.toml": "a" * 64, "build.rs": "b" * 64, "src/lib.rs": "c" * 64}
@@ -120,6 +143,10 @@ class VendorBoundary(unittest.TestCase):
             ("FILES", FILES + 1), ("FILES", FILES - 1),
             ("DIRECTORIES", DIRECTORIES + 1), ("DIRECTORIES", DIRECTORIES - 1),
             ("TREE_SHA256", "0" * 64),
+            ("CORE_FILES", CORE_FILES + 1), ("CORE_FILES", CORE_FILES - 1),
+            ("CORE_DIRECTORIES", CORE_DIRECTORIES + 1),
+            ("CORE_DIRECTORIES", CORE_DIRECTORIES - 1),
+            ("CORE_TREE_SHA256", "0" * 64),
         ):
             with self.subTest(key=key), patch.dict(globals(), {key: value}):
                 with self.assertRaises(ValueError):

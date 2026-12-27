@@ -14,7 +14,7 @@ VENDOR = runpy.run_path(str(ROOT / "tests/check_vendor.py"))
 REV = VENDOR["REV"]
 REMOTE = "https://github.com/warpdotdev/warp.git"
 WARP = f"git+{REMOTE}?rev={REV}#{REV}"
-GRAPH_SHA256 = "d4d9c0aeaeb271f0aea1ef668246d8b5626c98d976a165bad2962f8af3f6df78"
+GRAPH_SHA256 = "a5d671ab4f4fe197e9b742569cadfa75f4b0b0e4e9bb380d9f4bcb62683bb678"
 REGISTRY = "registry+https://github.com/rust-lang/crates.io-index"
 FIRST_PARTY = "LicenseRef-Ferric-Proprietary"
 FORK = re.compile(
@@ -49,23 +49,24 @@ def check_manifest(manifest):
             pin == {"git": REMOTE, "rev": REV, "default-features": False},
             f"unexpected Warp declaration for {name}",
         )
-    require(
-        manifest["patch"][REMOTE].get("warpui") == {"path": "vendor/warpui"}
-        and "vendor/warpui" in workspace.get("exclude", []),
-        "unexpected WarpUI patch",
-    )
+        path = f"vendor/{name}"
+        require(
+            manifest["patch"][REMOTE].get(name) == {"path": path}
+            and path in workspace.get("exclude", []),
+            f"unexpected WarpUI patch for {name}",
+        )
 
 
 def graph_digest(packages, nodes):
     """Canonicalize identities, features, aliases, dependency kinds and target conditions.
 
-    O((packages + edges) log(packages + edges)). The one reviewed vendor directory
-    is checked separately before substituting its upstream ID for comparisons.
+    O((packages + edges) log(packages + edges)). Both reviewed vendor directories
+    are checked separately before substituting their upstream ID for comparisons.
     """
     identities = {
         key: (
             p["name"], p["version"], p["license"],
-            WARP if p["name"] == "warpui" else p["source"],
+            WARP if p["name"] in UI else p["source"],
         )
         for key, p in packages.items()
     }
@@ -101,20 +102,15 @@ def check_graph(packages, nodes, members):
         require(all(dep in nodes for dep in nodes[key]["dependencies"]), "unknown dependency")
 
         if name in UI or source == WARP:
-            require(
-                (name == "warpui_core" and source == WARP)
-                or (name == "warpui" and source is None),
-                "unexpected Warp package or revision",
-            )
+            require(name in UI and source is None, "unexpected Warp package or revision")
             require(name not in ui and license_id == "MIT", "expected one MIT copy per UI crate")
-            if name == "warpui":
-                manifest = Path(package["manifest_path"])
-                require(
-                    key not in members and package["publish"] == []
-                    and manifest == ROOT / "vendor/warpui/Cargo.toml"
-                    and manifest.resolve(strict=True) == manifest,
-                    "misplaced or publishable vendor package",
-                )
+            manifest = Path(package["manifest_path"])
+            require(
+                key not in members and package["publish"] == []
+                and manifest == ROOT / "vendor" / name / "Cargo.toml"
+                and manifest.resolve(strict=True) == manifest,
+                "misplaced or publishable vendor package",
+            )
             require(nodes[key]["features"] == [], f"unreviewed features on {name}")
             ui[name] = key
         elif source is None:
@@ -139,7 +135,8 @@ def check_graph(packages, nodes, members):
     require(ui.keys() == UI, "missing WarpUI crate")
     require(set(local.values()) == members, "unexpected workspace members")
     require(
-        ADAPTERS | {"rstar", "ferric-app", "ferric-ui"} <= local.keys(),
+        ADAPTERS | {"rstar", "ferric-app", "ferric-core", "ferric-fs", "ferric-platform",
+                    "ferric-ui"} <= local.keys(),
         "missing local adapter or application crate",
     )
     ids = local | ui
@@ -147,7 +144,8 @@ def check_graph(packages, nodes, members):
         "ferric-app": {"ferric-core", "ferric-fs", "ferric-ui", "warpui"},
         "ferric-fs": {"ferric-core", "ferric-platform"},
         "ferric-ui": {"warpui_core"},
-        "warpui": {"warpui_core", "command", "markdown_parser", "sum_tree", "warp_errors"},
+        "warpui": {"warpui_core", "command", "markdown_parser", "sum_tree", "warp_errors",
+                   "ferric-platform"},
         "warpui_core": (ADAPTERS - {"command"}) | {"rstar"},
     }.items():
         dependencies = nodes[ids[name]]["dependencies"]
@@ -155,6 +153,15 @@ def check_graph(packages, nodes, members):
             {ids[dep] for dep in required} <= set(dependencies),
             f"unexpected dependency wiring for {name}",
         )
+    platform = ids["ferric-platform"]
+    edges = [edge for edge in nodes[ids["warpui"]]["deps"] if edge["pkg"] == platform]
+    require(
+        edges == [{
+            "name": "ferric_platform", "pkg": platform,
+            "dep_kinds": [{"kind": None, "target": 'cfg(target_os = "windows")'}],
+        }],
+        "expected one Windows-only WarpUI platform dependency",
+    )
     require(graph_digest(packages, nodes) == GRAPH_SHA256, "unreviewed dependency graph")
 
 
@@ -199,17 +206,37 @@ class WarpBoundary(unittest.TestCase):
             deps = old | {name: old[name] | {"rev": "0" * 40}}
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "Warp declaration"):
                 check_manifest(self.manifest | {"workspace": workspace | {"dependencies": deps}})
-        with self.assertRaisesRegex(ValueError, "WarpUI patch"):
-            check_manifest(self.manifest | {"patch": {REMOTE: {"warpui": {"path": "other"}}}})
+            patches = self.manifest["patch"][REMOTE] | {name: {"path": "other"}}
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "WarpUI patch"):
+                check_manifest(self.manifest | {"patch": {REMOTE: patches}})
+            excluded = [path for path in workspace["exclude"] if path != f"vendor/{name}"]
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "WarpUI patch"):
+                check_manifest(self.manifest | {"workspace": workspace | {"exclude": excluded}})
 
-    def test_only_reviewed_local_mit_renderer_is_accepted(self):
-        self.reject("warpui", "unexpected Warp", source=WARP)
-        self.reject("warpui", "one MIT copy", license="Apache-2.0")
-        self.reject("warpui", "misplaced", manifest_path=str(ROOT / "Cargo.toml"))
-        self.reject("warpui", "publishable", publish=None)
-        key = next(k for k, p in self.packages.items() if p["name"] == "warpui")
-        with self.assertRaisesRegex(ValueError, "misplaced"):
-            check_graph(self.packages, self.nodes, self.members | {key})
+    def test_only_reviewed_local_mit_packages_are_accepted(self):
+        for name in sorted(UI):
+            with self.subTest(name=name):
+                self.reject(name, "unexpected Warp", source=WARP)
+                self.reject(name, "one MIT copy", license="Apache-2.0")
+                self.reject(name, "misplaced", manifest_path=str(ROOT / "Cargo.toml"))
+                self.reject(name, "publishable", publish=None)
+                key = next(k for k, p in self.packages.items() if p["name"] == name)
+                with self.assertRaisesRegex(ValueError, "misplaced"):
+                    check_graph(self.packages, self.nodes, self.members | {key})
+
+    def test_renderer_platform_dependency_is_windows_only(self):
+        renderer = next(k for k, p in self.packages.items() if p["name"] == "warpui")
+        edges = self.nodes[renderer]["deps"]
+        platform, = (edge for edge in edges if edge["name"] == "ferric_platform")
+        rest = [edge for edge in edges if edge != platform]
+        for change in (
+            {"name": "other_platform"},
+            {"dep_kinds": [{"kind": None, "target": None}]},
+            {"dep_kinds": [{"kind": "build", "target": 'cfg(target_os = "windows")'}]},
+        ):
+            with self.subTest(change=change):
+                self.reject("warpui", "Windows-only", node=True, deps=[*rest, platform | change])
+        self.reject("warpui", "Windows-only", node=True, deps=rest)
 
     def test_transitive_drift(self):
         self.reject("tracing", "unreviewed dependency graph", version="0.0.0")

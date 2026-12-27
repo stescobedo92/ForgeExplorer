@@ -210,7 +210,7 @@ pub struct AppDelegate {
     /// be `None` for platforms that can't support global hotkeys.
     global_hotkey_handler: Option<GlobalHotKeyHandler>,
 
-    #[cfg(feature = "test-util")]
+    #[cfg(any(test, feature = "test-util"))]
     last_known_cursor: RefCell<Cursor>,
 }
 
@@ -234,7 +234,7 @@ impl AppDelegate {
             event_loop_proxy,
             clipboard: Box::<InMemoryClipboard>::default(),
             global_hotkey_handler,
-            #[cfg(feature = "test-util")]
+            #[cfg(any(test, feature = "test-util"))]
             last_known_cursor: RefCell::new(Cursor::Arrow),
         })
     }

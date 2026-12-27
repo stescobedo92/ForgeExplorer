@@ -15,13 +15,32 @@ use crate::{rendering::GPUPowerPreference, windowing};
 
 // The event loop owns initialization. Publish the worker before returning so no
 // startup channel or thread handshake is needed. A reset must drain its predecessor.
+#[cfg(windows)]
+type Probe = std::thread::JoinHandle<Option<ferric_platform::d3d11::Hardware>>;
+
 enum Instance {
+    #[cfg(windows)]
+    Deferred {
+        probe: Option<Probe>,
+        fallback: Box<dyn FnOnce() -> Arc<wgpu::Instance> + Send>,
+    },
     #[cfg(not(target_family = "wasm"))]
     Starting(std::thread::JoinHandle<Arc<wgpu::Instance>>),
     Ready(Arc<wgpu::Instance>),
 }
 
 impl Instance {
+    fn drain(self) {
+        #[cfg(windows)]
+        if let Self::Deferred { probe, .. } = self {
+            if let Some(worker) = probe {
+                drop(worker.join());
+            }
+            return;
+        }
+        drop(self.finish());
+    }
+
     fn finish(self) -> Arc<wgpu::Instance> {
         match self {
             #[cfg(not(target_family = "wasm"))]
@@ -29,6 +48,13 @@ impl Instance {
                 Ok(instance) => instance,
                 Err(panic) => std::panic::resume_unwind(panic),
             },
+            #[cfg(windows)]
+            Self::Deferred { probe, fallback } => {
+                if let Some(worker) = probe {
+                    drop(worker.join());
+                }
+                fallback()
+            }
             Self::Ready(instance) => instance,
         }
     }
@@ -39,16 +65,33 @@ static WGPU_INSTANCE: LazyLock<Mutex<Option<Instance>>> = LazyLock::new(Mutex::d
 /// Drops and recreates the global shared instance for genuine recovery.
 pub fn reset_wgpu_instance(display_handle: Box<dyn WgpuHasDisplayHandle>) {
     {
-        let mut slot = WGPU_INSTANCE.lock().unwrap_or_else(|error| error.into_inner());
+        let mut slot = WGPU_INSTANCE
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
         if let Some(previous) = slot.take() {
-            drop(previous.finish());
+            previous.drain();
         }
     }
-    init_wgpu_instance(display_handle);
+    start(display_handle, false);
 }
 
 /// Initializes the global wgpu instance.  This MUST be called before [`get_wgpu_instance()`].
 pub fn init_wgpu_instance(display_handle: Box<dyn WgpuHasDisplayHandle>) {
+    start(display_handle, true);
+}
+
+#[cfg(windows)]
+pub(crate) fn take_hardware() -> Option<ferric_platform::d3d11::Hardware> {
+    let mut slot = WGPU_INSTANCE
+        .lock()
+        .unwrap_or_else(|error| error.into_inner());
+    let Instance::Deferred { probe, .. } = slot.as_mut()? else {
+        return None;
+    };
+    probe.take()?.join().ok().flatten()
+}
+
+fn start(display_handle: Box<dyn WgpuHasDisplayHandle>, _initial: bool) {
     // Check whether DirectComposition should be explicitly disabled on Windows.
     let disable_dcomp = std::env::var("WARP_USE_DIRECT_COMPOSITION")
         .ok()
@@ -82,8 +125,25 @@ pub fn init_wgpu_instance(display_handle: Box<dyn WgpuHasDisplayHandle>) {
 
     // wgpu 30 receives the event loop's explicit X11 or Wayland handle above.
     // Never mutate the process environment from this thread.
-    let mut slot = WGPU_INSTANCE.lock().unwrap_or_else(|error| error.into_inner());
+    let mut slot = WGPU_INSTANCE
+        .lock()
+        .unwrap_or_else(|error| error.into_inner());
     slot.get_or_insert_with(|| {
+        // A user mask, composition override, integration captures and device
+        // recovery always use the full original wgpu initialization path.
+        #[cfg(windows)]
+        if _initial
+            && !cfg!(feature = "integration_tests")
+            && std::env::var_os("WGPU_BACKEND").is_none()
+            && std::env::var_os("WARP_USE_DIRECT_COMPOSITION").is_none()
+            && let Ok(probe) =
+                std::thread::Builder::new().spawn(|| ferric_platform::d3d11::Hardware::probe().ok())
+        {
+            return Instance::Deferred {
+                probe: Some(probe),
+                fallback: Box::new(create_instance),
+            };
+        }
         #[cfg(target_family = "wasm")]
         return Instance::Ready(create_instance());
         #[cfg(not(target_family = "wasm"))]
@@ -92,7 +152,9 @@ pub fn init_wgpu_instance(display_handle: Box<dyn WgpuHasDisplayHandle>) {
 }
 
 fn try_get_wgpu_instance() -> Option<Arc<wgpu::Instance>> {
-    let mut slot = WGPU_INSTANCE.lock().unwrap_or_else(|error| error.into_inner());
+    let mut slot = WGPU_INSTANCE
+        .lock()
+        .unwrap_or_else(|error| error.into_inner());
     if let Some(Instance::Ready(instance)) = slot.as_ref() {
         return Some(Arc::clone(instance));
     }
@@ -104,7 +166,16 @@ fn try_get_wgpu_instance() -> Option<Arc<wgpu::Instance>> {
 /// Wait for any in-flight initialization before process teardown, without
 /// enumerating adapters or creating a new device or display.
 pub fn finish_initialization() {
+    #[cfg(not(windows))]
     drop(try_get_wgpu_instance());
+    #[cfg(windows)]
+    let mut slot = WGPU_INSTANCE
+        .lock()
+        .unwrap_or_else(|error| error.into_inner());
+    #[cfg(windows)]
+    if let Some(instance) = slot.take() {
+        instance.drain();
+    }
 }
 
 /// Helper function to get a [`wgpu::Instance`].
@@ -133,7 +204,7 @@ pub async fn print_wgpu_adapters(
 
     let sorted = resources::sort_adapters(
         adapters,
-        backend_preference.map(to_wgpu_backend),
+        backend_preference.and_then(to_wgpu_backend),
         &gpu_power_preference,
         windowing_system,
         // This value is only ever true after failing to render frames, which we never attempt when
@@ -214,13 +285,32 @@ pub(crate) fn from_wgpu_backend(backend: wgpu::Backend) -> GraphicsBackend {
 }
 
 /// Converts a [`GraphicsBackend`] to a [`wgpu::Backend`].
-pub(crate) fn to_wgpu_backend(backend: GraphicsBackend) -> wgpu::Backend {
-    match backend {
+pub(crate) fn to_wgpu_backend(backend: GraphicsBackend) -> Option<wgpu::Backend> {
+    Some(match backend {
+        GraphicsBackend::Dx11 => return None,
         GraphicsBackend::Empty => wgpu::Backend::Noop,
         GraphicsBackend::Dx12 => wgpu::Backend::Dx12,
         GraphicsBackend::Vulkan => wgpu::Backend::Vulkan,
         GraphicsBackend::Gl => wgpu::Backend::Gl,
         GraphicsBackend::Metal => wgpu::Backend::Metal,
         GraphicsBackend::BrowserWebGpu => wgpu::Backend::BrowserWebGpu,
+    })
+}
+
+/// Keep enumeration available on demand without paying for every graphics
+/// driver when an application never opens its backend selector.
+#[cfg(windows)]
+pub(crate) fn supported_with_dx11(window: Arc<winit::window::Window>) -> Vec<GraphicsBackend> {
+    let mut supported = vec![GraphicsBackend::Dx11];
+    let instance = get_wgpu_instance();
+    if let Ok(surface) = instance.create_surface(window) {
+        for adapter in crate::r#async::block_on(instance.enumerate_adapters(wgpu_backend_options()))
+        {
+            let backend = from_wgpu_backend(adapter.get_info().backend);
+            if !supported.contains(&backend) && adapter.is_surface_supported(&surface) {
+                supported.push(backend);
+            }
+        }
     }
+    supported
 }

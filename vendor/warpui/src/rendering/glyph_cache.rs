@@ -129,7 +129,7 @@ impl<Texture> GlyphCache<Texture> {
                 let idx = texture_offset.texture_id.as_usize();
                 if idx >= self.textures.len() {
                     self.textures
-                        .resize_with(idx + 1, || create_texture(ATLAS_SIZE));
+                        .resize_with(idx + 1, || create_texture(self.atlas_manager.side()));
                 }
                 let texture = &mut self.textures[idx];
                 insert_into_texture(texture_offset.allocated_region, &rasterized_glyph, texture);

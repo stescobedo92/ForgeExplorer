@@ -69,7 +69,11 @@ impl Allocator {
     /// returns an [`AllocatedRegion`] that describes the region of the texture that was allocated.
     /// Returns an [`AllocationError`] if the item was unable to be inserted into the atlas.
     pub fn insert(&mut self, element_size: Vector2I) -> Result<AllocatedRegion, AllocationError> {
-        if element_size.x() > self.width || element_size.y() > self.height {
+        if element_size.x() <= 0
+            || element_size.y() <= 0
+            || element_size.x() > self.width
+            || element_size.y() > self.height
+        {
             return Err(AllocationError::ItemTooLarge);
         }
 
@@ -118,7 +122,7 @@ impl Allocator {
     fn room_in_row(&self, element_size: Vector2I) -> bool {
         let next_extent = self.row_extent + element_size.x();
         let enough_width = next_extent <= self.width;
-        let enough_height = element_size.y() < (self.height - self.row_baseline);
+        let enough_height = element_size.y() <= (self.height - self.row_baseline);
 
         enough_width && enough_height
     }

@@ -1,5 +1,6 @@
 //! Local Windows locations. No directory opens or label lookups.
 
+pub mod d3d11;
 mod native;
 
 use crate::KnownFolder;
