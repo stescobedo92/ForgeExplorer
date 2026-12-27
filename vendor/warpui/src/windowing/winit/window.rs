@@ -670,6 +670,8 @@ enum RenderingResources {
     },
     #[cfg(windows)]
     Dx11(renderer::dx11::Renderer),
+    #[cfg(target_os = "linux")]
+    X11Software(renderer::x11::Renderer),
 }
 
 impl RenderingResources {
@@ -695,6 +697,28 @@ impl RenderingResources {
             resources,
             renderer,
         })
+    }
+
+    #[cfg(target_os = "linux")]
+    fn software(window: &Arc<winit::window::Window>, options: &WindowOptions) -> Option<Self> {
+        use warpui_core::rendering::{GPUBackend, GPUDeviceInfo, GPUDeviceType};
+        if options.backend_preference.is_some()
+            || !matches!(options.style, WindowStyle::Normal)
+            || !matches!(options.background_backdrop, WindowBackdrop::None)
+            || options.background_blur_radius_pixels.is_some()
+            || !crate::rendering::wgpu::take_software()
+        {
+            return None;
+        }
+        let renderer = renderer::x11::Renderer::new(window.clone()).ok()?;
+        (options.on_gpu_device_info_reported)(GPUDeviceInfo {
+            device_type: GPUDeviceType::Cpu,
+            device_name: "X11".to_owned(),
+            driver_name: String::new(),
+            driver_info: String::new(),
+            backend: GPUBackend::X11Software,
+        });
+        Some(Self::X11Software(renderer))
     }
 
     #[cfg(windows)]
@@ -813,7 +837,9 @@ impl Window {
             #[cfg(windows)]
             let primary =
                 RenderingResources::accelerated(&window, &window_options, initial_surface_size);
-            #[cfg(not(windows))]
+            #[cfg(target_os = "linux")]
+            let primary = RenderingResources::software(&window, &window_options);
+            #[cfg(not(any(windows, target_os = "linux")))]
             let primary = None;
             Some(match primary {
                 Some(resources) => resources,
@@ -877,6 +903,8 @@ impl Window {
                 }
                 #[cfg(windows)]
                 RenderingResources::Dx11(_) => {} // Resize at begin(), with same-frame recovery.
+                #[cfg(target_os = "linux")]
+                RenderingResources::X11Software(_) => {} // Resize on the next draw.
             }
             inner.surface_size = window_size;
             inner.surface_requires_reconfiguration = false;
@@ -909,6 +937,25 @@ impl Window {
             return Ok(());
         };
 
+        #[cfg(target_os = "linux")]
+        if let Some(RenderingResources::X11Software(cpu)) = inner.rendering_resources.as_mut()
+            && (self.capture_callback.borrow().is_some()
+                || cpu.render(&scene, font_cache, inner.surface_size).is_err())
+        {
+            // Discard the private pixmap and retry this exact scene with wgpu.
+            drop(inner.rendering_resources.take());
+            inner.rendering_resources = Some(
+                RenderingResources::wgpu(
+                    &inner.window,
+                    inner.gpu_power_preference,
+                    inner.backend_preference,
+                    &inner.on_gpu_device_selected,
+                    inner.surface_size.max(Vector2F::splat(1.)),
+                    false,
+                )
+                .map_err(|_| renderer::Error::DeviceLost)?,
+            );
+        }
         #[cfg(windows)]
         if let Some(RenderingResources::Dx11(native)) = inner.rendering_resources.as_mut() {
             // Preserve the pending capture and scene if the native path fails.
@@ -950,6 +997,8 @@ impl Window {
             None => return Ok(()),
             #[cfg(windows)]
             Some(RenderingResources::Dx11(_)) => {}
+            #[cfg(target_os = "linux")]
+            Some(RenderingResources::X11Software(_)) => {}
             Some(RenderingResources::Wgpu {
                 resources,
                 renderer,
@@ -1722,6 +1771,8 @@ impl crate::platform::Window for Window {
                     RenderingResources::Wgpu { resources, .. } => resources,
                     #[cfg(windows)]
                     RenderingResources::Dx11(_) => return false,
+                    #[cfg(target_os = "linux")]
+                    RenderingResources::X11Software(_) => return false,
                 };
                 let surface = &resources.surface;
                 let adapter = &resources.adapter;
@@ -1751,6 +1802,8 @@ impl crate::platform::Window for Window {
                 }
                 #[cfg(windows)]
                 RenderingResources::Dx11(_) => GraphicsBackend::Dx11,
+                #[cfg(target_os = "linux")]
+                RenderingResources::X11Software(_) => GraphicsBackend::X11Software,
             })
             .unwrap_or(GraphicsBackend::Empty)
     }
@@ -1768,7 +1821,11 @@ impl crate::platform::Window for Window {
                 .collect_vec(),
             #[cfg(windows)]
             Some(RenderingResources::Dx11(_)) => {
-                crate::rendering::wgpu::supported_with_dx11(inner.window.clone())
+                crate::rendering::wgpu::supported_with(inner.window.clone(), GraphicsBackend::Dx11)
+            }
+            #[cfg(target_os = "linux")]
+            Some(RenderingResources::X11Software(_)) => {
+                crate::rendering::wgpu::supported_with(inner.window.clone(), GraphicsBackend::X11Software)
             }
             None => Vec::new(),
         }
@@ -1844,6 +1901,8 @@ impl platform::WindowContext for Window {
                 }
                 #[cfg(windows)]
                 RenderingResources::Dx11(_) => 16384,
+                #[cfg(target_os = "linux")]
+                RenderingResources::X11Software(_) => renderer::x11::MAX_SIDE,
             })
     }
 

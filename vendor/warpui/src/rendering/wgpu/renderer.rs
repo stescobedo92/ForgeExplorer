@@ -1,5 +1,7 @@
 #[cfg(windows)]
 pub(crate) mod dx11;
+#[cfg(target_os = "linux")]
+pub(crate) mod x11;
 mod frame;
 mod glyph;
 mod image;

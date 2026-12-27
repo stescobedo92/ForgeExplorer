@@ -13,10 +13,10 @@ ROOT = Path(__file__).resolve().parents[1]
 REV = "1ee63fe1878495b0a28875e95e1531d5cbb349a5"
 # Hash the exact bytes from the pinned Git blobs plus the normalized manifest
 # and reviewed edits. Never regenerate this constant as part of a build.
-TREE_SHA256 = "8b93663b7510ff56c629287dd1b8a5bcfe13c8283a8dd9fa569fde5ea151c0e9"
-FILES = 144
+TREE_SHA256 = "a9e07f803e3536225a6f05e8585d64d02a83ef2efaaac8025dbfb64735b8fe23"
+FILES = 146
 DIRECTORIES = 31  # Below vendor/warpui, excluding that directory itself.
-CORE_TREE_SHA256 = "49e3b4251793b50bb4ff3e538f6f12aa1adea32a31dd4b2e5c3dab4daaef3dce"
+CORE_TREE_SHA256 = "26391211623b360ec0693f6cb406c4e1d91c20cc91d32f66e2ee98bde0992a7d"
 CORE_FILES = 149
 CORE_DIRECTORIES = 27
 
@@ -103,6 +103,17 @@ def verify_vendor(root=ROOT):
 
 
 class VendorBoundary(unittest.TestCase):
+    def test_macos_requires_real_shaders_and_volatile_defaults(self):
+        verify_vendor()
+        package = ROOT / "vendor/warpui"
+        build = (package / "build.rs").read_text(encoding="utf-8")
+        if "WARP_LOCAL_SKIP_METAL" in build or 'library.starts_with(b"MTLB")' not in build:
+            self.fail("Metal library verification must be mandatory")
+        app = (package / "src/platform/mac/objc/app.m").read_text(encoding="utf-8")
+        if ('registerDefaults:@{@"NSAutoFillHeuristicControllerEnabled": @NO}' not in app
+                or 'setBool:NO forKey:@"NSAutoFillHeuristicControllerEnabled"' in app):
+            self.fail("This app preference must stay volatile")
+
     def test_reviewed_tree(self):
         self.assertEqual(verify_vendor(), TREE_SHA256)
         self.assertEqual(tree_digest(crate="warpui_core"), CORE_TREE_SHA256)

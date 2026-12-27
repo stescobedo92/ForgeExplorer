@@ -212,7 +212,8 @@ NSUInteger activeScreenId() {
     // * Zed: https://github.com/zed-industries/zed/issues/33182
     // * Twitter thread discussing the issue: https://x.com/mitchellh/status/1967324131801915875
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-    [defaults setBool:NO forKey:@"NSAutoFillHeuristicControllerEnabled"];
+    // Keep this default in the volatile registration domain.
+    [defaults registerDefaults:@{@"NSAutoFillHeuristicControllerEnabled": @NO}];
 
     if (rustWrapper) warp_app_will_finish_launching(note.object);
 }

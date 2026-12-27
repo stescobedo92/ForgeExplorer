@@ -123,7 +123,15 @@ pub fn maybe_register_xlib_error_hook<T>(event_loop: &EventLoop<T>) {
 /// available and metadata about them.
 fn get_x11_extension_info_map() -> std::collections::HashMap<u8, X11ExtensionInfo> {
     let mut extension_map = Default::default();
-    let Ok((xcb, _)) = x11rb::rust_connection::RustConnection::connect(None) else {
+    #[cfg(target_os = "linux")]
+    let Some(display) = crate::rendering::wgpu::linux::unix_display() else {
+        return extension_map;
+    };
+    #[cfg(target_os = "linux")]
+    let display = Some(display.as_str());
+    #[cfg(not(target_os = "linux"))]
+    let display = None;
+    let Ok((xcb, _)) = x11rb::rust_connection::RustConnection::connect(display) else {
         return extension_map;
     };
 

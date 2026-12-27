@@ -77,6 +77,15 @@ impl<Texture> GlyphCache<Texture> {
         }
     }
 
+    /// Only an immediate rasterizer with no outstanding draw references may
+    /// discard pages between glyphs. GPU commands retain page indices until submit.
+    #[cfg(target_os = "linux")]
+    pub(crate) fn bound_immediate_cache(&mut self) {
+        if self.cache.len() >= 4096 || self.textures.len() >= 4 {
+            *self = Self::new(self.glyph_config);
+        }
+    }
+
     pub(crate) fn update_config(&mut self, glyph_config: &rendering::GlyphConfig) {
         // If the glyph rendering configuration has changed, blow away the cache
         // and replace ourself with a new one.
@@ -145,6 +154,26 @@ impl<Texture> GlyphCache<Texture> {
                 Ok(Some(glyph_texture_offset))
             }
             Some(gto) => Ok(Some(*gto)),
+        }
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn immediate_cache_reclaims_all_pages_at_the_bound() {
+        let mut cache = GlyphCache::new(rendering::GlyphConfig::default());
+        for _ in 0..64 {
+            for expected in 1..=3 {
+                cache.textures.push(());
+                cache.bound_immediate_cache();
+                assert_eq!(cache.textures.len(), expected);
+            }
+            cache.textures.push(());
+            cache.bound_immediate_cache();
+            assert!(cache.textures.is_empty());
         }
     }
 }

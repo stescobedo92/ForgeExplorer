@@ -25,6 +25,10 @@ fn main() -> TerminationResult {
         let _ = writeln!(std::io::stderr(), "{}", ferric_ui::USAGE);
         std::process::exit(2);
     };
+    #[cfg(target_os = "linux")]
+    if let Some(code) = warpui::rendering::wgpu::register_x11_probe() {
+        std::process::exit(code);
+    }
     let builder = AppBuilder::new(callbacks(), Box::new(ferric_ui::Art), None);
     #[cfg(target_os = "linux")]
     let builder = {

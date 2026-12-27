@@ -1,3 +1,7 @@
+#[cfg(target_os = "linux")]
+pub(crate) mod linux;
+#[cfg(target_os = "linux")]
+pub use linux::register_x11_probe;
 pub mod renderer;
 mod resources;
 mod shader_types;
@@ -18,8 +22,11 @@ use crate::{rendering::GPUPowerPreference, windowing};
 #[cfg(windows)]
 type Probe = std::thread::JoinHandle<Option<ferric_platform::d3d11::Hardware>>;
 
+#[cfg(target_os = "linux")]
+type Probe = std::thread::JoinHandle<bool>;
+
 enum Instance {
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     Deferred {
         probe: Option<Probe>,
         fallback: Box<dyn FnOnce() -> Arc<wgpu::Instance> + Send>,
@@ -31,7 +38,7 @@ enum Instance {
 
 impl Instance {
     fn drain(self) {
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         if let Self::Deferred { probe, .. } = self {
             if let Some(worker) = probe {
                 drop(worker.join());
@@ -48,7 +55,7 @@ impl Instance {
                 Ok(instance) => instance,
                 Err(panic) => std::panic::resume_unwind(panic),
             },
-            #[cfg(windows)]
+            #[cfg(any(windows, target_os = "linux"))]
             Self::Deferred { probe, fallback } => {
                 if let Some(worker) = probe {
                     drop(worker.join());
@@ -91,6 +98,43 @@ pub(crate) fn take_hardware() -> Option<ferric_platform::d3d11::Hardware> {
     probe.take()?.join().ok().flatten()
 }
 
+#[cfg(target_os = "linux")]
+pub(crate) fn take_software() -> bool {
+    let probe = {
+        let mut slot = WGPU_INSTANCE.lock().unwrap_or_else(|err| err.into_inner());
+        let Some(Instance::Deferred { probe, .. }) = slot.as_mut() else {
+            return false;
+        };
+        probe.take()
+    };
+    probe.is_some_and(|handle| handle.join().unwrap_or(false))
+}
+
+fn new_instance(
+    display_handle: Box<dyn WgpuHasDisplayHandle>,
+    disable_dcomp: bool,
+) -> Arc<wgpu::Instance> {
+    let dx12_shader_compiler = get_dx12_shader_compiler();
+    Arc::new(wgpu::Instance::new(wgpu::InstanceDescriptor {
+        backends: wgpu_backend_options(),
+        backend_options: wgpu::BackendOptions {
+            dx12: wgpu::Dx12BackendOptions {
+                presentation_system: if disable_dcomp {
+                    wgpu::wgt::Dx12SwapchainKind::DxgiFromHwnd
+                } else {
+                    wgpu::wgt::Dx12SwapchainKind::DxgiFromVisual
+                },
+                shader_compiler: dx12_shader_compiler.unwrap_or(wgpu::Dx12Compiler::Fxc),
+                ..Default::default()
+            },
+            ..Default::default()
+        },
+        flags: wgpu::InstanceFlags::empty(),
+        memory_budget_thresholds: Default::default(),
+        display: Some(display_handle),
+    }))
+}
+
 fn start(display_handle: Box<dyn WgpuHasDisplayHandle>, _initial: bool) {
     // Check whether DirectComposition should be explicitly disabled on Windows.
     let disable_dcomp = std::env::var("WARP_USE_DIRECT_COMPOSITION")
@@ -100,28 +144,9 @@ fn start(display_handle: Box<dyn WgpuHasDisplayHandle>, _initial: bool) {
             val == "0" || val == "false"
         });
 
-    // A helper function to create a wgpu instance with the appropriate configuration.
-    let create_instance = move || {
-        let dx12_shader_compiler = get_dx12_shader_compiler();
-        Arc::new(wgpu::Instance::new(wgpu::InstanceDescriptor {
-            backends: wgpu_backend_options(),
-            backend_options: wgpu::BackendOptions {
-                dx12: wgpu::Dx12BackendOptions {
-                    presentation_system: if disable_dcomp {
-                        wgpu::wgt::Dx12SwapchainKind::DxgiFromHwnd
-                    } else {
-                        wgpu::wgt::Dx12SwapchainKind::DxgiFromVisual
-                    },
-                    shader_compiler: dx12_shader_compiler.unwrap_or(wgpu::Dx12Compiler::Fxc),
-                    ..Default::default()
-                },
-                ..Default::default()
-            },
-            flags: wgpu::InstanceFlags::empty(),
-            memory_budget_thresholds: Default::default(),
-            display: Some(display_handle),
-        }))
-    };
+    #[cfg(target_os = "linux")]
+    let check_cpu = _initial && linux::eligible(display_handle.as_ref());
+    let create_instance = move || new_instance(display_handle, disable_dcomp);
 
     // wgpu 30 receives the event loop's explicit X11 or Wayland handle above.
     // Never mutate the process environment from this thread.
@@ -139,6 +164,13 @@ fn start(display_handle: Box<dyn WgpuHasDisplayHandle>, _initial: bool) {
             && let Ok(probe) =
                 std::thread::Builder::new().spawn(|| ferric_platform::d3d11::Hardware::probe().ok())
         {
+            return Instance::Deferred {
+                probe: Some(probe),
+                fallback: Box::new(create_instance),
+            };
+        }
+        #[cfg(target_os = "linux")]
+        if check_cpu && let Ok(probe) = std::thread::Builder::new().spawn(linux::probe) {
             return Instance::Deferred {
                 probe: Some(probe),
                 fallback: Box::new(create_instance),
@@ -166,6 +198,16 @@ fn try_get_wgpu_instance() -> Option<Arc<wgpu::Instance>> {
 /// Wait for any in-flight initialization before process teardown, without
 /// enumerating adapters or creating a new device or display.
 pub fn finish_initialization() {
+    #[cfg(target_os = "linux")]
+    {
+        let mut slot = WGPU_INSTANCE.lock().unwrap_or_else(|err| err.into_inner());
+        if let Some(Instance::Deferred { probe, .. }) = slot.as_mut() {
+            if let Some(worker) = probe.take() {
+                drop(worker.join());
+            }
+            return;
+        }
+    }
     #[cfg(not(windows))]
     drop(try_get_wgpu_instance());
     #[cfg(windows)]
@@ -288,6 +330,8 @@ pub(crate) fn from_wgpu_backend(backend: wgpu::Backend) -> GraphicsBackend {
 pub(crate) fn to_wgpu_backend(backend: GraphicsBackend) -> Option<wgpu::Backend> {
     Some(match backend {
         GraphicsBackend::Dx11 => return None,
+        #[cfg(target_os = "linux")]
+        GraphicsBackend::X11Software => return None,
         GraphicsBackend::Empty => wgpu::Backend::Noop,
         GraphicsBackend::Dx12 => wgpu::Backend::Dx12,
         GraphicsBackend::Vulkan => wgpu::Backend::Vulkan,
@@ -299,9 +343,12 @@ pub(crate) fn to_wgpu_backend(backend: GraphicsBackend) -> Option<wgpu::Backend>
 
 /// Keep enumeration available on demand without paying for every graphics
 /// driver when an application never opens its backend selector.
-#[cfg(windows)]
-pub(crate) fn supported_with_dx11(window: Arc<winit::window::Window>) -> Vec<GraphicsBackend> {
-    let mut supported = vec![GraphicsBackend::Dx11];
+#[cfg(any(windows, target_os = "linux"))]
+pub(crate) fn supported_with(
+    window: Arc<winit::window::Window>,
+    primary: GraphicsBackend,
+) -> Vec<GraphicsBackend> {
+    let mut supported = vec![primary];
     let instance = get_wgpu_instance();
     if let Ok(surface) = instance.create_surface(window) {
         for adapter in crate::r#async::block_on(instance.enumerate_adapters(wgpu_backend_options()))

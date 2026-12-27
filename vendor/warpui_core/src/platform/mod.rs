@@ -765,6 +765,9 @@ pub enum GraphicsBackend {
     BrowserWebGpu,
     #[cfg_attr(feature = "schema_gen", schemars(description = "DirectX 11."))]
     Dx11,
+    /// WarpUI rasterizer on X11 when all discovered drivers are CPU-only.
+    #[cfg(target_os = "linux")]
+    X11Software,
 }
 
 impl GraphicsBackend {
@@ -772,6 +775,8 @@ impl GraphicsBackend {
         match self {
             GraphicsBackend::Empty => "",
             GraphicsBackend::Dx12 => "DirectX 12",
+            #[cfg(target_os = "linux")]
+            GraphicsBackend::X11Software => "X11 Software",
             GraphicsBackend::Dx11 => "DirectX 11",
             GraphicsBackend::Vulkan => "Vulkan",
             GraphicsBackend::Gl => "OpenGL",

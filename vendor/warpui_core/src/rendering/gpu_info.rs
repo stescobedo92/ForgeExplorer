@@ -45,6 +45,9 @@ pub enum GPUBackend {
     BrowserWebGpu,
     /// Direct3D 11 (Windows)
     Dx11,
+    /// WarpUI rasterizer on X11 when all discovered drivers are CPU-only.
+    #[cfg(target_os = "linux")]
+    X11Software,
 }
 
 impl Display for GPUBackend {
@@ -54,6 +57,8 @@ impl Display for GPUBackend {
             GPUBackend::Vulkan => write!(f, "Vulkan"),
             GPUBackend::Metal => write!(f, "Metal"),
             GPUBackend::Dx12 => write!(f, "Dx12"),
+            #[cfg(target_os = "linux")]
+            GPUBackend::X11Software => write!(f, "X11 Software"),
             GPUBackend::Dx11 => write!(f, "Dx11"),
             GPUBackend::Gl => write!(f, "Gl"),
             GPUBackend::BrowserWebGpu => write!(f, "BrowserWebGpu"),

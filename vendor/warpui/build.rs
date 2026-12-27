@@ -79,13 +79,6 @@ fn compile_metal_shaders() {
     let lib_path = out_path.join("shaders.metallib");
     let lib_path = lib_path.to_str().unwrap();
 
-    // LOCAL VERIFICATION ONLY (never commit): this machine has no Metal
-    // toolchain; an empty library satisfies `include_bytes!` for `cargo check`.
-    if env::var("WARP_LOCAL_SKIP_METAL").is_ok() {
-        std::fs::write(lib_path, b"").expect("write empty metallib");
-        return;
-    }
-
     println!("cargo:rerun-if-changed={header_path}");
     println!("cargo:rerun-if-changed={metal_path}");
     println!("cargo:rerun-if-env-changed=MACOSX_DEPLOYMENT_TARGET");
@@ -129,8 +122,13 @@ fn compile_metal_shaders() {
         .expect("error compiling metal shaders to .metallib");
     assert!(
         result.status.success(),
-        "error compling metal shaders to .metallib; {}",
+        "error compiling metal shaders to .metallib; {}",
         std::str::from_utf8(&result.stderr).unwrap(),
+    );
+    let library = std::fs::read(lib_path).expect("read compiled Metal library");
+    assert!(
+        library.len() > 4 && library.starts_with(b"MTLB"),
+        "expected a nonempty compiled Metal library"
     );
 }
 
