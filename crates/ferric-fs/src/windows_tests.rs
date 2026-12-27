@@ -64,6 +64,10 @@ fn directory_rejects_a_reparse_point_as_target_and_ancestor() -> io::Result<()> 
         return Err(io::Error::other("Unexpected junction target"));
     }
     for path in [&alias, &alias.join("nested")] {
+        assert_eq!(
+            directory_stamp(&tests::fixture_location(path)?, &active),
+            Err(ReadError::Denied)
+        );
         if !matches!(directory(path, &active), Err(ReadError::Denied)) {
             return Err(io::Error::other("Expected junction denial"));
         }
@@ -119,6 +123,10 @@ fn fresh_drive_list_rejects_forged_history_and_releases_directory_pins() -> io::
         if !matches!(list(tab.location(), &active), Err(ReadError::Missing)) {
             return Err(io::Error::other("A subfolder was accepted as a drive"));
         }
+        assert_eq!(
+            directory_stamp(tab.location(), &active),
+            Err(ReadError::Missing)
+        );
 
         let cursor =
             directory(child, &active).map_err(|_| io::Error::other("Fixture not readable"))?;

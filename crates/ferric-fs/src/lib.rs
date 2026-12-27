@@ -8,8 +8,9 @@ use ferric_platform::{KnownFolder, known_folder, local_drives};
 pub use scan::{Scan, Watch, scan};
 use std::{
     io,
-    path::Path,
+    path::{Path, PathBuf},
     sync::atomic::{AtomicBool, Ordering},
+    time::SystemTime,
 };
 
 fn failure(error: io::Error) -> ReadError {
@@ -39,6 +40,22 @@ pub fn list(location: &Location, cancelled: &AtomicBool) -> Result<Entries, Read
     open(location, MetadataLevel::Basic, cancelled).map(names)
 }
 
+/// Worker-only refresh hint for a local directory. Revalidate the location and
+/// read its pinned modification time without enumerating any children. Cost
+/// depends on the mount table and path depth, independent of directory size.
+///
+/// Compare for inequality. Equal timestamps can hide same-tick changes and
+/// writes to existing files. Use [`Watch`] for full snapshot comparisons.
+pub fn directory_stamp(
+    location: &Location,
+    cancelled: &AtomicBool,
+) -> Result<SystemTime, ReadError> {
+    let path = resolve_directory(location, cancelled)?;
+    let info = pinned_metadata(&path, cancelled)?;
+    check(cancelled)?;
+    info.modified().map_err(failure)
+}
+
 #[cfg(all(test, any(windows, target_os = "linux")))]
 fn directory(path: &Path, cancelled: &AtomicBool) -> Result<Entries, ReadError> {
     open_directory(path, MetadataLevel::Basic, cancelled).map(names)
@@ -52,28 +69,36 @@ fn details(info: &std::fs::Metadata, kind: EntryKind) -> Option<Details> {
     })
 }
 
-/// O(mounts + depth). Resolve only an explicit shell request and recheck drive
-/// membership on every visit, including Back and Reopen after a disk removal.
 fn open(
     location: &Location,
     level: MetadataLevel,
     cancelled: &AtomicBool,
 ) -> Result<Records, ReadError> {
+    if location.drives() {
+        check(cancelled)?;
+        let drives = local_drives().map_err(failure)?;
+        return Ok(Box::new(drives.into_iter().map(|path| {
+            Ok((
+                Entry {
+                    name: path.into_os_string(),
+                    kind: EntryKind::Drive,
+                },
+                None,
+            ))
+        })));
+    }
+    let path = resolve_directory(location, cancelled)?;
+    open_directory(&path, level, cancelled)
+}
+
+/// Recheck drive membership on every visit and probe, including Back and
+/// Reopen after a disk removal. The drive overview has no directory handle.
+fn resolve_directory(location: &Location, cancelled: &AtomicBool) -> Result<PathBuf, ReadError> {
     check(cancelled)?;
     let mut path = if location.place() == Place::Computer {
-        let drives = local_drives().map_err(failure)?;
-        let Some(root) = location.drive() else {
-            return Ok(Box::new(drives.into_iter().map(|path| {
-                Ok((
-                    Entry {
-                        name: path.into_os_string(),
-                        kind: EntryKind::Drive,
-                    },
-                    None,
-                ))
-            })));
-        };
-        drives
+        let root = location.drive().ok_or(ReadError::Unavailable)?;
+        local_drives()
+            .map_err(failure)?
             .into_iter()
             .find(|p| p == root)
             .ok_or(ReadError::Missing)?
@@ -93,7 +118,20 @@ fn open(
     if let Some(relative) = location.relative() {
         path.push(relative);
     }
-    open_directory(&path, level, cancelled)
+    Ok(path)
+}
+
+#[cfg(target_os = "linux")]
+fn pin_directory(path: &Path, cancelled: &AtomicBool) -> Result<std::os::fd::OwnedFd, ReadError> {
+    let fd = ferric_platform::open_local_dir(path).map_err(failure)?;
+    check(cancelled)?;
+    Ok(fd)
+}
+
+#[cfg(target_os = "linux")]
+fn pinned_metadata(path: &Path, cancelled: &AtomicBool) -> Result<std::fs::Metadata, ReadError> {
+    let fd = pin_directory(path, cancelled)?;
+    std::fs::File::from(fd).metadata().map_err(failure)
 }
 
 #[cfg(target_os = "linux")]
@@ -105,8 +143,7 @@ fn open_directory(
     use rustix::fs::{Dir, FileType, Mode, OFlags, ResolveFlags, openat2};
     use std::{ffi::OsStr, os::unix::ffi::OsStrExt};
 
-    let fd = ferric_platform::open_local_dir(path).map_err(failure)?;
-    check(cancelled)?;
+    let fd = pin_directory(path, cancelled)?;
     let mut dir = Dir::read_from(&fd).map_err(|e| failure(e.into()))?;
     // Basic enumeration uses d_type whenever available. Details use a path-only
     // descriptor relative to the pinned directory, never the link target.
@@ -160,13 +197,12 @@ fn open_directory(
 }
 
 #[cfg(windows)]
-fn open_directory(
+fn pin_directory(
     path: &Path,
-    level: MetadataLevel,
     cancelled: &AtomicBool,
-) -> Result<Records, ReadError> {
+) -> Result<(Vec<std::fs::File>, std::fs::Metadata), ReadError> {
     use std::{
-        fs::{OpenOptions, read_dir},
+        fs::OpenOptions,
         os::windows::fs::{MetadataExt, OpenOptionsExt},
     };
     const FILE_LIST_DIRECTORY: u32 = 1;
@@ -174,7 +210,6 @@ fn open_directory(
     const FILE_SHARE_READ: u32 = 1;
     const OPEN_REPARSE_POINT: u32 = 0x0020_0000;
     const BACKUP_SEMANTICS: u32 = 0x0200_0000;
-    const REPARSE_POINT: u32 = 0x400;
 
     if !ferric_platform::is_local_path(path) {
         return Err(ReadError::Denied);
@@ -182,8 +217,9 @@ fn open_directory(
     // Pin each directory from the drive root downward against write/delete
     // while walking. Never follow a junction, symlink or cloud placeholder.
     let mut handles = Vec::new();
-    let mut prefix = std::path::PathBuf::new();
-    for component in path.components() {
+    let mut prefix = PathBuf::new();
+    let mut components = path.components().peekable();
+    while let Some(component) = components.next() {
         prefix.push(component);
         if !prefix.has_root() {
             continue;
@@ -200,8 +236,32 @@ fn open_directory(
             return Err(ReadError::Denied);
         }
         handles.push(file);
+        if components.peek().is_none() {
+            return Ok((handles, info));
+        }
     }
-    let items = read_dir(path).map_err(failure)?;
+    Err(ReadError::Denied)
+}
+
+#[cfg(windows)]
+const REPARSE_POINT: u32 = 0x400;
+
+#[cfg(windows)]
+fn pinned_metadata(path: &Path, cancelled: &AtomicBool) -> Result<std::fs::Metadata, ReadError> {
+    // The leaf was already queried during reparse-point validation.
+    pin_directory(path, cancelled).map(|(_, info)| info)
+}
+
+#[cfg(windows)]
+fn open_directory(
+    path: &Path,
+    level: MetadataLevel,
+    cancelled: &AtomicBool,
+) -> Result<Records, ReadError> {
+    use std::os::windows::fs::MetadataExt;
+
+    let (handles, _) = pin_directory(path, cancelled)?;
+    let items = std::fs::read_dir(path).map_err(failure)?;
     Ok(Box::new(items.map(move |item| {
         let _pins = &handles;
         let item = item.map_err(failure)?;
@@ -232,6 +292,11 @@ fn open_directory(
 }
 
 #[cfg(not(any(windows, target_os = "linux")))]
+fn pinned_metadata(_: &Path, _: &AtomicBool) -> Result<std::fs::Metadata, ReadError> {
+    Err(ReadError::Unavailable)
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 fn open_directory(_: &Path, _: MetadataLevel, _: &AtomicBool) -> Result<Records, ReadError> {
     Err(ReadError::Unavailable)
 }
@@ -242,6 +307,50 @@ mod windows_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Build a public Location one native component at a time without opening
+    // or enumerating the real drive, home directory or any known folder.
+    #[cfg(any(windows, target_os = "linux"))]
+    pub(super) fn fixture_location(path: &Path) -> io::Result<Location> {
+        let root = local_drives()?
+            .into_iter()
+            .filter(|p| path.starts_with(p))
+            .max_by_key(|p| p.as_os_str().len())
+            .ok_or_else(|| io::Error::other("expected local test drive"))?;
+        let relative = path.strip_prefix(&root).map_err(io::Error::other)?;
+        let mut at = Location::section(Place::Computer)
+            .enter(&Entry {
+                kind: EntryKind::Drive,
+                name: root.into_os_string(),
+            })
+            .ok_or_else(|| io::Error::other("invalid test drive"))?;
+        for part in relative {
+            at = at
+                .enter(&Entry {
+                    kind: EntryKind::Folder,
+                    name: part.to_owned(),
+                })
+                .ok_or_else(|| io::Error::other("invalid test component"))?;
+        }
+        Ok(at)
+    }
+
+    #[test]
+    fn stamp_rejects_non_directories_and_checks_cancellation_first() {
+        for place in [Place::Home, Place::Trash, Place::Network, Place::Computer] {
+            let at = Location::section(place);
+            assert_eq!(
+                directory_stamp(&at, &AtomicBool::new(false)),
+                Err(ReadError::Unavailable)
+            );
+        }
+        for place in Place::NAVIGATION {
+            assert_eq!(
+                directory_stamp(&Location::section(place), &AtomicBool::new(true)),
+                Err(ReadError::Cancelled)
+            );
+        }
+    }
 
     #[test]
     fn scan_rejects_non_local_and_cancelled_locations_before_io() {

@@ -1,5 +1,5 @@
 use super::*;
-use crate::open_directory;
+use crate::{directory_stamp, open_directory, tests::fixture_location};
 use ferric_core::{
     Entry, EntryKind,
     directory::{Directory, Filter, GroupBy, GroupKey, Query, SortBy},
@@ -127,6 +127,48 @@ fn collect(mut cursor: Scan, start: Instant) -> Result<(Directory, u128), ReadEr
 }
 
 #[test]
+fn stamp_reads_the_pinned_directory_and_leaves_no_open_pins() -> io::Result<()> {
+    use std::time::{Duration, SystemTime};
+
+    let mut fixture = Fixture::create()?;
+    let location = fixture_location(&fixture.root)?;
+    let active = AtomicBool::new(false);
+    // Backdate only this private test directory so a real create is observable
+    // even with coarse timestamps. No sleeps or timing assumptions.
+    #[cfg(target_os = "linux")]
+    let dir = fs::File::from(ferric_platform::open_local_dir(&fixture.root)?);
+    #[cfg(windows)]
+    let dir = {
+        use std::os::windows::fs::OpenOptionsExt;
+        const FILE_WRITE_ATTRIBUTES: u32 = 0x100;
+        const OPEN_REPARSE_POINT: u32 = 0x0020_0000;
+        const BACKUP_SEMANTICS: u32 = 0x0200_0000;
+        fs::OpenOptions::new()
+            .access_mode(FILE_WRITE_ATTRIBUTES)
+            .custom_flags(OPEN_REPARSE_POINT | BACKUP_SEMANTICS)
+            .open(&fixture.root)?
+    };
+    dir.set_modified(SystemTime::UNIX_EPOCH + Duration::from_secs(946_684_800))?;
+    drop(dir);
+    let before = fs::symlink_metadata(&fixture.root)?.modified()?;
+    assert_eq!(directory_stamp(&location, &active), Ok(before));
+    fixture.fill(1)?;
+    let after = fs::symlink_metadata(&fixture.root)?.modified()?;
+    assert_ne!(before, after);
+    assert_eq!(directory_stamp(&location, &active), Ok(after));
+    assert_eq!(fs::symlink_metadata(&fixture.root)?.modified()?, after);
+    let file = fixture_location(&fixture.root.join(name(0)))?;
+    assert!(directory_stamp(&file, &active).is_err());
+    assert_eq!(
+        directory_stamp(&location, &AtomicBool::new(true)),
+        Err(ReadError::Cancelled)
+    );
+    fixture.clean()?;
+    assert_eq!(directory_stamp(&location, &active), Err(ReadError::Missing));
+    Ok(())
+}
+
+#[test]
 fn real_native_names_and_optional_metadata() -> io::Result<()> {
     let mut fixture = Fixture::create()?;
     fixture.fill(14)?;
@@ -180,6 +222,12 @@ fn symlinks_are_inert_as_entries_and_rejected_as_destinations_and_ancestors() ->
     }
     let alias = root.root.join(name(0));
     let active = AtomicBool::new(false);
+    for path in [&alias, &alias.join("child")] {
+        assert_eq!(
+            directory_stamp(&fixture_location(path)?, &active),
+            Err(ReadError::Unavailable)
+        );
+    }
     for level in [MetadataLevel::Basic, MetadataLevel::Details] {
         target.scan(level)?;
         nested.scan(level)?;
