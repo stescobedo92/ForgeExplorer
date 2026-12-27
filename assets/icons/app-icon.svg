@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="tile" x1="16" y1="8" x2="100" y2="116" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#134654"/>
+      <stop offset="1" stop-color="#031D26"/>
+    </linearGradient>
+    <linearGradient id="cover" x1="34" y1="32" x2="70" y2="100" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#AAFFDA"/>
+      <stop offset="1" stop-color="#09D2BC"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#tile)"/>
+  <path fill="#019A98" d="M20 35Q20 28 27 28H44L52 36H83Q87 36 87 40V53H37L20 94Z"/>
+  <path fill="#E2FFF6" d="M28 47Q28 41 34 41H92Q96 41 96 45V53H35L28 72Z"/>
+  <path fill="url(#cover)" d="M21 99 37 55Q39 50 45 50H109L104 64H54L51 73H90L85 86H46L41 99Z"/>
+</svg>

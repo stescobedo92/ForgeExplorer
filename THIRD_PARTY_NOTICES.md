@@ -18,4 +18,6 @@ Ferric Files uses the packages in the [resolved inventory](docs/dependencies.csv
 
 The pinned UI library includes a 181,716-byte font in its SVG fallback. SHA-256 is `747e6a2e82926f4cc92aef1cd1a4de05e43bbd61ca1c8eade85386c1d6e71bf1`. The [upstream directory](https://github.com/warpdotdev/warp/tree/1ee63fe1878495b0a28875e95e1531d5cbb349a5/app/assets/bundled/fonts/roboto) supplies [SIL OFL 1.1](docs/licenses/Roboto-OFL.txt), copyright 2011 The Roboto Project Authors. The font's internal records identify copyright 2011 Google Inc. and [Apache-2.0](docs/licenses/Apache-2.0.txt). Retain both notices pending provenance verification. No font binary is vendored in this checkout.
 
-The application has no bundled icon or other artwork at Phase 0. The screenshots are captures of Ferric Files rendering original labels. Distribution requires a fresh, complete notice bundle for the exact packages and assets shipped on each target.
+The [Ferric Files mark, shortcut folders and monochrome glyphs](docs/ICONS.md) are original project artwork under the [project license](LICENSE). The exports use the same original vector artwork. OS taskbar and launcher captures document how the host displays the mark. Neither host's artwork is bundled with the application.
+
+Distribution requires a fresh, complete notice bundle for the exact packages and assets shipped on each target.
