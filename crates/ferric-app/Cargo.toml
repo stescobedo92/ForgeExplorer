@@ -11,4 +11,8 @@ workspace = true
 
 [dependencies]
 ferric-ui = { path = "../ferric-ui" }
+ferric-settings = { path = "../ferric-settings" }
 warpui.workspace = true
+
+[target.'cfg(windows)'.build-dependencies]
+find-msvc-tools = "0.1.18"

@@ -1302,7 +1302,9 @@ dependencies = [
 name = "ferric-app"
 version = "0.1.0"
 dependencies = [
+ "ferric-settings",
  "ferric-ui",
+ "find-msvc-tools",
  "warpui",
 ]
 
@@ -1321,6 +1323,9 @@ version = "0.1.0"
 [[package]]
 name = "ferric-platform"
 version = "0.1.0"
+dependencies = [
+ "x11rb",
+]
 
 [[package]]
 name = "ferric-preview"
@@ -1334,6 +1339,10 @@ version = "0.1.0"
 name = "ferric-ui"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
+ "ferric-core",
+ "ferric-platform",
+ "ferric-settings",
  "pathfinder_color",
  "warpui_core",
 ]

@@ -1,0 +1,2 @@
+// The pinned WarpUI winit backend requests IDI_ICON (0x101) for both icons.
+0x101 ICON "../../assets/icons/app-icon.ico"

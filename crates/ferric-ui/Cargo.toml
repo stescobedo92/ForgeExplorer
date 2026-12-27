@@ -10,5 +10,11 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+anyhow = { version = "1", default-features = false }
+ferric-core = { path = "../ferric-core" }
+ferric-settings = { path = "../ferric-settings" }
 warpui_core.workspace = true
 pathfinder_color.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+ferric-platform = { path = "../ferric-platform" }

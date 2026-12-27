@@ -1,6 +1,6 @@
 # Ferric Files architecture
 
-Phase 0 establishes the workspace, the WarpUI window boundary and a separate fixture tool. The explorer contracts below are design decisions for later gates. [Project status](PROJECT_STATUS.md) tracks the evidence for implemented behavior.
+The Phase 1 shell runs as one native WarpUI window. File services, persistence and the asynchronous lifecycle below are contracts for later gates. [Project status](PROJECT_STATUS.md) tracks the evidence for implemented behavior.
 
 ## Ownership and dependencies
 
@@ -18,6 +18,14 @@ Phase 0 establishes the workspace, the WarpUI window boundary and a separate fix
 | `ferric-settings` | Validated preferences and a versioned session snapshot | Validated state or defaults plus recovery notices. Owns private storage and a single ordered writer. |
 
 Six packages in `support/` satisfy interfaces that WarpUI requires from its original workspace. A separate `rstar-compat` package adapts its rectangle queries to rstar 0.14. Explorer code must go through the service contracts above for file operations and shell actions. See [WarpUI capabilities](WARPUI_CAPABILITY_REPORT.md) and [dependency provenance](DEPENDENCIES_AND_LICENSES.md).
+
+## Running shell
+
+The [bootstrap](../crates/ferric-app/src/main.rs) validates a single optional [appearance switch](../crates/ferric-settings/src/lib.rs) before creating the application. It registers platform events for resize, display or appearance changes and final window closure. Appearance is cached per window and used only when the preference is System. No settings files are read or written.
+
+A [root view](../crates/ferric-ui/src/lib.rs) translates pointer and key bindings to the same typed actions. [Tab state](../crates/ferric-core/src/lib.rs) owns the selected index, a nonempty vector of tabs and the last 32 closed tabs. Each tab has its own back and forward history of fixed section identifiers. A new destination clears just that tab's forward history. Closing the last tab requests a native close. Active tab and history counts grow with explicit navigation. The [renderer](../crates/ferric-ui/src/paint.rs) builds elements for the visible tab range and discards obsolete click handlers. Width and height are logical pixels. Resize and scale events invalidate the view.
+
+Only static [artwork](ICONS.md) is resolved by the asset provider. The UI calls one platform service for initial display dimensions. On X11 with a missing monitor, a worker queries local screen geometry once. The callback verifies size, scale and normal window state before correcting an oversized client. No file, preview, command or network service is connected. Navigation names convey no access rights.
 
 ## Window and tab lifecycle
 

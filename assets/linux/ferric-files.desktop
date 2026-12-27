@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ferric Files
+Comment=Open the Ferric Files window
+Exec=ferric-app
+TryExec=ferric-app
+Icon=ferric-files
+Terminal=false
+Categories=System;FileTools;FileManager;
+StartupWMClass=ferric-files
