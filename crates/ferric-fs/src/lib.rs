@@ -1,4 +1,8 @@
 //! Read-only, worker-owned directory cursors. Dropping the cursor closes every handle.
+#[cfg(target_os = "macos")]
+mod macos;
+#[cfg(target_os = "macos")]
+use macos::{open_directory, pinned_metadata};
 mod scan;
 use ferric_core::{
     Entries, Entry, EntryKind, Location, Place, ReadError,
@@ -56,7 +60,7 @@ pub fn directory_stamp(
     info.modified().map_err(failure)
 }
 
-#[cfg(all(test, any(windows, target_os = "linux")))]
+#[cfg(all(test, any(windows, target_os = "linux", target_os = "macos")))]
 fn directory(path: &Path, cancelled: &AtomicBool) -> Result<Entries, ReadError> {
     open_directory(path, MetadataLevel::Basic, cancelled).map(names)
 }
@@ -291,12 +295,12 @@ fn open_directory(
     })))
 }
 
-#[cfg(not(any(windows, target_os = "linux")))]
+#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
 fn pinned_metadata(_: &Path, _: &AtomicBool) -> Result<std::fs::Metadata, ReadError> {
     Err(ReadError::Unavailable)
 }
 
-#[cfg(not(any(windows, target_os = "linux")))]
+#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
 fn open_directory(_: &Path, _: MetadataLevel, _: &AtomicBool) -> Result<Records, ReadError> {
     Err(ReadError::Unavailable)
 }
@@ -310,7 +314,7 @@ mod tests {
 
     // Build a public Location one native component at a time without opening
     // or enumerating the real drive, home directory or any known folder.
-    #[cfg(any(windows, target_os = "linux"))]
+    #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
     pub(super) fn fixture_location(path: &Path) -> io::Result<Location> {
         let root = local_drives()?
             .into_iter()
@@ -414,7 +418,7 @@ mod tests {
         }
     }
 
-    #[cfg(any(windows, target_os = "linux"))]
+    #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
     #[test]
     fn real_directory_is_read_only_and_raw_names_round_trip() -> io::Result<()> {
         use std::fs;
@@ -426,7 +430,7 @@ mod tests {
         let file = root.join("test.txt");
         fs::write(&file, b"fixture")?;
         let active = AtomicBool::new(false);
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         {
             std::os::unix::fs::symlink(&sub, root.join("link"))?;
             assert!(directory(&root.join("link"), &active).is_err());
@@ -448,7 +452,7 @@ mod tests {
             rows.iter()
                 .any(|e| e.kind == EntryKind::File && e.name == "test.txt")
         );
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         {
             assert!(
                 rows.iter()

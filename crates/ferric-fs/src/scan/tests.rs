@@ -26,6 +26,11 @@ fn name(index: usize) -> OsString {
                 use std::os::windows::ffi::OsStringExt;
                 OsString::from_wide(&[0xd800, b'x' as u16, 0xdfff])
             }
+            // APFS accepts Unicode names, but not arbitrary byte sequences.
+            #[cfg(target_os = "macos")]
+            {
+                OsString::from("東京 5.txt")
+            }
             #[cfg(target_os = "linux")]
             {
                 use std::os::unix::ffi::OsStringExt;
@@ -137,6 +142,8 @@ fn stamp_reads_the_pinned_directory_and_leaves_no_open_pins() -> io::Result<()> 
     // even with coarse timestamps. No sleeps or timing assumptions.
     #[cfg(target_os = "linux")]
     let dir = fs::File::from(ferric_platform::open_local_dir(&fixture.root)?);
+    #[cfg(target_os = "macos")]
+    let dir = fs::File::from(ferric_platform::open_local_dir(&fixture.root)?.into_fd());
     #[cfg(windows)]
     let dir = {
         use std::os::windows::fs::OpenOptionsExt;
@@ -199,7 +206,7 @@ fn real_native_names_and_optional_metadata() -> io::Result<()> {
     fixture.clean()
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 #[test]
 fn symlinks_are_inert_as_entries_and_rejected_as_destinations_and_ancestors() -> io::Result<()> {
     use std::os::unix::fs::symlink;
@@ -220,12 +227,16 @@ fn symlinks_are_inert_as_entries_and_rejected_as_destinations_and_ancestors() ->
         symlink(relative, root.root.join(name(root.files)))?;
         root.files += 1;
     }
+    #[cfg(target_os = "linux")]
+    let blocked = ReadError::Unavailable;
+    #[cfg(target_os = "macos")]
+    let blocked = ReadError::Denied;
     let alias = root.root.join(name(0));
     let active = AtomicBool::new(false);
     for path in [&alias, &alias.join("child")] {
         assert_eq!(
             directory_stamp(&fixture_location(path)?, &active),
-            Err(ReadError::Unavailable)
+            Err(blocked)
         );
     }
     for level in [MetadataLevel::Basic, MetadataLevel::Details] {
@@ -234,7 +245,7 @@ fn symlinks_are_inert_as_entries_and_rejected_as_destinations_and_ancestors() ->
         for path in [&alias, &alias.join("child")] {
             assert!(matches!(
                 open_directory(path, level, &active),
-                Err(ReadError::Unavailable)
+                Err(e) if e == blocked
             ));
         }
         let (rows, _) = collect(root.scan(level)?, Instant::now())

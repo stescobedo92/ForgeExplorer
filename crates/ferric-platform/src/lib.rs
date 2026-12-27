@@ -17,12 +17,14 @@ mod linux;
 pub use linux::{is_local_path, known_folder, local_drives, local_screen_pixels, open_local_dir};
 #[cfg(target_os = "macos")]
 mod macos;
+#[cfg(target_os = "macos")]
+pub use macos::{LocalDirectory, is_local_path, known_folder, local_drives, open_local_dir};
 #[cfg(target_os = "windows")]
 mod windows;
 #[cfg(target_os = "windows")]
 pub use windows::{d3d11, is_local_path, known_folder, local_drives};
 
-#[cfg(not(any(target_os = "linux", target_os = "windows")))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 mod unsupported {
     use super::KnownFolder;
     use std::{
@@ -42,5 +44,5 @@ mod unsupported {
         false
     }
 }
-#[cfg(not(any(target_os = "linux", target_os = "windows")))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 pub use unsupported::{is_local_path, known_folder, local_drives};

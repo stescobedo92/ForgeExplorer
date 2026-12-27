@@ -14,7 +14,7 @@ VENDOR = runpy.run_path(str(ROOT / "tests/check_vendor.py"))
 REV = VENDOR["REV"]
 REMOTE = "https://github.com/warpdotdev/warp.git"
 WARP = f"git+{REMOTE}?rev={REV}#{REV}"
-GRAPH_SHA256 = "de487b03903867c7948910ab211710728fcd1dc86d7b61907d6621f12108fcd8"
+GRAPH_SHA256 = "4281b7be35278f2e7e073f67d98c19cbb3881537bfd3854eb639daa0410a54ce"
 REGISTRY = "registry+https://github.com/rust-lang/crates.io-index"
 FIRST_PARTY = "LicenseRef-Ferric-Proprietary"
 FORK = re.compile(

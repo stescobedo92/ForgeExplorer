@@ -6,7 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-# Native bindings are confined to the audited Windows modules.
+# Native bindings are confined to reviewed platform modules.
 [lints.rust]
 unsafe_code = "deny"
 unused_must_use = "deny"
@@ -20,6 +20,11 @@ undocumented_unsafe_blocks = "deny"
 [target.'cfg(target_os = "linux")'.dependencies]
 rustix = { version = "1.1.7", features = ["fs"] }
 x11rb = { version = "0.13.2", default-features = false }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = { version = "0.2.192", features = ["extra_traits"] }
+rustix = { version = "1.1.7", features = ["fs"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSString", "NSObjCRuntime"] }
 
 [target.'cfg(windows)'.dependencies]
 raw-window-handle = "0.6.2"

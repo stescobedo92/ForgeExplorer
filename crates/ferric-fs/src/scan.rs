@@ -8,7 +8,7 @@ use ferric_core::{
 use std::sync::atomic::AtomicBool;
 pub use watch::Watch;
 
-#[cfg(all(test, any(windows, target_os = "linux")))]
+#[cfg(all(test, any(windows, target_os = "linux", target_os = "macos")))]
 mod tests;
 
 pub struct Scan {
