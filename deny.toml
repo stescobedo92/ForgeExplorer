@@ -33,6 +33,7 @@ unknown-registry = "deny"
 unknown-git = "deny"
 required-git-spec = "rev"
 allow-git = [
+    "https://github.com/servo/core-foundation-rs",
     "https://github.com/warpdotdev/cosmic-text.git",
     "https://github.com/warpdotdev/dwrote-rs",
     "https://github.com/warpdotdev/font-kit",

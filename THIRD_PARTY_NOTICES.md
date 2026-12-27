@@ -5,6 +5,7 @@ Ferric Files uses the packages in the [resolved inventory](docs/dependencies.csv
 | Component | Upstream source and notice |
 | --- | --- |
 | warpui 0.0.0 and warpui_core 0.1.0 | Copyright © 2020–2026 Denver Technologies, Inc. [Source](https://github.com/warpdotdev/warp/tree/1ee63fe1878495b0a28875e95e1531d5cbb349a5/crates) · [MIT](docs/licenses/WarpUI-MIT.txt) |
+| Servo Core Foundation, Core Foundation Sys, Core Graphics, Core Graphics Types and Core Text | [Source](https://github.com/servo/core-foundation-rs/tree/6f844cf1a1a18e25b70fcdf1bcdc458555bd2eff) · [MIT](docs/licenses/core-foundation-rs-MIT.txt) |
 | cosmic-text 0.12.0 | [Source](https://github.com/warpdotdev/cosmic-text/tree/a7c7b71497542758e08f77390b8efce543b3181f) · [MIT](docs/licenses/cosmic-text-MIT.txt) |
 | font-kit 0.12.0 | [Source](https://github.com/warpdotdev/font-kit/tree/a04b225ecb639bb850f21d05212cfdc7465000f3) · [MIT](docs/licenses/font-kit-MIT.txt) |
 | winit 0.30.13 and dpi 0.1.1 | [Source](https://github.com/warpdotdev/winit/tree/14db95a686387211d57cf2afd1d908b2d82a20fe) · [Apache-2.0](docs/licenses/winit-Apache-2.0.txt) |

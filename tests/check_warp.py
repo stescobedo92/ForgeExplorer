@@ -14,13 +14,20 @@ VENDOR = runpy.run_path(str(ROOT / "tests/check_vendor.py"))
 REV = VENDOR["REV"]
 REMOTE = "https://github.com/warpdotdev/warp.git"
 WARP = f"git+{REMOTE}?rev={REV}#{REV}"
-GRAPH_SHA256 = "a5d671ab4f4fe197e9b742569cadfa75f4b0b0e4e9bb380d9f4bcb62683bb678"
+GRAPH_SHA256 = "de487b03903867c7948910ab211710728fcd1dc86d7b61907d6621f12108fcd8"
 REGISTRY = "registry+https://github.com/rust-lang/crates.io-index"
 FIRST_PARTY = "LicenseRef-Ferric-Proprietary"
 FORK = re.compile(
     r"git\+https://github\.com/warpdotdev/(cosmic-text\.git|dwrote-rs|font-kit|winit\.git)"
     r"\?rev=([0-9a-f]{40})#\2"
 )
+SERVO = "https://github.com/servo/core-foundation-rs"
+SERVO_REV = "6f844cf1a1a18e25b70fcdf1bcdc458555bd2eff"
+SERVO_SOURCE = f"git+{SERVO}?rev={SERVO_REV}#{SERVO_REV}"
+APPLE_BINDINGS = {
+    "core-foundation": "0.10.1", "core-foundation-sys": "0.8.7",
+    "core-graphics": "0.25.0", "core-graphics-types": "0.2.0", "core-text": "21.1.0",
+}
 UI = {"warpui", "warpui_core"}
 ADAPTERS = {
     "command", "markdown_parser", "string-offset", "sum_tree", "warp_errors", "warp_util"
@@ -54,6 +61,11 @@ def check_manifest(manifest):
             manifest["patch"][REMOTE].get(name) == {"path": path}
             and path in workspace.get("exclude", []),
             f"unexpected WarpUI patch for {name}",
+        )
+    for name in APPLE_BINDINGS:
+        require(
+            manifest["patch"].get("crates-io", {}).get(name) == {"git": SERVO, "rev": SERVO_REV},
+            f"unexpected Apple binding for {name}",
         )
 
 
@@ -128,7 +140,11 @@ def check_graph(packages, nodes, members):
             local[name] = key
         else:
             require(name not in ADAPTERS, f"external adapter {name}")
-            require(source == REGISTRY or FORK.fullmatch(source), "unapproved dependency source")
+            require(
+                source == REGISTRY or FORK.fullmatch(source)
+                or (source == SERVO_SOURCE and APPLE_BINDINGS.get(name) == package["version"]),
+                "unapproved dependency source",
+            )
             if name == "heapless":
                 check_heapless(package["version"])
 
@@ -198,6 +214,25 @@ class WarpBoundary(unittest.TestCase):
         self.reject("warpui_core", "unexpected Warp", source=WARP.replace("?rev=", "?branch="))
         self.reject("tracing", "unexpected Warp", source=WARP)
         self.reject("tracing", "unapproved dependency source", source=WARP.replace(".git", ""))
+
+    def test_apple_sources_and_graphics_types(self):
+        self.reject("core-text", "unapproved dependency source",
+                    source=SERVO_SOURCE.replace(SERVO_REV, "0" * 40))
+        self.reject("tracing", "unapproved dependency source", source=SERVO_SOURCE)
+        patches = self.manifest["patch"]
+        pins = patches["crates-io"] | {"core-text": {"git": SERVO, "branch": "main"}}
+        with self.assertRaisesRegex(ValueError, "unexpected Apple binding"):
+            check_manifest(self.manifest | {"patch": patches | {"crates-io": pins}})
+
+        # Passing native values across crate versions fails on both Darwin targets.
+        shared = {p["name"]: k for k, p in self.packages.items() if p["source"] == SERVO_SOURCE}
+        self.assertEqual(shared.keys(), APPLE_BINDINGS.keys())
+        for name in ("font-kit", "warpui", "core-text"):
+            key, = (k for k, p in self.packages.items() if p["name"] == name)
+            deps = self.nodes[key]["dependencies"]
+            self.assertIn(shared["core-graphics"], deps)
+            if name != "core-text":
+                self.assertIn(shared["core-text"], deps)
 
     def test_original_declarations_survive_the_patch(self):
         for name in sorted(UI):
