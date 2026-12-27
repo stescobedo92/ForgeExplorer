@@ -92,6 +92,13 @@ jobs:
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo build --locked --workspace
       - run: cargo test --locked --workspace
+      - name: Test the Linux WarpUI rendering paths
+        if: runner.os == 'Linux'
+        run: 'cargo test --frozen -p warpui --lib rendering::'
+      - name: Verify rejection of Windows junctions as target and ancestor
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./tests/fixtures_windows.ps1
       - run: cargo doc --locked --workspace --no-deps
       - name: Check the executable size gate
         shell: pwsh
@@ -124,6 +131,12 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./tests/smoke_windows.ps1 -Shell -Capture:($env:RUNNER_ARCH -eq 'X64')
+      - name: Verify embedded Metal shaders and a native macOS release window
+        if: runner.os == 'macOS'
+        timeout-minutes: 3
+        run: |
+          python3 -I -B tests/smoke_macos.py --test
+          python3 -I -B tests/smoke_macos.py
       - name: Capture the Linux window on an isolated X server
         if: matrix.runner == 'ubuntu-24.04'
         run: |
