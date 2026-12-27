@@ -1,14 +1,16 @@
 # Ferric Files
 
-Ferric Files is a desktop file explorer in development with Rust and WarpUI. **Phase 0 opens one native welcome window.** Folder navigation, tabs, search and file operations are still to come. This local checkout has no GitHub remote, installer or published release.
+Ferric Files is a native desktop file explorer in development with Rust and WarpUI. **The Phase 1 shell runs on Windows and Linux.** Try tabs, keyboard navigation, a collapsible sidebar, the Details pane and light or dark appearance. Locations are placeholders. This build does not browse or modify your files.
 
-![Ferric Files on Windows showing the centered greeting and the Alt + F4 close hint](docs/screenshots/00-hello/windows-x64.png)
+![Ferric Files Home with six shortcut folders in the Windows light theme](docs/screenshots/01-shell/windows-light.png)
+
+[Dark theme](docs/screenshots/01-shell/windows-dark.png) · [Linux at 300%](docs/screenshots/01-shell/linux-compact-300.png) · [Application icon](docs/ICONS.md)
 
 [Project status](docs/PROJECT_STATUS.md) · [Screenshot evidence](docs/screenshots/EVIDENCE_MANIFEST.md) · [User guide](docs/USER_GUIDE.md) · [Developer guide](docs/DEVELOPER_GUIDE.md)
 
-## Try the welcome window
+## Try the shell
 
-Start in the repository root on an interactive desktop. Install Rustup, Git, Python 3.11 or newer and the [native build tools for your platform](docs/DEVELOPER_GUIDE.md#prerequisites). The first build downloads the pinned compiler and dependencies. The welcome window needs no account or network connection.
+Start in the repository root on an interactive desktop. Install Rustup, Git, Python 3.11 or newer and the [native build tools for your platform](docs/DEVELOPER_GUIDE.md#prerequisites). The first build downloads the pinned compiler and dependencies. The application needs no account or network connection.
 
 **Windows** with PowerShell
 
@@ -23,7 +25,9 @@ if ($LASTEXITCODE -eq 0) { & .\target\release\ferric-app.exe }
 python3 -I scripts/build-release.py && ./target/release/ferric-app
 ```
 
-The build script remaps private source paths and checks the executable for leaked paths. The commands assume Cargo's default target directory. On Windows and most Linux desktops, use **Alt + F4** to close the welcome window. macOS startup remains unverified.
+The build script remaps private source paths and checks the executable for leaked paths. The commands assume Cargo's default target directory. On Windows and most Linux desktops, use **Alt + F4** to close the window. Try **Ctrl + T** to open a tab and **Ctrl + Shift + L** to cycle through appearance settings. System appearance is the default. See the [keyboard guide](docs/USER_GUIDE.md#keyboard-controls).
+
+The project is local. There is no published installer or release. macOS and hosted CI checks await approval of the GitHub remote. Startup and memory budgets remain open.
 
 ## Build and license boundaries
 

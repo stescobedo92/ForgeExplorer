@@ -1,6 +1,18 @@
 # Platform matrix
 
-## Verified on 2026-12-26
+## Phase 1 local checks on 2026-12-26
+
+| Surface | Windows 11 x64 | Ubuntu 26.04.1 x64 under WSL2 | macOS |
+| --- | --- | --- | --- |
+| Workspace and stripped binary | 35 tests, 13,433,856 bytes | 36 tests, 17,468,720 bytes | Native verification pending |
+| [Shell](screenshots/EVIDENCE_MANIFEST.md) | 1120 × 720 at 96 DPI. Pointer navigation, tabs, sidebar, Details, appearance and normal exit | Xvfb and Mesa software rendering. Keyboard navigation and independent histories, sidebar, Details, appearance and normal exit | Pending |
+| Scaling | Layout unit checks. One physical scale exercised | 100–300% in 25-point increments on 3840 × 2400. Compact at 200% and 300% on 1920 × 1080 | Retina pending |
+| [Identity](ICONS.md) | PE resource, native window icons and a 24 px taskbar icon at a clean path | Desktop file validated, X11 class checked and 24 px icon in Rofi | Eleven ICNS representations decoded off-device. No native bundle or Dock check |
+| Names and behavior | Recycle Bin placeholder, current app preference matched at launch | Trash placeholder, reversible dark/light changes on a private test portal | Trash and native window decorations intended |
+
+No operating system preferences were changed. A Windows path reused from the greeting build retained the old taskbar icon. A new path to a byte-identical executable resolved it. The X11 desktop entry has no file parameters. It was staged only for a private launcher test. Actual file access, desktop installation, graphical Wayland sessions, moving a window between differently scaled screens, high contrast, assistive technology and ARM64 remain unverified. Hosted runs and native Apple verification await the owner's remote approval.
+
+## Phase 0 baseline on 2026-12-26
 
 | Phase 0 check | Windows 11 x64 | Ubuntu 26.04.1 x64 on WSL2 | macOS |
 | --- | --- | --- | --- |
@@ -14,7 +26,7 @@ The Windows test sends a native close request. The X11 test sends `WM_DELETE_WIN
 
 ## Planned platform adaptations
 
-No service in this table is available in the welcome window. Keep user actions consistent with the Windows reference. Preserve each host's path identity, security prompts and protected metadata. The [architecture](ARCHITECTURE.md) places native services in `ferric-platform` and the [security plan](SECURITY.md#stride-and-required-evidence) specifies tests.
+These are the intended full explorer capabilities. See the Phase 1 table for the limited shell checks so far. Keep user actions consistent with the Windows reference. Preserve each host's path identity, security prompts and protected metadata. The [architecture](ARCHITECTURE.md) places native services in `ferric-platform` and the [security plan](SECURITY.md#stride-and-required-evidence) specifies tests.
 
 | Area | Windows | Linux | macOS |
 | --- | --- | --- | --- |

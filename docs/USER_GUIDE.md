@@ -1,31 +1,45 @@
 # Using Ferric Files
 
-## What you can try
+[Build and launch the shell](../README.md#try-the-shell) to open **Home**. No setup, sign-in or folder permissions are needed. The six shortcuts and the sidebar use fixed location names. Selecting one opens a page explaining that browsing is unavailable. Search, sorting, refresh, path editing and file commands are inactive. Recent files stays empty.
 
-This early build lets you check that Ferric Files can display text in a native window and close cleanly. It has no folder view, file commands or settings. You do not need to select a folder, supply credentials or prepare sample files.
+![Home in the dark theme on Windows](screenshots/01-shell/windows-dark.png)
 
-1. Follow the [build and launch instructions](../README.md#try-the-welcome-window).
-2. Look for **Hello, world.** centered on a dark background, with the Ferric Files name above and a close hint below.
-3. Close the window using your desktop's close command.
+## Try two tabs
 
-![The Windows welcome window showing Hello, world. and Press Alt + F4 to close](screenshots/00-hello/windows-x64.png)
+1. Click **+** or press **Ctrl + T**. Choose **Desktop** in the new tab.
+2. Switch to **Home** in the first tab. The second tab keeps its location and its own Back and Forward history.
+3. Close the Desktop tab and press **Ctrl + Shift + T** to restore it. Closing the last tab closes the window.
 
-The [evidence manifest](screenshots/EVIDENCE_MANIFEST.md) identifies the build and checks associated with this screenshot.
+![Desktop in the second tab, with Home still available](screenshots/01-shell/windows-tabs.png)
 
-## Keyboard and window controls
+## Controls and appearance
 
-| Desktop | How to close |
+Use the leftmost navigation button to hide or show the sidebar. **Details** shows information about the current location. At full height, **View** switches Home shortcuts between cards and a list. Collapse or expand **Quick access** and **Recent** using the section arrows. The status bar shows the shortcut count or loading state, tab position when applicable, and the appearance control.
+
+Choose the appearance control to cycle **System → Light → Dark → System**. System follows the desktop preference reported to WarpUI. You can also launch with one option, `--theme=system`, `--theme=light` or `--theme=dark`. Appearance and tab history last only until you quit.
+
+On small screens the sidebar collapses into icons. Arrow keys bring hidden locations into view. The narrowest layout uses the main area for Details. Very short windows prioritize shortcuts and hide the command row. See the [compact layout at 300%](screenshots/01-shell/linux-compact-300.png).
+
+![Details for Home on Linux](screenshots/01-shell/linux-details.png)
+
+## Keyboard controls
+
+| Keys on Windows and Linux | Action |
 | --- | --- |
-| Windows | Focus Ferric Files and press **Alt + F4**. |
-| Linux | Use **Alt + F4** if assigned by your window manager, or its configured close command. |
-| macOS | The startup text directs you to **Quit** in the Dock menu. This build has not been verified on macOS. |
+| **Ctrl + T**, **Ctrl + W** | Open or close a tab |
+| **Ctrl + Shift + T** | Restore the most recently closed tab, up to 32 per window |
+| **Ctrl + Tab**, **Ctrl + Shift + Tab** | Next or previous tab |
+| **Alt + Left**, **Alt + Right** | Back or forward in the active tab |
+| **Alt + Up** | Go to Home from a section |
+| **F6**, **↑** or **↓**, **Enter** | Focus navigation, move through locations and open the focused location |
+| **Esc** | Clear the navigation highlight |
+| **Ctrl + B** | Show or hide navigation |
+| **Alt + Shift + P** | Show or hide Details |
+| **Ctrl + Shift + L** | Cycle appearance |
+| **Alt + F4** | Close the window on Windows or where assigned by the Linux window manager |
 
-The welcome window has no application shortcuts for browsing or editing. The close command comes from the desktop. There is no light theme or theme selector in this build.
+Windows mouse and Linux keyboard scenarios are recorded in the [evidence manifest](screenshots/EVIDENCE_MANIFEST.md). macOS shortcuts, screen readers and system high contrast still need validation.
 
-## If the greeting does not appear
+## If the window does not appear
 
-- **Build failed** — Review the last error from the [build script](../scripts/build-release.py). It can leave an executable behind after a failed privacy check. Use a successful build before running it.
-- **No graphical session** — Open the app from a desktop session with graphics support. On Linux, check that the terminal has access to X11 or Wayland.
-- **Missing font** — Install Noto Sans through your operating system, then restart Ferric Files. If no supported font loads, the app exits before opening a window. Windows can hide the startup message when launched from the desktop. Developers can run `cargo run --locked -p ferric-app` in a terminal to see diagnostics.
-
-See [project status](PROJECT_STATUS.md) for platform gaps and the next phase.
+Check the last [build result](DEVELOPER_GUIDE.md#reproduce-a-build) before running the executable. Verify that you have a graphical session and a supported font such as Noto Sans. On Windows a release launch can hide diagnostics. Launch `cargo run --locked -p ferric-app` in a terminal to inspect startup errors. If a previous build's icon remains in the Windows taskbar, Explorer may be displaying a cached icon for that executable path.

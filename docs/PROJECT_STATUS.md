@@ -1,17 +1,17 @@
 # Ferric Files status
 
-**2026-12-26 · Phase 0 · Local foundation verified on Windows x64 and Linux x64 under WSL2.** The independent [security inspection](SECURITY.md#scope-and-decision) passed for this scope. Cross-platform acceptance is open. The required macOS size has no native measurement. Phase 1 has not started.
+**2026-12-26 · Phase 1 local shell verified on Windows x64 and Linux x64 under WSL2. The full gate remains open.** Startup and memory are unresolved. The owner deferred native macOS and hosted CI until the GitHub remote is approved. The [local security decision](SECURITY.md#phase-1-inspection) passed for the two inspected binaries.
 
 The initial working directory was empty. `git status` reported no repository. A new repository was initialized on `main` in the owner's existing ForgeExplorer directory. The application is named Ferric Files. No remote has been created or configured. No package, release tag or external publication exists.
 
 ## What runs
 
-The [Windows](screenshots/00-hello/windows-x64.png) and [Linux](screenshots/00-hello/linux-x64.png) welcome windows show fixed text and respond to the system close request. [P0-WIN and P0-LNX](screenshots/EVIDENCE_MANIFEST.md) identify the source commit, executable and image hashes, test scripts and security review. No Section 5 feature is complete.
+The [Windows shell](screenshots/01-shell/windows-light.png) and [Linux shell](screenshots/01-shell/linux-dark.png) provide tabs with independent section history, Home shortcuts, navigation and Details panes, a command bar skeleton, status and session appearance. The shell uses fixed sections and loads no personal files. Address editing, search, actual directory listing, native file-type lookup, file operations and persistent settings are pending.
 
 | Phase | Section 5 scope or gate | State |
 | --- | --- | --- |
 | 0 | Rust 1.101.0, edition 2024, WarpUI research, eight application crates, compatibility libraries, fixture generator, native startup | Local checks passed. Native macOS evidence outstanding. |
-| 1 | 5.1, 5.2 and 5.10 shell, themes, scale and icons | Pending the foundation gate. Three-OS hosted CI needs an approved remote. |
+| 1 | 5.1, 5.2 and 5.10 shell, themes, scale and icons | [Local gate record](#phase-1-local-gate). Performance fixes and platform verification pending. |
 | 2 | 5.3 and 5.4 directory model, watching, virtualized views and selection | Planned |
 | 3 | 5.1, 5.2 and 5.11 tabs, navigation and session state | Planned |
 | 4 | 5.3, 5.4 and 5.8 view modes, columns, previews and details | Planned |
@@ -25,7 +25,40 @@ The [Windows](screenshots/00-hello/windows-x64.png) and [Linux](screenshots/00-h
 
 [Architecture](ARCHITECTURE.md) defines state transitions, cancellation, background work and trust boundaries. The [WarpUI report](WARPUI_CAPABILITY_REPORT.md) covers widgets, text, rendering, native gaps and six mandatory upstream dependencies replaced locally. [Dependency review](DEPENDENCIES_AND_LICENSES.md) records the exact Git pin, the inventory and remaining license work. The [platform matrix](PLATFORM_MATRIX.md) distinguishes runtime evidence from design decisions.
 
-## Review record
+## Phase 1 local gate
+
+The [evidence manifest](screenshots/EVIDENCE_MANIFEST.md#phase-1-shell) links nine groups to 20 original screenshots, tests, build hashes and [OWASP inspection 1](SECURITY.md#phase-1-inspection). Both releases came from `6fb3e8ef4a941100e00056b69044d7961ebbd485`. The [user guide](USER_GUIDE.md) describes the controls and the [test guide](../tests/README.md) lists setup and exact invocations.
+
+| Gate | Local result |
+| --- | --- |
+| Workspace | Windows x64 35 tests, Linux x64 36. No failures or ignored tests. Formatting, all-target Clippy with warnings denied, debug builds and Rustdoc passed. |
+| Coverage | Windows LLVM reported 944/968 lines across 25 tests in the measured subset. Core 98.59%, settings 96.15%. This excludes the GUI, native display adapter and unimplemented domains. |
+| Release and dependencies | Both path scans passed. Eight graph tests, three advisory-policy tests, three path regressions and six size cases passed. Seven new direct edges, no new external package. The 603-row inventory matched. |
+| Local CI checks | Four workflow files passed Actionlint. Benchmark harnesses passed 29 Windows and 30 Linux tests. No Criterion timing result yet. Hosted CI and security runs have no result. |
+| Inputs and artwork | All 14 malformed invocations per OS exited 2 with fixed diagnostics and no profile output. Six artwork tests per OS and deterministic export comparison passed. Seven ICO, eleven ICNS and nine PNG frames verified. |
+| Windows shell | Native icons, taskbar at a clean path, tabs, location changes, panes, Home list and collapsible groups, theme cycling and current OS appearance passed. Explorer retained the Phase 0 icon at the reused path. No cache clearing. |
+| Linux shell | WSL2, X11, Xvfb and Mesa. Nine 100–300% scales plus compact 200% and 300% passed. A private portal drove dark → light → identical dark in a single System window. Rofi showed the staged 24 px mark. |
+| Security | Local PASS for the two hashes only. No open Critical, High or Medium. Low P1-01 Details crash fixed and retested. Low P0-02 maintenance notices and Informational P0-04 Roboto provenance remain. Audit covered 618 packages and 1,691 advisories with zero known vulnerabilities. Deny had zero errors and 51 warnings. |
+
+### Review and corrections
+
+Review found a shifted-key startup panic, invisible monochrome icons, a nonfinite Details spacer, off-screen tab handles retained across overflow, and a 3360 × 2160 window on a 1920 × 1080 X11 display. The binding parser regression, white-mask check, pane open/close tests, 10,000-step tab retention test and compact 1800 × 840 client test all passed after correction. In three live stress cycles, 256 new tabs overflowed the strip and closed back to the original Desktop tab. The verifier repeated this on the same build. See [tab memory](PERFORMANCE.md#tab-retention-under-repeated-overflow).
+
+### Size and performance bugs
+
+| Release | Bytes stripped | Warm F6 response p50 / p95 over 20 runs | Idle RSS at 30 s, one Home tab |
+| --- | ---: | ---: | ---: |
+| Windows 11 x64 | 13,433,856 | 379.485 / 416.452 ms | 161,792,000 bytes |
+| Ubuntu x64 in WSL2 | 17,468,720 | 101.172 / 110.054 ms | 158,154,752 bytes |
+| macOS and ARM64 | Pending | Pending | Pending |
+
+Both builds meet the 20 MB cap and miss the 12 MB stretch goal. The [performance record](PERFORMANCE.md#phase-1-shell-measurements) includes raw observations and the protocols. The 300 ms cold interactive and 80 MB one-tab medium-folder requirements remain unchanged. There is no exception.
+
+- **Startup remains open.** Windows p95 exceeded 300 ms even with warm caches. A second series alternating the original and earlier font initialization in 20 pairs gave p95 337.288 and 345.918 ms respectively. Only eight pairs improved. The added thread was rejected. Next, trace startup to presentation on physical hardware and repeat across 20 controlled cold sessions.
+- **Memory remains open.** Total RSS exceeds 80 MB on an empty shell on both systems. Windows image sampling found most of the increase outside loaded modules. Linux software graphics and LLVM mappings accounted for 82.38 MB in one profile. Compare identical window sizes, allocation stacks and hardware renderers before changing graphics selection. Preserve fallback paths. Repeat with a defined medium folder once directory browsing exists.
+- **Platform acceptance remains open.** Validate physical multi-monitor behavior, high contrast, Wayland, macOS, ARM64 and accessibility on their actual environments. Hosted checks and native macOS work are deferred at the owner's request. Phase 2 has not started.
+
+## Phase 0 review record
 
 The architecture and UI reviews identified an initially misaligned greeting and a last-window shutdown problem. The layout now fills both axes. The bootstrap handles final closure. A failed font lookup exits with an actionable message before opening a blank window. The host smoke tests and independent image checks passed after those corrections.
 
@@ -72,6 +105,16 @@ Recheck the eight desktop maintenance notices at every dependency change. Resolv
 | `d137d4dc94688f09d98cc40e3dcf1a6cea156b35` | Lifecycle tests, launch evidence, coverage and performance profile |
 | `5cba160968b210d208d852404b0c3441322cae5e` | Native CI, dependency inspection and release preflight |
 
-Use `git log -1 --format=%H -- docs/PROJECT_STATUS.md` for the status revision. Verify author and committer with `git log --format="%H %an <%ae> %cn <%ce> %s"`. The phase report records the global identity checks. The current [CI plan](CI.md) has no hosted results. Run the native macOS build with the Metal tools to obtain its stripped size and launch evidence. Complete the shell, rendering checks, icon exports and three-platform verification at Phase 1 after resolving the gate.
+The Phase 0 report is `df59a1e3164a8dff803dbae1132eda6251958d8d`.
+
+| Phase 1 revision | Contents |
+| --- | --- |
+| `2735b31c2dad46cb7aee82d2e0a32e0fb78a154a` | Artwork, exports and native icon evidence |
+| `6fb3e8ef4a941100e00056b69044d7961ebbd485` | Shell, tab state, display adapter and release inputs |
+| `6e55bcd0744a103329c11ec2bfe5f3184ae5f594` | UI, icon and invalid-input tests and client screenshots |
+| `bfb97dbd72ad1fcfb8dcbd4491cce3d440120eae` | Performance probes, paired experiment and raw data |
+| `bbf560e6885ea6edf3f1125a7fc9fc459803682b` | Local workflow definitions and instructions |
+
+Use `git log -1 --format=%H -- docs/PROJECT_STATUS.md` for the status revision. Verify author and committer with `git log --format="%H %an <%ae> %cn <%ce> %s"`. The phase report records the global identity checks. The current [CI plan](CI.md) has no hosted results. After remote approval, verify the native macOS build, Dock icon and launch with the Metal toolchain and record each hosted run. Resolve the remaining gate issues before the directory engine.
 
 Keep all work local until the owner supplies or approves the GitHub destination. At that point verify the approved URL and remote history. For an empty destination the sync sequence is `git remote add origin <approved-url>`, `git remote -v`, `git ls-remote origin` and `git push -u origin main`. Reconcile nonempty history before pushing. Confirm workflow runs on the pushed revision.

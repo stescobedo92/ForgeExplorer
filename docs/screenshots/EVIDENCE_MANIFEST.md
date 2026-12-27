@@ -24,4 +24,54 @@ Both captures and their smoke tests are recorded in `d137d4dc94688f09d98cc40e3dc
 
 Follow the [build instructions](../DEVELOPER_GUIDE.md#reproduce-a-build) and [smoke procedures](../../tests/README.md) from a private checkout. Verify the executable digest separately. Compare new images visually when fonts, DPI or graphics drivers differ. The original Windows capture used PrintWindow. The checked-in driver reproduced its bytes. The Linux capture used Xvfb with Mesa software rendering and a lossless conversion of the X11 window dump.
 
-Only the welcome window is evidenced. The [platform matrix](../PLATFORM_MATRIX.md) lists untested configurations. No explorer feature, shell icon, light theme or macOS capture is claimed. Each future feature needs its own rows, test evidence, security record and build revision.
+The Phase 0 captures cover the greeting only. The following section records the later shell.
+
+## Phase 1 shell
+
+Captured on 2026-12-26 on Windows 11 x64 and Ubuntu 26.04.1 x64 under WSL2. **Every row below uses the same production revision `6fb3e8ef4a941100e00056b69044d7961ebbd485`.** The icon exports and two icon captures are in `2735b31c2dad46cb7aee82d2e0a32e0fb78a154a`. Client captures and interaction tests are in `6e55bcd0744a103329c11ec2bfe5f3184ae5f594`. The tab stress harness and raw profiles are in `bfb97dbd72ad1fcfb8dcbd4491cce3d440120eae`. The [security decision](../SECURITY.md#phase-1-inspection) covers the following two release binaries.
+
+| Stripped release | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Windows MSVC | 13,433,856 | `11c7527e449fbc06ca4f0cf21354c29524d195e766bb5747c3b542d0b691d633` |
+| Linux GNU | 17,468,720 | `10cdd2bef7f1d4805ac6900c3278b2409314111f33de0663487e733cbb28021e` |
+
+[Windows pointer checks](../../tests/smoke_windows.ps1) and [Linux keyboard checks](../../tests/smoke_linux.py) launch, verify, exercise and close their own child. See the [reproduction guide](../../tests/README.md) for the exact commands. The shell contains only built-in shortcuts and empty states. It never opens a personal directory. These images show shell controls and section placeholders. They cannot prove file browsing, search, file metadata or session persistence.
+
+| ID | Scope | Images | Tests | Security and source |
+| --- | --- | --- | --- | --- |
+| P1-HOME | 5.1, 5.2 and 5.10 · Home, commands, shortcuts, status and appearance | [windows-light](01-shell/windows-light.png) · [windows-dark](01-shell/windows-dark.png) · [linux-light](01-shell/linux-light.png) · [linux-dark](01-shell/linux-dark.png) | Test-FerricShell and check_shell, both explicit themes | [OWASP 1](../SECURITY.md#phase-1-inspection) · `6fb3e8ef4a94` |
+| P1-TABS | 5.1 and 5.4 · active tab, independent destinations and section history | [windows-tabs](01-shell/windows-tabs.png) · [linux-tabs](01-shell/linux-tabs.png) | Test-FerricShell click sequence and check_shell keyboard sequence including reopen, Back, Forward and Up | [OWASP 1](../SECURITY.md#phase-1-inspection) · `6fb3e8ef4a94` |
+| P1-NAV | 5.2 · hide and restore navigation | [windows-hidden-nav](01-shell/windows-hidden-nav.png) · [linux-hidden-nav](01-shell/linux-hidden-nav.png) | hidden-nav → home in both shell tests | [OWASP 1](../SECURITY.md#phase-1-inspection) · `6fb3e8ef4a94` |
+| P1-PANE | 5.8 · location Details and layout reflow | [windows-details](01-shell/windows-details.png) · [linux-details](01-shell/linux-details.png) | details → home in both shell tests, P1-01 availability regression | [OWASP 1](../SECURITY.md#phase-1-inspection) · `6fb3e8ef4a94` |
+| P1-LAYOUT | 5.2 and 5.3 · Home shortcuts as a list and separate section toggles | [windows-list](01-shell/windows-list.png) · [windows-collapsed](01-shell/windows-collapsed.png) · [windows-no-recent](01-shell/windows-no-recent.png) | Test-FerricHomeLayout with -Shell -HomeLayout, including restoration of the grid | [OWASP 1](../SECURITY.md#phase-1-inspection) · `6fb3e8ef4a94` |
+| P1-SYSTEM | 5.10 · live appearance in one application window | [linux-system-dark](01-shell/linux-system-dark.png) · [linux-system-light](01-shell/linux-system-light.png) | [theme_linux.py](../../tests/theme_linux.py) with a private portal, dark → light → identical dark. Windows preference verified at launch with -HomeLayout | [OWASP 1](../SECURITY.md#phase-1-inspection) · `6fb3e8ef4a94` |
+| P1-DPI | 5.10 · 300% full and compact clients | [linux-300](01-shell/linux-300.png) · [linux-compact-300](01-shell/linux-compact-300.png) | check_shell at nine scales, plus 200% and 300% on the small screen. The [scale table](../../tests/README.md#phase-1-local-release-results) lists the dimensions | [OWASP 1](../SECURITY.md#phase-1-inspection) · `6fb3e8ef4a94` |
+| P1-OVERFLOW | 5.1 · active tab remains visible with 257 tabs | [linux-overflow](01-shell/linux-overflow.png) | [profile_tabs](../../tests/profile_linux.py) with --tabs. Three identical overflow frames plus three returns to Desktop | [OWASP 1](../SECURITY.md#phase-1-inspection) · `6fb3e8ef4a94` |
+| P1-ICON | 8 · taskbar and launcher identity | [windows-taskbar](01-icon/windows-taskbar.png) · [linux-launcher](01-icon/linux-launcher.png) | VerifyIcons, -Taskbar and [Rofi desktop entry](../../tests/smoke_launcher_linux.py). Compare with [icon sources and export checks](../ICONS.md) | [OWASP 1](../SECURITY.md#phase-1-inspection) · `6fb3e8ef4a94` |
+
+The two icon images document the host surfaces required by Section 8. The taskbar capture contains only the verified button center from a byte-identical executable at a fresh path. The earlier executable path had a stale icon. Rofi ran on a private Xvfb with just the staged desktop entry. It displayed the 24 px hicolor icon. No desktop configuration was changed. These are the original, unedited captures. System-mode examples use controlled Linux test preferences. No Windows preference capture is published here. No Dock or hosted images exist yet.
+
+### Phase 1 image digests
+
+| Image | Pixels | SHA-256 |
+| --- | ---: | --- |
+| [linux-launcher.png](01-icon/linux-launcher.png) | 400 × 65 | `f90333639a9847e95ec1f0869d61d91de53a42446eacd60e4f01cdb12acfd221` |
+| [windows-taskbar.png](01-icon/windows-taskbar.png) | 32 × 32 | `829e8f115d660eed5e7f19a1111867acc443817ff3474958bddad2eff2c2d5bb` |
+| [linux-300.png](01-shell/linux-300.png) | 3360 × 2160 | `06763740e4f7b0e461e9bdf0f5badc081b849f863b092c12d1ca1446ff02b1e6` |
+| [linux-compact-300.png](01-shell/linux-compact-300.png) | 1800 × 840 | `be40fb293ed9ffc926d99ace0990ff77369b61ad113f4ea33f6e09732bf35bb9` |
+| [linux-dark.png](01-shell/linux-dark.png) | 1120 × 720 | `b47af34b869586e255e543acc520065a04ec96a74867a1ba83be31de72a4e1ff` |
+| [linux-details.png](01-shell/linux-details.png) | 1120 × 720 | `4f6497eb3d8641b625396a25659d8cd2ba7ff08e52bd293b1c5905e70d294808` |
+| [linux-hidden-nav.png](01-shell/linux-hidden-nav.png) | 1120 × 720 | `22f4a9e0d9f8cfe6166353645ca0cce80480aa435d4a4f20c0f84dc0dc172d96` |
+| [linux-light.png](01-shell/linux-light.png) | 1120 × 720 | `87110e34d97cbefdfe12cce8ed1724cdf212ebeffe08af29fa6e754b8b848d7d` |
+| [linux-overflow.png](01-shell/linux-overflow.png) | 1120 × 720 | `2ac2d8fccd3542a274af841bbb5e7493bab1fead489f3f8a023eb2e63b05aa10` |
+| [linux-system-dark.png](01-shell/linux-system-dark.png) | 1120 × 720 | `1d6f3bda5621ee440569cd8f469ab637fd8fd1771ecca2880c13e00d45b61db7` |
+| [linux-system-light.png](01-shell/linux-system-light.png) | 1120 × 720 | `b029795b39f84726b027c53e5bc0bb39b7bb0f1d28d22da9dab27511c8359156` |
+| [linux-tabs.png](01-shell/linux-tabs.png) | 1120 × 720 | `53b35705d66caf098b4fd314a5dfd0610dcd1342b8746171adb9acc4925213d6` |
+| [windows-collapsed.png](01-shell/windows-collapsed.png) | 1120 × 720 | `a5f469eb12200fabf0abd30de5da97b31b145b06cb2050c42e30adf403d320c1` |
+| [windows-dark.png](01-shell/windows-dark.png) | 1120 × 720 | `369c7eedf45748aead75d18657a03597373f22f2661910ca8e7fd4387f3fdf36` |
+| [windows-details.png](01-shell/windows-details.png) | 1120 × 720 | `29f2e6b675bebba0f515336ffd113ea91df25ff165fe7d9c1554fb89552ba510` |
+| [windows-hidden-nav.png](01-shell/windows-hidden-nav.png) | 1120 × 720 | `73bca1c5c58dd89bbb415e8640e78f8f91d1a74e53992dc62b19c05ff43b8e46` |
+| [windows-light.png](01-shell/windows-light.png) | 1120 × 720 | `443911cb59776567bc99c7b71a70fab47abfe251be748ebc3807d6f87bdfce22` |
+| [windows-list.png](01-shell/windows-list.png) | 1120 × 720 | `c75b8ec0c2b32dc9a32e46fc826ed539e6d94222e54d795198c52acadc695582` |
+| [windows-no-recent.png](01-shell/windows-no-recent.png) | 1120 × 720 | `a0a09a13f6b4bd24c4b54352553629386421c6effeb778532ecde0b53ba27abb` |
+| [windows-tabs.png](01-shell/windows-tabs.png) | 1120 × 720 | `349d9529f4e7a86f1dd4cfd46173a13734dcf52a6c82ab300fc772615c406bd0` |

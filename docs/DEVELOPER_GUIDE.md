@@ -10,7 +10,7 @@ Run commands from the root of a trusted local checkout. The project uses Git, Ru
 | Linux | C/C++ toolchain, pkg-config, Fontconfig, FreeType and X11/Wayland development packages. See the [Ubuntu package list](../.github/workflows/ci.yml). Run under a graphical session with a supported renderer. |
 | macOS | Xcode with Metal tools and libclang. The [CI configuration](CI.md) uses `MACOSX_DEPLOYMENT_TARGET=13.0` provisionally. Native verification is pending. |
 
-Use a system font the [welcome view](../crates/ferric-ui/src/lib.rs) recognizes. It tries Segoe UI on Windows, DejaVu Sans on Linux or Helvetica Neue on macOS first. Noto Sans is a common fallback.
+Use a system font the [shell](../crates/ferric-ui/src/lib.rs) recognizes. It tries Segoe UI on Windows, DejaVu Sans on Linux or Helvetica Neue on macOS first. Noto Sans is a common fallback.
 
 ## Reproduce a build
 
@@ -37,10 +37,10 @@ Stop on any failure. The wrapper remaps private source prefixes, then scans for 
 
 ```powershell
 pwsh -NoProfile -File scripts/ci/size.ps1
-pwsh -NoProfile -File tests/smoke_windows.ps1
+pwsh -NoProfile -File tests/smoke_windows.ps1 -Shell -Capture
 ```
 
-The second command is Windows-only. It launches its own process, checks the window title and responsiveness, requests a normal close and verifies the exit code. Inspect the rendered content separately. See [performance](PERFORMANCE.md) for what these measurements establish.
+The Windows smoke test checks the embedded icons, controls, appearance and clean shutdown. It captures only this child window. The [test guide](../tests/README.md) covers Linux X11, the optional private Windows taskbar check, Rofi and DPI variants. Read the [measurement protocol](PERFORMANCE.md) before profiling. Use [the artwork verifier](ICONS.md) after editing an SVG. Windows builds require the SDK resource compiler on a Windows host.
 
 ## Check changes
 
@@ -50,6 +50,9 @@ cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
 cargo doc --locked --workspace --no-deps
 python -I tests/check_warp.py
+python -I scripts/icons.py --test
+python -I scripts/icons.py
+python -I tests/security_cli.py
 python -I scripts/check-advisories.py --test
 cargo audit
 python -I scripts/check-advisories.py
@@ -60,7 +63,7 @@ The [CI guide](CI.md) lists tool versions and additional checks. Review the [tes
 
 ## Generate synthetic data
 
-The [fixture example](../scripts/fixtures.rs) is separate from the welcome window. Run as an unprivileged user in a private checkout with no concurrent writers. Choose one preset per invocation.
+The [fixture example](../scripts/fixtures.rs) is separate from the native shell. Run as an unprivileged user in a private checkout with no concurrent writers. Choose one preset per invocation.
 
 | Command | Output in the working directory |
 | --- | --- |
