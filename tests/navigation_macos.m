@@ -297,11 +297,11 @@ static void capture(void) {
 static void observe(void) {
     if (!ownsWindow()) fail("missing window");
     [SCShareableContent getCurrentProcessShareableContentWithCompletionHandler:
-        ^(SCShareableContent *content, NSError *error) {
+        ^(SCShareableContent *shareable, NSError *error) {
             dispatch_async(dispatch_get_main_queue(), ^{
                 if (error || !ownsWindow()) fail("current process");
                 SCWindow *own = nil;
-                for (SCWindow *item in content.windows) {
+                for (SCWindow *item in shareable.windows) {
                     if (item.windowID == (CGWindowID)number) own = item;
                 }
                 if (!own || (own.owningApplication && own.owningApplication.processID != getpid()))

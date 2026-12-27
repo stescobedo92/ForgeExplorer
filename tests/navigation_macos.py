@@ -30,7 +30,7 @@ def build(work):
     obj = work / "driver.o"
     env = dict(os.environ, MACOSX_DEPLOYMENT_TARGET="15.0")
     subprocess.run(["/usr/bin/xcrun", "--sdk", "macosx", "clang", "-fobjc-arc", "-fblocks",
-                    "-Wall", "-Wextra", "-Werror", "-c", ROOT / "tests/navigation_macos.m",
+                    "-Wall", "-Wextra", "-Wshadow", "-Werror", "-c", ROOT / "tests/navigation_macos.m",
                     "-o", obj], check=True, timeout=60, env=env)
     env["CARGO_ENCODED_RUSTFLAGS"] = BUILD["encoded_flags"](BUILD["mappings"]())
     target = work / "build"
