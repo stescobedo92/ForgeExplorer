@@ -4,6 +4,12 @@ The [workspace manifest](Cargo.toml) defines the application version. No release
 
 ## Unreleased
 
+### Directory engine and renderer follow-up
+
+- Added virtual icon and row views, natural sorting and multi-selection by keyboard and modifier click. The read-only engine now exposes metadata levels, filters, groups and a debounced directory watcher.
+- Reduced steady-state memory on CPU-only local X11 while retaining hardware and wgpu recovery. Added fault, shutdown and large-folder tests.
+- Added a Windows cold-session collector and independent display evidence checks, plus native Metal validation in the Mac workflow. [Current measurements and unresolved gates](docs/PHASE_2.md) remain local.
+
 ### Phase 1
 
 - Added a native shell with independent tabs, Home shortcuts, section history, a command bar, navigation and Details panes, and a status bar.

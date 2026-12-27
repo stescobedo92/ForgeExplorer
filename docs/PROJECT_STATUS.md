@@ -1,18 +1,18 @@
 # Ferric Files status
 
-**2026-12-26 · Phase 1 remains open.** The Windows release passed the [80 MB idle test](WINDOWS_HARDWARE.md#release-results) twice with 10,000 files. The 300 ms cold presentation budget remains unverified. Linux under WSL2 exceeds the memory limit. The [security review](SECURITY.md#phase-1-windows-hardware-review) passed locally. Phase 2, macOS verification and hosted CI are on hold. No GitHub remote is configured.
+**2026-12-27 · Phase 1 verification continues alongside Phase 2 at the owner's request.** Both [current local builds](PHASE_2.md) passed 80,000,000 bytes at 30 seconds in a 10,000-file tab. Windows used 79,474,688 bytes with D3D11. Linux under WSL2 on CPU-only X11 used 26,955,776 bytes. [Cold Windows presentation](WINDOWS_COLD.md) remains unverified, with 0 of 20 eligible boots. The [security decision](SECURITY.md#x11-and-directory-inspection) is local. [Native Mac checks](MACOS_VERIFICATION.md) and [hosted CI](CI.md) are prepared. No approved GitHub URL or remote is configured.
 
 The initial working directory was empty. `git status` reported no repository. A new repository was initialized on `main` in the owner's existing ForgeExplorer directory. The application is named Ferric Files. No remote has been created or configured. No package, release tag or external publication exists.
 
 ## What runs
 
-The native shell supports Home, six local folder shortcuts, a [drive overview](screenshots/01-browse/windows-drives.png), read-only local directories, single selection, Back, Forward, Up, Refresh and independent tab histories. Only visible rows are rendered. The existing themes, sidebar, Details pane and status bar remain available. Full directory management, sorting, watching, operations, search, networking and persistence remain pending.
+The native shell supports Home, six local folder shortcuts, [drive navigation](screenshots/01-gpu/windows-drives.png), Back, Forward, Up, Refresh and independent tab histories. [Large directories](screenshots/EVIDENCE_MANIFEST.md#x11-software-and-phase-2-views) have virtual rows, icons, natural name sorting, keyboard and modifier selection. The worker API supports optional metadata, filtering, grouping and debounced polling. Automatic UI refresh, additional columns, filter and group controls, file operations, search, networking and persistence are outstanding.
 
 | Phase | Section 5 scope or gate | State |
 | --- | --- | --- |
 | 0 | Rust 1.101.0, edition 2024, WarpUI research, eight application crates, compatibility libraries, fixture generator, native startup | Local checks passed. Native macOS evidence outstanding. |
-| 1 | 5.1, 5.2, 5.10 and limited 5.11 local read-only browsing | [Local gate record](#phase-1-local-gate). Cold timing, Linux memory and platform verification pending. |
-| 2 | 5.3 and 5.4 directory model, watching, virtualized views and selection | On hold at the owner’s request |
+| 1 | 5.1, 5.2, 5.10 and limited 5.11 local read-only browsing | [Local gate record](#phase-1-local-gate). Cold timing and physical platform verification pending. See the [X11 and Windows retest](PHASE_2.md). |
+| 2 | 5.3 and 5.4 directory model, watching, virtualized views and selection | [Local implementation in progress](PHASE_2.md). Automatic updates, physical frame pacing and platform acceptance outstanding. |
 | 3 | 5.1, 5.2 and 5.11 tabs, navigation and session state | Planned |
 | 4 | 5.3, 5.4 and 5.8 view modes, columns, previews and details | Planned |
 | 5 | 5.5 operations, conflict handling, progress and undo | Planned |
@@ -28,6 +28,12 @@ The native shell supports Home, six local folder shortcuts, a [drive overview](s
 ## Phase 1 local gate
 
 ### Current local follow-up
+
+- [Performance and size](PHASE_2.md) and [test procedures](../tests/README.md#local-directory-and-renderer-checks) cover the separate X11 renderer, integrated application and two real fixture sizes. The [manifest](screenshots/EVIDENCE_MANIFEST.md#x11-software-and-phase-2-views) records the inspected windows.
+- Runtime commits are `85520bb`, `aa8247a` and `d5a8613`. The last two add the directory engine and the interactive views. The controlled Windows collector is in `dda1a62` and the native Mac observer in `ad1ab3b`.
+- No phase gate has closed on these measurements alone. The entries below are historical results tied to their respective earlier binaries.
+
+### Previous hardware follow-up
 
 - [Renderer and startup](WINDOWS_HARDWARE.md) · The eligible local Intel UHD 770 uses the WarpUI D3D11 transport. The original wgpu path handles overrides, unavailable devices and failures. Eight injected and control cases passed. GL and the default release matched across nine stable Home states. The [manifest](screenshots/EVIDENCE_MANIFEST.md#phase-1-hardware-and-memory) records ten reviewed screenshots including the taskbar icon, a drive overview and the synthetic Linux listing.
 - [Local performance](PERFORMANCE.md#phase-1-windows-hardware-follow-up) · Windows V7 warm focused-client p50/p95 was 231.313/248.850 ms over 20 launches. The two 10k workloads stayed below 80,000,000 bytes at 15 and 30 s. Both peaks exceeded the idle target. Linux software rendering used 152,530,944 and 152,289,280 bytes at 30 s. The 20 controlled cold presentations, native Linux GPU evidence and high-DPI timing follow-up remain open. Both binaries met the 20 MB size limit and missed the 12 MB stretch target.
@@ -75,13 +81,13 @@ Both builds meet the 20 MB cap and miss the 12 MB stretch goal. The [performance
 
 - **Startup remains open.** Windows p95 exceeded 300 ms even with warm caches. A second series alternating the original and earlier font initialization in 20 pairs gave p95 337.288 and 345.918 ms respectively. Only eight pairs improved. The added thread was rejected. Next, trace startup to presentation on physical hardware and repeat across 20 controlled cold sessions.
 - **Memory remains open.** Total RSS exceeds 80 MB on an empty shell on both systems. Windows image sampling found most of the increase outside loaded modules. Linux software graphics and LLVM mappings accounted for 82.38 MB in one profile. Compare identical window sizes, allocation stacks and hardware renderers before changing graphics selection. Preserve fallback paths. Repeat with a defined medium folder once directory browsing exists.
-- **Platform acceptance remains open.** Validate physical multi-monitor behavior, high contrast, Wayland, macOS, ARM64 and accessibility on their actual environments. Hosted checks and native macOS work are deferred at the owner's request. Phase 2 has not started.
+- **Platform acceptance remains open.** Validate physical multi-monitor behavior, high contrast, Wayland, macOS, ARM64 and accessibility on their actual environments. Hosted checks and native macOS work are deferred at the owner's request. Phase 2 had not started at this checkpoint.
 
 ### Local performance follow-up
 
 The [allocation and rendering review](PERFORMANCE.md#phase-1-renderer-and-allocation-review) compares six Windows backend requests, three Linux requests and alternate builds. Total resident memory on the unrestricted shell remained above 80 MB on each host. DX12-only and the experimental DX12-first policy each measured below 80 MB on an empty Home tab on Windows. Neither has a medium-folder measurement. The latter selected software rendering, changed pixels, slowed repeated input and passed only the tested fallback cases. It remains a private experiment. The [Linux investigation](LINUX_PROFILING.md) also records two unresolved shutdown failures. No code from these experiments was promoted to the product.
 
-In the [last interleaved Windows test](RENDERER_EXPERIMENTS.md#interleaved-windows-comparison), every warm launch missed 300 ms. On the unmodified release the p50 / p95 was 376.744 / 547.476 ms. Keep the 300 ms and 80 MB limits unchanged. The cold-session test still requires controlled starts, and the real medium-folder test depends on the directory model. Phase 2, native macOS and hosted verification remain on hold. See the [diagnostic security review](SECURITY.md#phase-1-profiling-review).
+In the [last interleaved Windows test](RENDERER_EXPERIMENTS.md#interleaved-windows-comparison), every warm launch missed 300 ms. On the unmodified release the p50 / p95 was 376.744 / 547.476 ms. Keep the 300 ms and 80 MB limits unchanged. The cold-session test still requires controlled starts, and the real medium-folder test depends on the directory model. Phase 2, native macOS and hosted verification were on hold at this checkpoint. See the [diagnostic security review](SECURITY.md#phase-1-profiling-review).
 
 ## Phase 0 review record
 
@@ -140,6 +146,6 @@ The Phase 0 report is `df59a1e3164a8dff803dbae1132eda6251958d8d`.
 | `bfb97dbd72ad1fcfb8dcbd4491cce3d440120eae` | Performance probes, paired experiment and raw data |
 | `bbf560e6885ea6edf3f1125a7fc9fc459803682b` | Local workflow definitions and instructions |
 
-Use `git log -1 --format=%H -- docs/PROJECT_STATUS.md` for the status revision. Verify author and committer with `git log --format="%H %an <%ae> %cn <%ce> %s"`. The phase report records the global identity checks. The current [CI plan](CI.md) has no hosted results. After remote approval, verify the native macOS build, Dock icon and launch with the Metal toolchain and record each hosted run. Resolve the remaining gate issues before the directory engine.
+Use `git log -1 --format=%H -- docs/PROJECT_STATUS.md` for the status revision. Verify author and committer with `git log --format="%H %an <%ae> %cn <%ce> %s"`. The phase report records the global identity checks. The current [CI plan](CI.md) has no hosted results. After remote approval, verify the native macOS build, Dock icon and launch with the Metal toolchain and record each hosted run. Resolve the remaining gate issues before accepting Phase 1 or Phase 2.
 
 Keep all work local until the owner supplies or approves the GitHub destination. At that point verify the approved URL and remote history. For an empty destination the sync sequence is `git remote add origin <approved-url>`, `git remote -v`, `git ls-remote origin` and `git push -u origin main`. Reconcile nonempty history before pushing. Confirm workflow runs on the pushed revision.

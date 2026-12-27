@@ -4,6 +4,10 @@ The Phase 1 workflow files have been linted locally. No GitHub run,
 package, release, or signing evidence exists. There is no repository URL
 or publishing credential in this configuration.
 
+## Current local verification
+
+The matrix now exercises the Linux WarpUI rendering tests, Windows junction checks and the [native Metal and window observer](MACOS_VERIFICATION.md). Windows also runs synthetic validation of the [cold protocol](WINDOWS_COLD.md). A hosted VM cannot certify cold startup on the reference PC. Ubuntu x64 runs [the 10k view test](../tests/phase2_linux.py) on a private 96 DPI Xvfb server. The artifact allowlist includes only the reviewed synthetic icons, ascending order and range states from this test.
+
 ## What runs after an approved sync
 
 | Workflow | Trigger | Work and evidence |

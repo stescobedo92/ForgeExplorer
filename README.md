@@ -1,6 +1,6 @@
 # Ferric Files
 
-Ferric Files is a native Rust and WarpUI file explorer. **Phase 1 runs locally on Windows and Linux.** Open **This PC** to browse local disks, or click a folder in **Quick access** to see its contents. Use Back, Forward, Up and Refresh within each tab. Browsing is read-only. Clicking a file selects it and leaves its contents untouched.
+Ferric Files is a native Rust and WarpUI file explorer. **Phase 2 is in progress on Windows and Linux.** Open **This PC** to browse local disks, or click a folder in **Quick access** to see its contents. Use Back, Forward, Up and Refresh within each tab. Browsing is read-only. Clicking a file selects it and leaves its contents untouched. In a folder, **View** cycles through rows, [icons](docs/screenshots/02-views/linux-icons.png) and compact rows. **Sort** cycles through natural name order in both directions and the original directory order.
 
 ![Ferric Files Home with six shortcut folders in the Windows light theme](docs/screenshots/01-gpu/windows-light.png)
 
@@ -27,7 +27,7 @@ python3 -I scripts/build-release.py && ./target/release/ferric-app
 
 The build script remaps private source paths and checks the executable for leaked paths. The commands assume Cargo's default target directory. On Windows and most Linux desktops, use **Alt + F4** to close the window. Try **Ctrl + T** to open a tab and **Ctrl + Shift + L** to cycle through appearance settings. System appearance is the default. See the [keyboard guide](docs/USER_GUIDE.md#keyboard-controls).
 
-The project is local. There is no published installer or release. macOS and hosted CI checks await approval of the GitHub remote. The [Windows release](docs/WINDOWS_HARDWARE.md) used 79.49 MB and 78.71 MB at idle with 10,000 files on the reference PC. [Cold startup and Linux memory](docs/PERFORMANCE.md#phase-1-windows-hardware-follow-up) remain open.
+The project is local. There is no installer or published release. The [current builds](docs/PHASE_2.md) used 79.47 MB on Windows and 26.96 MB on Linux under WSL2 with 10,000 files at 30 seconds. [Cold Windows startup](docs/WINDOWS_COLD.md), [native macOS checks](docs/MACOS_VERIFICATION.md) and hosted CI remain unverified. Sync requires an approved GitHub destination.
 
 ## Build and license boundaries
 
