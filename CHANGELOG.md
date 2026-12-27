@@ -4,6 +4,12 @@ The [workspace manifest](Cargo.toml) defines the application version. No release
 
 ## Unreleased
 
+### Local navigation on macOS and startup evidence on Windows
+
+- Browse the six local shortcuts, startup disk and recognized mounted volumes in the existing shell. Select files, enter directories, navigate back and refresh the active folder.
+- Exercise the macOS reader against private test directories and a temporary, read-only HFS+ image on both Mac runners. Reject detached disks, symlinks and disallowed mount points.
+- [Check Windows observer exports](docs/WINDOWS_COLD.md#check-independent-records-one-session-at-a-time) against private boot records and original evidence before assembling a reviewed 20-session series.
+
 ### Hosted verification and active folders
 
 - Fixed the macOS font-kit graphics types and the application lifecycle callback signatures. Installed the X11 keyboard library required by both Ubuntu build jobs.

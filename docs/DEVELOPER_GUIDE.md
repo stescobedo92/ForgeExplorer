@@ -8,7 +8,7 @@ Run commands from the root of a trusted local checkout. The project uses Git, Ru
 | --- | --- |
 | Windows | MSVC C++ build tools, Windows SDK and a graphical desktop for the smoke test. |
 | Linux | C/C++ toolchain, pkg-config, Fontconfig, FreeType and X11/Wayland development packages. Install `libxkbcommon-x11-0` for X11 on Ubuntu. See the [Ubuntu package list](../.github/workflows/ci.yml). Run under a graphical session with a supported renderer. |
-| macOS | Xcode with Metal tools and libclang. The [CI configuration](CI.md) uses `MACOSX_DEPLOYMENT_TARGET=13.0` provisionally. See the [native verification record](MACOS_VERIFICATION.md). |
+| macOS | Xcode with Metal tools and libclang. The [CI configuration](CI.md) uses `MACOSX_DEPLOYMENT_TARGET=13.0` provisionally. See [Metal verification](MACOS_VERIFICATION.md) and the [local navigation tests](MACOS_VERIFICATION.md#local-navigation). |
 
 Use a system font the [shell](../crates/ferric-ui/src/lib.rs) recognizes. It tries Segoe UI on Windows, DejaVu Sans on Linux or Helvetica Neue on macOS first. Noto Sans is a common fallback.
 

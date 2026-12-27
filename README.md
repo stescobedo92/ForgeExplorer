@@ -1,6 +1,6 @@
 # ForgeExplorer
 
-`ForgeExplorer` is a native Rust and WarpUI file explorer. **Phase 2 is in progress on Windows and Linux.** Open **This PC** to browse local disks, or click a folder in **Quick access** to see its contents. Use Back, Forward, Up and Refresh within each tab. Browsing is read-only. Clicking a file selects it and leaves its contents untouched. In a folder, **View** cycles through rows, [icons](docs/screenshots/02-views/linux-icons.png) and compact rows. **Sort** cycles through natural name order in both directions and the original directory order. Windows and Linux refresh the active folder when its directory timestamp changes. **F5** also works for changes the filesystem does not report.
+`ForgeExplorer` is a native Rust and WarpUI file explorer. **Phase 2 is in progress on Windows, Linux and macOS.** Open **This PC** to browse local disks, or click a folder in **Quick access** to see its contents. Use Back, Forward, Up and Refresh within each tab. Browsing is read-only. Clicking a file selects it and leaves its contents untouched. In a folder, **View** cycles through rows, [icons](docs/screenshots/02-views/linux-icons.png) and compact rows. **Sort** cycles through natural name order in both directions and the original directory order. The app refreshes the active folder when its directory timestamp changes. **F5** also works for changes the filesystem does not report.
 
 ![Ferric Files Home with six shortcut folders in the Windows light theme](docs/screenshots/01-gpu/windows-light.png)
 
@@ -27,7 +27,7 @@ python3 -I scripts/build-release.py && ./target/release/ferric-app
 
 The build script remaps private source paths and checks the executable for leaked paths. The commands assume Cargo's default target directory. On Windows and most Linux desktops, use **Alt + F4** to close the window. Try **Ctrl + T** to open a tab and **Ctrl + Shift + L** to cycle through appearance settings. System appearance is the default. See the [keyboard guide](docs/USER_GUIDE.md#keyboard-controls).
 
-There is no installer or published release. See the [performance record](docs/PHASE_2.md), [Windows cold-start protocol](docs/WINDOWS_COLD.md), [macOS Metal checks](docs/MACOS_VERIFICATION.md) and [hosted builds](https://github.com/stescobedo92/ForgeExplorer/actions). The native macOS window check covers startup and shutdown. Folder and drive providers on macOS remain unavailable.
+There is no installer or published release. See the [performance record](docs/PHASE_2.md), [Windows cold-start protocol](docs/WINDOWS_COLD.md), [macOS Metal checks](docs/MACOS_VERIFICATION.md) and [hosted builds](https://github.com/stescobedo92/ForgeExplorer/actions). On macOS, **This PC** lists the startup disk and recognized local volumes under `/Volumes`. See the [macOS checks](docs/MACOS_VERIFICATION.md#local-navigation) for the scope of the native tests.
 
 ## Build and license boundaries
 

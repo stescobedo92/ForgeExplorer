@@ -8,10 +8,10 @@
 - Once the folder finishes loading, use **Sort** or **Ctrl + Shift + S** to switch from filesystem order to [ascending](screenshots/02-views/linux-ascending.png), descending and back. Folders stay first in both name orders. Refresh and navigation start a new listing in filesystem order.
 - **Ctrl + click** toggles one item, **Shift + click** selects a range and **Ctrl + Shift + click** adds a range. These clicks select folders without entering them. Multiple selection needs a complete listing. **Esc** clears the selection.
 - Use **↑** and **↓** to select a row and **Enter** to enter a folder or drive. **F6** moves focus to the sidebar. **Alt + Up** returns to the parent, to This PC from a drive root, or to Home from a shortcut.
-- The open folder on Windows and Linux refreshes automatically after names are added, renamed or removed. The current name order stays in place and selection clears. Changes made within one timestamp tick and edits inside files may be missed. Press **F5** or click the circular arrow to reread the folder or drive list. Unavailable or restricted folders show a message. Try another local location if a shortcut points to a disconnected drive, a link or a redirected folder.
+- The open folder refreshes automatically after names are added, renamed or removed. The current name order stays in place and selection clears. Changes made within one timestamp tick and edits inside files may be missed. Press **F5** or click the circular arrow to reread the folder or drive list. Unavailable or restricted folders show a message. Try another local location if a shortcut points to a disconnected drive, a link or a redirected folder.
 - Local browsing starts in filesystem order. It does not open files, follow links, modify files or save history on disk. File operations, path editing, filter and group controls, Network, Trash and search remain pending.
 
-Windows shows letters mapped to local disk volumes. Linux shows the local filesystem root and recognized disks mounted under `/media`, `/run/media` or `/mnt`. Virtual, remote and unrecognized mounts may be unavailable. A very large directory can display a partial-list warning at 131,072 entries or 16 MiB of raw names.
+Windows shows letters mapped to local disk volumes. Linux shows the local filesystem root and recognized disks mounted under `/media`, `/run/media` or `/mnt`. On macOS, **This PC** shows the startup disk as `/` and accessible local volumes as `/Volumes/<name>`. **Videos** points to **Movies**. Click the circular arrow after connecting or ejecting a disk. If macOS denies folder access, choose another location or review that folder’s permission in System Settings. Virtual, remote and unrecognized mounts may be unavailable. A very large directory can display a partial-list warning at 131,072 entries or 16 MiB of raw names.
 
 ![A local folder in the private Linux test profile](screenshots/01-browse/linux-files.png)
 
@@ -58,7 +58,7 @@ On small screens the sidebar collapses into icons. Arrow keys bring hidden locat
 | **Ctrl + Shift + L** | Cycle appearance |
 | **Alt + F4** | Close the window on Windows or where assigned by the Linux window manager |
 
-Windows mouse and Linux keyboard scenarios are recorded in the [evidence manifest](screenshots/EVIDENCE_MANIFEST.md). macOS shortcuts, screen readers and system high contrast still need validation.
+Windows mouse and Linux keyboard scenarios are recorded in the [evidence manifest](screenshots/EVIDENCE_MANIFEST.md). macOS keyboard shortcuts, screen readers and system high contrast still need validation.
 
 ## If the window does not appear
 

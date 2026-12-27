@@ -26,7 +26,7 @@ Rust 1.101.0, locked dependencies, decimal bytes, stripped release configuration
 | Windows 11 x64, integrated | 13,466,624 | `79cd5871bc4e33a6c8fe9981dbf161045fd2a4c672c61e6a015ba7451112adb1` |
 | Ubuntu 26.04 x64, WSL2, integrated | 17,545,312 | `281a1fb0efc93aee0fcd313d887eed73f13e762fda8a48672e0696a7c8d0280e` |
 
-The app implements read-only navigation, selection, three folder layouts and off-thread natural name ordering. [The architecture](ARCHITECTURE.md#directory-snapshots-and-visible-views) describes the Basic and Details scans, filters, grouping and polling API. Filter and group controls, metadata columns and automatic shell refresh were pending in those images. The [active folder](ARCHITECTURE.md#directory-snapshots-and-visible-views) now observes directory timestamps on Windows and Linux. [Reviewed images](screenshots/EVIDENCE_MANIFEST.md#x11-software-and-phase-2-views) include the synthetic listing, icons, range selection and two themes.
+The app implements read-only navigation, selection, three folder layouts and off-thread natural name ordering. [The architecture](ARCHITECTURE.md#directory-snapshots-and-visible-views) describes the Basic and Details scans, filters, grouping and polling API. Filter and group controls, metadata columns and automatic shell refresh were pending in those images. The [active folder](ARCHITECTURE.md#directory-snapshots-and-visible-views) now observes directory timestamps on Windows, Linux and [macOS](MACOS_VERIFICATION.md#local-navigation). [Reviewed images](screenshots/EVIDENCE_MANIFEST.md#x11-software-and-phase-2-views) include the synthetic listing, icons, range selection and two themes.
 
 ## Startup and memory
 

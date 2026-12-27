@@ -4,7 +4,7 @@ The approved [GitHub repository](https://github.com/stescobedo92/ForgeExplorer) 
 
 ## Verification scope
 
-The matrix now exercises the Linux WarpUI rendering tests, Windows junction checks and the [native Metal and window observer](MACOS_VERIFICATION.md). Windows also runs synthetic validation of the [cold protocol](WINDOWS_COLD.md). A hosted VM cannot certify cold startup on the reference PC. Ubuntu x64 runs [the 10k view test](../tests/phase2_linux.py) on a private 96 DPI Xvfb server. The artifact allowlist includes only the reviewed synthetic icons, ascending order and range states from this test.
+The matrix now exercises the Linux WarpUI rendering tests, Windows junction checks and the [native Metal and window observer](MACOS_VERIFICATION.md). The two hosted Mac jobs also test [private folder and disk navigation](MACOS_VERIFICATION.md#local-navigation), including a fresh read-only volume and removal. Windows runs synthetic validation of the [cold protocol](WINDOWS_COLD.md). A hosted VM cannot certify cold startup on the reference PC. Ubuntu x64 runs [the 10k view test](../tests/phase2_linux.py) on a private 96 DPI Xvfb server. The artifact allowlist includes only the reviewed synthetic icons, ascending order and range states from this test.
 
 ## Workflow triggers
 
