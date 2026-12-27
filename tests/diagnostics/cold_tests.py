@@ -95,7 +95,7 @@ class IndependentExport(unittest.TestCase):
             ("trial", True), ("trial", 2), ("sha256", digest(b"other")), ("child_pid", 7),
             ("full_boot", False), ("cold_cache", False), ("prior_launches", 1),
             ("prelaunch_image_reads", 1), ("prelaunch_image_reads", False),
-            ("cache_check_qpc", START + 201), ("process_start_qpc", START),
+            ("cache_check_qpc", START + 1), ("cache_check_qpc", START + 201), ("process_start_qpc", START),
             ("process_start_qpc", START + 60_000), ("present_earliest", START + 100),
             ("first_f6_displayed", False), ("source", "PrintWindow"), ("untrusted_path", "extra"),
         ):
@@ -121,6 +121,27 @@ class IndependentExport(unittest.TestCase):
         payload, intervals = importer["assemble"](files, evidence, image)
         self.assertEqual(len(intervals), 20)
         self.assertEqual(validate(files | {"witness.json": payload})["comparison"], "above")
+
+    def test_review_requires_publication_and_bound_originals(self):
+        review = importer["review"]
+        files, evidence = independent(20)
+        with patch.dict(review.__globals__, load=lambda _: (files, evidence)):
+            with self.assertRaises(ValueError):
+                review(image)
+            files["witness.json"], _ = importer["assemble"](files, evidence, image)
+            result = review(image)
+            self.assertEqual(result["originals_rechecked"], 20)
+            self.assertEqual(result["p95_us"], [299_899, 300_000])
+        # An internally consistent new export still cannot replace the published bytes.
+        trial = json.loads(evidence["01.json"])
+        replacement = digest(b"other display")
+        changed = evidence | {"01.display": replacement, "01.json": encode(trial | {"display_sha256": replacement})}
+        for sources in (changed, evidence | {"20.cold": replacement}, evidence | {"setup.bin": b"other"}):
+            with patch.dict(review.__globals__, load=lambda _: (files, sources)), self.assertRaises(ValueError):
+                review(image)
+        reads = iter([(files, evidence), (files, changed)])
+        with patch.dict(review.__globals__, load=lambda _: next(reads)), self.assertRaises(ValueError):
+            review(image)
 
     def test_read_only_partial_stale_and_existing_destination(self):
         process = importer["process"]
@@ -154,6 +175,21 @@ class IndependentExport(unittest.TestCase):
 class ColdStatus(unittest.TestCase):
     hot = b'{"observed":false}'
     used = b'{"observed":true}'
+
+    def test_preflight_excludes_retries_full_and_damaged_series(self):
+        check, boot = module["preflight"], digest(b"next")
+        for count in (0, 1, 19):
+            ready = check(partial(count, 0), image, boot, None)
+            self.assertEqual((ready["preflight"], ready["verified_cold"]), ("local-checks-passed", "not-assessed"))
+        for files, current, marker in (
+            ({}, boot, None), (partial(1, 0), None, None), (partial(1, 0), boot, self.used),
+            (partial(19, 0), boot, self.hot), (partial(20, 0), boot, None), (partial(20, 20), boot, None),
+        ):
+            self.assertEqual(check(files, image, current, marker)["preflight"], "blocked")
+        for files in (partial(19, 1), partial(20, 19), partial(0, 0) | {"witness.json": b"[]"},
+                      partial(1, 0) | {boot + ".claim": b'{"reserved":true}'}):
+            with self.assertRaises(ValueError):
+                check(files, image, boot, None)
 
     def test_boot_exclusions_and_missing_setup(self):
         previous, other = digest(b"calibration"), digest(b"next")

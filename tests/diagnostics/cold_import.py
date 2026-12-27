@@ -47,7 +47,8 @@ def assemble(files, evidence, expected):
             boot = fingerprint(row["boot"])
             run = parse(files[boot + ".json"])["run"]
             process = integer(row["process_start_qpc"])
-            require(integer(row["cache_check_qpc"]) < process and run["start_after"] <= process)
+            cache = integer(row["cache_check_qpc"])
+            require(cache <= run["start_before"] and cache < process and run["start_after"] <= process)
             responsive = V["client_us"](run["sample"]["responsive_window_ms"])
             require((process - run["start_before"]) * 1_000_000 < responsive * run["qpc_hz"])
             witness = {key: row[key] for key in SHARED.split()}
@@ -102,8 +103,7 @@ def process(expected, write):
     files, sources = load(expected)
     payload, intervals = assemble(files, sources, expected)
     if write:
-        require("witness.json" not in files)
-        V["validate"](files | {"witness.json": payload}, expected)
+        require("witness.json" not in files and len(intervals) == 20)
 
         def recheck():
             require(load(expected) == (files, sources))
@@ -111,6 +111,15 @@ def process(expected, write):
         publish(OUTPUT / ("cold-" + expected) / "witness.json", payload, recheck)
     return dict(published=write, matched=len(intervals), required=20,
                 intervals_us=intervals, verified_cold="not-assessed")
+
+
+def review(expected):
+    """Only report ranks for the exact published bytes and unchanged originals."""
+    files, sources = load(expected)
+    require("witness.json" in files)
+    _, intervals = assemble(files, sources, expected)  # Also compares the complete published array.
+    require(len(intervals) == 20 and load(expected) == (files, sources))
+    return V["validate"](files, expected) | {"originals_rechecked": 20}
 
 
 if __name__ == "__main__":

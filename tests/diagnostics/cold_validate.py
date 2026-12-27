@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import stat
 import sys
 from decimal import Decimal
@@ -94,6 +95,7 @@ def bounds(candidate, witness):
 
 def inspect_series(files, expected):
     """Enforce the same identity and consistency checks on partial and complete records."""
+    require(len(files["calibration.json"]) <= 1024)  # Same limit as the collector.
     calibration = parse(files["calibration.json"])
     fields(calibration, "token boot")
     calibration_boot = fingerprint(calibration["boot"])
@@ -140,6 +142,7 @@ def inspect_series(files, expected):
 
 
 def validate(files, expected=IMAGE):
+    """Compute interval ranks in memory. The reviewed CLI must first bind the originals."""
     _, count, times = inspect_series(files, expected)
     require(count == len(times) == 20, "Need 20 independent observations")
     # Bound each rank separately. Never round an uncertain crossing down to a pass.
@@ -246,26 +249,38 @@ def status(files, expected, current, marker):
                 matched_witness_records=len(times), required=20, verified_cold="not-assessed")
 
 
+def preflight(files, expected, current, marker):
+    """Only read the lightweight series. Independent exports may arrive later."""
+    result = status(files, expected, current, marker)
+    # Publication is final. A premature or partial array cannot be extended in place.
+    if "witness.json" in files:
+        require(result["candidates"] == result["matched_witness_records"] == 20)
+    allowed = result["state"] == "independent-controls-required"
+    return result | {"preflight": "local-checks-passed" if allowed else "blocked"}
+
+
 if __name__ == "__main__":
-    if len(sys.argv) == 4 and sys.argv[1:3] == ["--status", "--sha256"]:
+    if len(sys.argv) == 4 and sys.argv[1] in ("--status", "--preflight") and sys.argv[2] == "--sha256":
         try:
             expected = fingerprint(sys.argv[3].lower())
             tag = sys.stdin.buffer.readline(68).strip().decode("ascii")
             current = None if tag == "unavailable" else fingerprint(tag)
             files, marker = load_private(expected, current)
-            result = status(files, expected, current, marker)
+            check = preflight if sys.argv[1] == "--preflight" else status
+            result = check(files, expected, current, marker)
         except (ValueError, OSError, KeyError, TypeError, ArithmeticError, RecursionError):
             print(json.dumps(dict(state="invalid-setup-or-series", candidates=None,
                                   matched_witness_records=None, required=20, verified_cold="not-assessed")))
             sys.exit(1)
         print(json.dumps(result, indent=2))
-        sys.exit(0)
+        sys.exit(2 if result.get("preflight") == "blocked" else 0)
     if sys.argv[1:] != ["--reviewed"] and not (len(sys.argv) == 4 and sys.argv[1:3] == ["--reviewed", "--sha256"]):
         sys.exit("Use --reviewed only after independent review of cold and display evidence.")
     try:
         expected = IMAGE if len(sys.argv) == 2 else fingerprint(sys.argv[3].lower())
-        files, _ = load_private(expected)
-        result = validate(files, expected)
+        # Load the sibling only for the final gate. Readiness must never stream proofs.
+        importer = runpy.run_path(str(Path(__file__).with_name("cold_import.py")))
+        result = importer["review"](expected)
     except (ValueError, OSError, KeyError, TypeError, ArithmeticError, RecursionError):
         sys.exit("Cold evidence missing, incomplete or inconsistent. No result.")
     print(json.dumps(result, indent=2))

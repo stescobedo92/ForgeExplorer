@@ -13,9 +13,10 @@ From the checkout root, use PowerShell 7.3+ and Python 3.11+ on the measurement 
 ```powershell
 $sha = 'bd3e62331ab57f156ab264f843d581c50b34fa3ab05e2306175af4afbf4ffaa7'
 pwsh -NoProfile -File tests/diagnostics/cold_windows.ps1 -Status -ExpectedSha256 $sha
+pwsh -NoProfile -File tests/diagnostics/cold_windows.ps1 -Preflight -ExpectedSha256 $sha
 ```
 
-`-Status` reads the boot event and the selected private records. It never opens or hashes the executable, loads the window probe, creates directories, reserves a boot or launches Ferric Files. `expected_sha256` identifies the requested series. The current executable remains unchecked.
+Both commands read the boot event, the selected series and matching reservations. They never open or hash the executable, load the window probe, create directories, reserve a boot or launch Ferric Files. `expected_sha256` identifies the requested series. The current executable remains unchecked.
 
 `candidates` counts complete candidate records with matching reservations. `matched_witness_records` counts structurally consistent entries in the independent export that match those candidates. Neither count establishes a cold start. The command always reports `verified_cold` as `not-assessed` and never computes a timing verdict.
 
@@ -25,10 +26,14 @@ pwsh -NoProfile -File tests/diagnostics/cold_windows.ps1 -Status -ExpectedSha256
 | `boot-blocked` | The current boot is reserved or its full-boot record is unavailable. Preserve the reservation. |
 | `independent-controls-required` | The local repeat filter found no reservation. Independently establish cold conditions and arrange display observation before attempting the next trial. |
 | `awaiting-witness` | All 20 candidates exist. Complete the independent export without adding launches. |
-| `review-required` | All 20 pairs are present. Review the originals before running the separate validator. |
+| `review-required` | All 20 candidates and corresponding witness entries are present. The final validator must still check the originals. |
 | `invalid-setup-or-series` | A check failed. Counts are unknown. Preserve the files for diagnosis. |
 
-Exit 0 means the status query succeeded, including when the current boot is blocked. Exit 1 indicates invalid records or a failed preflight. The local Phase 2 check returned `boot-blocked`, `reserved-warm` and `same-boot`, with zero candidates and zero matched witness records.
+`-Status` exits 0 for a successful query, including a blocked boot. **`-Preflight` exits 0 only when another attempt passes the local checks.** It exits 2 for a blocked boot, missing calibration or a complete series. Both commands exit 1 on errors. The local Phase 2 image above returned status 0 and preflight 2 with `boot-blocked`, `reserved-warm`, `same-boot`, zero candidates and zero matched witness records.
+
+`-Observe` automatically repeats preflight before touching the release tree or reserving an attempt. The boot must be unreserved and distinct from calibration. The series must have 0–19 complete candidates, matching local and shared reservations, and no published witness. An orphan claim, malformed record or premature witness blocks collection. A passing preflight still requires independent cache and display controls. It grants no reservation. Keep the checkout exclusive.
+
+These lightweight checks allow independent exports to arrive later. They do not read `cold-evidence-<sha256>` or stream large proofs. Run `--check` outside the timed boot when the originals become available.
 
 ## Collect a private series
 
@@ -70,7 +75,7 @@ Each session JSON contains the fields in the witness table below **except** `evi
 | `format`, `trial`, `sha256` | `ferric-observer-v1`, the integer ordinal matching the filename, and the exact release digest. |
 | `cold_sha256`, `display_sha256` | SHA-256 of the two original proof files. The importer also checks `setup_sha256` against `setup.bin`. |
 | `prior_launches`, `prelaunch_image_reads` | Independent counts for this image since the full boot. Both must be measured as zero. An unknown count cannot qualify. |
-| `cache_check_qpc`, `process_start_qpc` | Positive integer QPC ticks. The cache check must precede process creation. Creation must fall inside the collector's launch-to-responsive interval. |
+| `cache_check_qpc`, `process_start_qpc` | Positive integer QPC ticks. Check cache state by the beginning of the collector's launch bracket and retain coverage through creation. Creation must follow the check and fall between the end of that bracket and the responsive window. |
 
 After each complete three-file export, run the read-only check using the release digest from the [readiness command](#check-readiness-without-launching).
 
@@ -78,15 +83,15 @@ After each complete three-file export, run the read-only check using the release
 python -I -B tests/diagnostics/cold_import.py --check --sha256 $sha
 ```
 
-The output lists conservative display intervals in microseconds in trial order. It never certifies the cold state. A hash establishes which bytes were reviewed. Verify their origin, actual cache coverage and the synchronized first displayed frame against the originals yourself. After all 20 pairs have passed independent review, the operator can publish once and recheck before calculating ranks.
+The output lists conservative display intervals in microseconds in trial order. It never certifies the cold state. A hash establishes which bytes were reviewed. Verify their origin, actual cache coverage and the synchronized first displayed frame against the originals yourself. After all 20 pairs have passed independent review, publish the private array once. Use the final command for every budget check.
 
 ```powershell
 python -I -B tests/diagnostics/cold_import.py --publish-reviewed --sha256 $sha
-python -I -B tests/diagnostics/cold_import.py --check --sha256 $sha
+if ($LASTEXITCODE -ne 0) { throw 'Witness publication stopped.' }
 python -I -B tests/diagnostics/cold_validate.py --reviewed --sha256 $sha
 ```
 
-Stop on any error. The importer binds `evidence_sha256` to the exact session JSON that includes both proof digests. It checks all 20 pairs, rereads inputs before publication and uses a same-volume Windows rename that refuses an existing `witness.json`. A later `--check` compares the rebuilt export byte for byte. A slow result stays in the series. Only the separate reviewed validator reports the budget comparison.
+The importer binds `evidence_sha256` to the exact session JSON that includes both proof digests. It checks all 20 pairs, rereads inputs before publication and uses a same-volume Windows rename that refuses an existing `witness.json`. A slow result stays in the series.
 
 ## Witness format and final validation
 
@@ -102,8 +107,19 @@ The independent observer's export `witness.json` is one JSON array in the series
 | `full_boot`, `first_launch`, `cold_cache`, `first_f6_displayed` | JSON booleans. Each must be independently established as true |
 | `present_earliest`, `present_latest` | Integer lower and upper QPC ticks for that first presentation, including synchronization and measurement uncertainty |
 
-Only after checking each original record and its digest against the export, run `python -I -B tests/diagnostics/cold_validate.py --reviewed`. Append `--sha256 <sha256>` for another release. The flag records an operator assertion. The verifier checks structure, hashes of local observations, correlations, uniqueness and timing. It cannot authenticate an external declaration or detect deliberate fabrication or replacement of the private checkout. Results remain conditional on independent review.
+For an existing publication, run only `python -I -B tests/diagnostics/cold_validate.py --reviewed --sha256 $sha` after independent review. This single command reads the calibration, candidates, reservations, setup, 20 independent exports and 40 original proofs. It checks structure, correlation, uniqueness, timing and hashes, reconstructs the exact published bytes, and rereads the inputs before computing ranks. A changed or missing original, a mismatched publication or a changed input between passes stops the check without a verdict. At the file limits each full pass streams up to 10 GiB. Run this check outside a cold measurement session.
+
+`originals_rechecked: 20` counts matching independent pairs. The flag `--reviewed` records an operator assertion. The verifier cannot authenticate external declarations or detect coordinated fabrication or replacement of the entire private checkout. Results remain conditional on independent review.
 
 The probe brackets its stopwatch origin just before process creation. Both ends of the display interval must follow dispatch and precede the close request. The validator subtracts the latest possible start from the earliest display, and the earliest start from the latest display. It rounds the interval outward in microseconds and ranks lower and upper endpoints independently. Exit 0 means both upper ranks fit, 2 means a lower rank exceeds the budget, 3 means uncertainty overlaps the limit and 1 means missing or inconsistent evidence. The aggregate contains individual interval bounds and ranks without local identifiers.
 
-Run `python -I -B tests/diagnostics/cold_tests.py -v` for synthetic, in-memory checks of rank boundaries, uncertainty, duplicates, missing trials, release and state mismatches, malformed timings, original evidence hashes, replay and attempted replacement.
+## Reproduce the synthetic checks
+
+Run the first suite on any development machine. Run the second locally in PowerShell 7.3+ with the checkout's existing `target` directory on NTFS.
+
+```powershell
+python -I -B tests/diagnostics/cold_tests.py -v
+python -I -B tests/diagnostics/cold_ntfs.py "$PSHOME\pwsh.exe"
+```
+
+The in-memory suite covers ranks, uncertainty, replay, candidate and source integrity and changes between validation passes. The NTFS suite copies only the diagnostic scripts into a disposable tree under `target`, with a synthetic boot event and no application. It exercises preflight, rejection of an incomplete attempt and trial 21, publication without overwrite, and rejection of missing, altered or hard-linked originals. It removes the test tree on completion. Neither suite supplies performance observations.
