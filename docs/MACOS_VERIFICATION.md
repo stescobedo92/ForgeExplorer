@@ -2,6 +2,8 @@
 
 The [first matrix](https://github.com/stescobedo92/ForgeExplorer/actions/runs/52089854268) failed in font-kit on both Apple architectures. The [shared graphics bindings](DEPENDENCIES_AND_LICENSES.md) fixed that type mismatch. On revision `e0b3a7f` the [Apple Silicon job](https://github.com/stescobedo92/ForgeExplorer/actions/runs/52090574852/job/161068167507) passed the size check at 4,579,184 bytes, loaded five Metal functions, observed the native window and verified normal shutdown. The stripped SHA-256 was `385b4fd88e5bf5b66ad7fb841d17c031600b08028aa1a1966bcc030e0f9c36d5`.
 
+The [Intel job on the same revision](https://github.com/stescobedo92/ForgeExplorer/actions/runs/52090574852/job/161068167462) also passed the native Metal, window and shutdown check.
+
 A separate [source regression](../tests/check_vendor.py) checks the arity of three Rust callbacks against their C declarations and direct Objective-C callers. These callbacks receive the app object only. This check accompanies the later vendor correction and complements the native launch test.
 
 The [CI workflow](../.github/workflows/ci.yml) runs the macOS check on both matrix entries after the existing locked build, tests, release path scan, invalid-option checks and size gate.

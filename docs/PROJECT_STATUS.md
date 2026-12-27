@@ -1,18 +1,18 @@
 # Ferric Files status
 
-**2026-12-27 · Phase 1 verification continues alongside Phase 2 at the owner's request.** Both [current local builds](PHASE_2.md) passed 80,000,000 bytes at 30 seconds in a 10,000-file tab. Windows used 79,474,688 bytes with D3D11. Linux under WSL2 on CPU-only X11 used 26,955,776 bytes. [Cold Windows presentation](WINDOWS_COLD.md) remains unverified, with 0 of 20 eligible boots. The [security decision](SECURITY.md#x11-and-directory-inspection) is local. [Native Mac checks](MACOS_VERIFICATION.md) and [hosted CI](CI.md) are prepared. No approved GitHub URL or remote is configured.
+**2026-12-27 · Phase 1 and Phase 2 remain open.** The [first hosted matrix](CI.md) exposed a font binding mismatch on macOS and a missing runtime package on Ubuntu. Both corrections are in the repository. See the [Actions runs](https://github.com/stescobedo92/ForgeExplorer/actions) for outcomes by revision. [Local measurements](PHASE_2.md) distinguish the initial builds and subsequent directory refresh checks. [Windows cold presentation](WINDOWS_COLD.md) has 0 of 20 eligible boots. The [security review](SECURITY.md#hosted-dependencies-and-directory-refresh) covers only the inspected changes.
 
-The initial working directory was empty. `git status` reported no repository. A new repository was initialized on `main` in the owner's existing ForgeExplorer directory. The application is named Ferric Files. No remote has been created or configured. No package, release tag or external publication exists.
+The initial working directory was empty. `git status` reported no repository. A new repository was initialized on `main` in the owner's existing ForgeExplorer directory. The application is named Ferric Files. The owner approved [the private origin](https://github.com/stescobedo92/ForgeExplorer). Local `main` tracks `origin/main`. No package or release tag exists.
 
 ## What runs
 
-The native shell supports Home, six local folder shortcuts, [drive navigation](screenshots/01-gpu/windows-drives.png), Back, Forward, Up, Refresh and independent tab histories. [Large directories](screenshots/EVIDENCE_MANIFEST.md#x11-software-and-phase-2-views) have virtual rows, icons, natural name sorting, keyboard and modifier selection. The worker API supports optional metadata, filtering, grouping and debounced polling. Automatic UI refresh, additional columns, filter and group controls, file operations, search, networking and persistence are outstanding.
+The native shell supports Home, six local folder shortcuts, [drive navigation](screenshots/01-gpu/windows-drives.png), Back, Forward, Up, Refresh and independent tab histories. [Large directories](screenshots/EVIDENCE_MANIFEST.md#x11-software-and-phase-2-views) have virtual rows, icons, natural name sorting, keyboard and modifier selection. The worker API supports optional metadata, filtering, grouping and debounced polling. Windows and Linux monitor the visible local folder and refresh on detected timestamp changes. Additional columns, filter and group controls, macOS directory access, file operations, search, networking and persistence are outstanding.
 
 | Phase | Section 5 scope or gate | State |
 | --- | --- | --- |
-| 0 | Rust 1.101.0, edition 2024, WarpUI research, eight application crates, compatibility libraries, fixture generator, native startup | Local checks passed. Native macOS evidence outstanding. |
+| 0 | Rust 1.101.0, edition 2024, WarpUI research, eight application crates, compatibility libraries, fixture generator, native startup | Local checks passed. See [native macOS evidence](MACOS_VERIFICATION.md). |
 | 1 | 5.1, 5.2, 5.10 and limited 5.11 local read-only browsing | [Local gate record](#phase-1-local-gate). Cold timing and physical platform verification pending. See the [X11 and Windows retest](PHASE_2.md). |
-| 2 | 5.3 and 5.4 directory model, watching, virtualized views and selection | [Local implementation in progress](PHASE_2.md). Automatic updates, physical frame pacing and platform acceptance outstanding. |
+| 2 | 5.3 and 5.4 directory model, watching, virtualized views and selection | [Local implementation in progress](PHASE_2.md). Physical frame pacing and platform acceptance outstanding. |
 | 3 | 5.1, 5.2 and 5.11 tabs, navigation and session state | Planned |
 | 4 | 5.3, 5.4 and 5.8 view modes, columns, previews and details | Planned |
 | 5 | 5.5 operations, conflict handling, progress and undo | Planned |
@@ -97,7 +97,7 @@ The filesystem review covered only [synthetic fixtures](../scripts/fixtures.rs).
 
 ### Reproduction and results
 
-Run from the repository root after the [developer setup](DEVELOPER_GUIDE.md). Use `python3` on Linux. Full procedures and coverage exclusions are in [tests](../tests/README.md). Hosted execution remains pending for every matrix job.
+Run from the repository root after the [developer setup](DEVELOPER_GUIDE.md). Use `python3` on Linux. Full procedures and coverage exclusions are in [tests](../tests/README.md). Check the [matrix runs](CI.md) separately from these local records.
 
 | Commands or checks | Result |
 | --- | --- |
@@ -146,6 +146,6 @@ The Phase 0 report is `df59a1e3164a8dff803dbae1132eda6251958d8d`.
 | `bfb97dbd72ad1fcfb8dcbd4491cce3d440120eae` | Performance probes, paired experiment and raw data |
 | `bbf560e6885ea6edf3f1125a7fc9fc459803682b` | Local workflow definitions and instructions |
 
-Use `git log -1 --format=%H -- docs/PROJECT_STATUS.md` for the status revision. Verify author and committer with `git log --format="%H %an <%ae> %cn <%ce> %s"`. The phase report records the global identity checks. The current [CI plan](CI.md) has no hosted results. After remote approval, verify the native macOS build, Dock icon and launch with the Metal toolchain and record each hosted run. Resolve the remaining gate issues before accepting Phase 1 or Phase 2.
+Use `git log -1 --format=%H -- docs/PROJECT_STATUS.md` for the status revision. Verify author and committer with `git log --format="%H %an <%ae> %cn <%ce> %s"`. The phase report records the global identity checks. Use [CI](CI.md) and the exact GitHub revision for hosted results. Physical Dock icon evidence is still outstanding. Resolve the remaining gate issues before accepting Phase 1 or Phase 2.
 
-Keep all work local until the owner supplies or approves the GitHub destination. At that point verify the approved URL and remote history. For an empty destination the sync sequence is `git remote add origin <approved-url>`, `git remote -v`, `git ls-remote origin` and `git push -u origin main`. Reconcile nonempty history before pushing. Confirm workflow runs on the pushed revision.
+The initial push established upstream tracking after checking the empty destination and its private visibility. The remote URL is `https://github.com/stescobedo92/ForgeExplorer.git` for fetch and push. The owner-approved scope covers branch pushes and CI. Release publishing remains separate.

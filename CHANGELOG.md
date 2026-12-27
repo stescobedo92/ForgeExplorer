@@ -4,6 +4,12 @@ The [workspace manifest](Cargo.toml) defines the application version. No release
 
 ## Unreleased
 
+### Hosted verification and active folders
+
+- Fixed the macOS font-kit graphics types and the application lifecycle callback signatures. Installed the X11 keyboard library required by both Ubuntu build jobs.
+- Refresh the active Windows or Linux directory on timestamp changes, with bounded rescans, cancellation and natural order preserved. Added real file creation, rename, deletion and navigation checks using a private X11 desktop.
+- Added a read-only Windows cold-start readiness check. It reports eligible records separately from independently verified cold launches.
+
 ### Directory engine and renderer follow-up
 
 - Added virtual icon and row views, natural sorting and multi-selection by keyboard and modifier click. The read-only engine now exposes metadata levels, filters, groups and a debounced directory watcher.

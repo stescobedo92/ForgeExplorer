@@ -2,7 +2,7 @@
 
 ## Current local checks on 2026-12-27
 
-[Phase 2 results](PHASE_2.md) cover Windows x64 D3D11 and Ubuntu x64 under WSL2 with local CPU-only X11. Both passed the one-tab 10k idle RSS check. The Windows cold presentation series is empty. [Metal validation](MACOS_VERIFICATION.md) is configured for Intel and Apple silicon. No Apple SDK, Mac desktop or hosted job was available in this local run. macOS folder and disk providers still return an unavailable result. The prior results below refer to earlier code.
+[Phase 2 results](PHASE_2.md) cover Windows x64 D3D11 and Ubuntu x64 under WSL2 with local CPU-only X11. Both passed the one-tab 10k idle RSS check. The Windows cold presentation series is empty. [Metal validation](MACOS_VERIFICATION.md) is configured for Intel and Apple silicon. The [hosted matrix](CI.md) subsequently launched and closed native windows on both Intel and Apple Silicon. macOS folder and disk providers still return an unavailable result. The prior results below refer to earlier code.
 
 ## Phase 1 local checks on 2026-12-26
 
