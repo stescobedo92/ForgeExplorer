@@ -6,6 +6,10 @@
 
 The [all-target inventory](dependencies.csv) lists 603 external packages by name, exact version, declared license expression, source and direct consumers. The [lockfile](../Cargo.lock) includes registry checksums and immutable revisions. The resolved graph also contains eight Ferric crates and seven first-party compatibility packages. A graph entry may be a build tool, target-specific package or optional platform backend. It does not prove inclusion in any particular executable.
 
+## Local renderer and folder listing
+
+The [reviewed MIT renderer](../vendor/README.md) replaces only `warpui` from the pinned source using Cargo’s patch table. `warpui_core` remains at the Git revision. The [inventory](dependencies.csv) counts the local renderer as an external component. Run `python -I tests/check_vendor.py` before Cargo and `python -I tests/check_warp.py` to verify the complete resolved graph. The 618 package identities, enabled features and licenses remain fixed. The listing introduces six direct edges, four between internal crates and two to the existing `rustix` 1.1.7 on Linux. Those edges provide safe descriptor-relative directory access and avoid adding a new wrapper crate. Windows bindings stay in the platform layer. Neither change adds an external package.
+
 ## Reproducing the upstream boundary
 
 The two [UI manifests](https://github.com/warpdotdev/warp/tree/1ee63fe1878495b0a28875e95e1531d5cbb349a5/crates/warpui) are part of an unpublished workspace. The [upstream license statement](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/README.md#licensing) distinguishes the two MIT packages from the rest of the repository. The [workspace manifest](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/Cargo.toml#L24-L107) supplies the six sibling paths and the default AGPL-3.0-only license.
@@ -15,7 +19,7 @@ Reproduce the problem with metadata alone. After `cargo fetch --locked`, locate 
 ```python
 import json, pathlib, subprocess, tomllib
 graph = json.loads(subprocess.check_output(["cargo", "metadata", "--frozen", "--format-version", "1"]))
-ui = next(p for p in graph["packages"] if p["name"] == "warpui")
+ui = next(p for p in graph["packages"] if p["name"] == "warpui_core")
 root = pathlib.Path(ui["manifest_path"]).parents[2]
 def read(path):
     return tomllib.loads(path.read_text(encoding="utf-8"))

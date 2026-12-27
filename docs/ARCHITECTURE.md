@@ -1,6 +1,14 @@
 # Ferric Files architecture
 
-The Phase 1 shell runs as one native WarpUI window. File services, persistence and the asynchronous lifecycle below are contracts for later gates. [Project status](PROJECT_STATUS.md) tracks the evidence for implemented behavior.
+Phase 1 runs one native WarpUI window with on-demand, read-only local listings. The owner requested this narrow browsing path while keeping Phase 2 on hold. Watchers, mutations and persistence below remain design targets. See [project status](PROJECT_STATUS.md).
+
+## Read-only browsing in Phase 1
+
+The app injects `ferric_fs::list` through the pure `ferric_core::Reader` type. Tabs hold a shortcut or an enumerated drive, plus relative components. Only a single native name accepted as a normal component can extend the path. Paths stay out of debug messages. Display text replaces control and bidi formatting characters, preserves suffixes where space permits and never feeds navigation. Bundled icons use fixed keys.
+
+`ferric-ui` requests batches of up to 512 entries with WarpUI’s background executor. Each view has one active reader and the latest navigation intent. A change cancels the active token, invalidates row actions and discards late results. Enumeration resumes from the owned cursor. It is O(entries + name bytes) with amortized vector growth. Large retired vectors are freed on a worker. The view renders O(visible rows) and limits retained names to 16 MiB and entries to 131,072. A partial list is labeled. Cancellation is cooperative between system calls.
+
+`ferric-platform` resolves known folders and filters drives on demand. Windows uses known-folder GUIDs without verification, checks local DOS mappings, rejects device spellings and reparse points, and pins each ancestor against writes and renames during enumeration. Linux reads bounded XDG and mount data, opens a local root descriptor and resolves the remainder with no link following or mount crossing. These controls reduce unwanted traversal. They do not isolate the process from an administrator changing its mount namespace. Each visit to a drive checks current membership. Files and links are inert.
 
 ## Ownership and dependencies
 
@@ -23,9 +31,9 @@ Six packages in `support/` satisfy interfaces that WarpUI requires from its orig
 
 The [bootstrap](../crates/ferric-app/src/main.rs) validates a single optional [appearance switch](../crates/ferric-settings/src/lib.rs) before creating the application. It registers platform events for resize, display or appearance changes and final window closure. Appearance is cached per window and used only when the preference is System. No settings files are read or written.
 
-A [root view](../crates/ferric-ui/src/lib.rs) translates pointer and key bindings to the same typed actions. [Tab state](../crates/ferric-core/src/lib.rs) owns the selected index, a nonempty vector of tabs and the last 32 closed tabs. Each tab has its own back and forward history of fixed section identifiers. A new destination clears just that tab's forward history. Closing the last tab requests a native close. Active tab and history counts grow with explicit navigation. The [renderer](../crates/ferric-ui/src/paint.rs) builds elements for the visible tab range and discards obsolete click handlers. Width and height are logical pixels. Resize and scale events invalidate the view.
+A [root view](../crates/ferric-ui/src/lib.rs) translates pointer and key bindings to the same typed actions. [Tab state](../crates/ferric-core/src/lib.rs) owns the selected index, a nonempty vector of tabs and the last 32 closed tabs. Each tab has independent back and forward history for sections, drives and native relative paths. A new destination clears just that tab's forward history. Closing the last tab requests a native close. Active tab and history counts grow with explicit navigation. The [renderer](../crates/ferric-ui/src/paint.rs) builds elements for the visible tab range and discards obsolete click handlers. Width and height are logical pixels. Resize and scale events invalidate the view.
 
-Only static [artwork](ICONS.md) is resolved by the asset provider. The UI calls one platform service for initial display dimensions. On X11 with a missing monitor, a worker queries local screen geometry once. The callback verifies size, scale and normal window state before correcting an oversized client. No file, preview, command or network service is connected. Navigation names convey no access rights.
+Only static [artwork](ICONS.md) is resolved by the asset provider. The UI also requests initial display dimensions. On X11 with a missing monitor, a worker queries local screen geometry once. The callback verifies size, scale and normal window state before correcting an oversized client. The read-only cursor is supplied by the app. Preview, external launch and network services remain disconnected. Navigation names convey no access rights.
 
 ## Window and tab lifecycle
 

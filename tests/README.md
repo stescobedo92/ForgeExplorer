@@ -3,7 +3,8 @@
 Run these commands at the root of a trusted checkout. Python 3.11+ and PowerShell 7.3+ are build and test tools. The application's release build does not ship either interpreter.
 
 ```sh
-cargo test --locked --workspace
+python -I tests/check_vendor.py
+cargo test --locked --workspace --all-targets
 python -I tests/check_warp.py
 python -I scripts/check-advisories.py --test
 python -I scripts/check-advisories.py
@@ -17,7 +18,7 @@ The graph check runs Cargo metadata without a platform filter. It verifies actua
 
 After building the release, run `python -I tests/security_cli.py` to check 14 invalid invocations. The test supplies a private temporary profile to each child. It checks for exit code 2, a fixed diagnostic and no files left in that profile.
 
-The shell tests exercise the real Windows client with mouse messages and an isolated Linux X11 client with keyboard events. They open a second tab, select Desktop there, switch between Home and Desktop, close the second tab, hide and restore navigation, open and close Details, switch to dark and start a separate dark process. [Seven color samples](shell_frames.json) check the active tab, selection, panes and theme after each action. Opening Details once exposed an infinite-height layout crash. Both drivers exercise that action and verify the pane appears and disappears.
+The shell tests exercise Windows mouse messages and isolated Linux X11 keyboard events. Both check a second tab, navigation, Details and theme transitions. Windows checks This PC without visiting personal known folders. Linux resolves Desktop inside a temporary profile. [Seven color samples](shell_frames.json) check the active tab, selection, panes and theme. Both drivers verify the Details pane appears and disappears.
 
 The tests save lossless PNGs in a new `target/smoke-<id>` folder after clean exits. Check the light, dark, tabs, hidden navigation and Details images for clipping, text, glyphs and alignment. Pixel samples alone cannot establish visual quality or accessibility. Use `-DebugBuild` on Windows or `--debug-build` on Linux for local diagnosis. Keep release evidence separate. The original lifecycle commands below also work without shell checks.
 
@@ -170,3 +171,33 @@ On Windows x86-64 with Rust 1.101.0, the Phase 1 run passed 25 tests with no fai
 | **Phase 1 combined, 25 tests** | **944 / 968** | **97.52%** |
 
 The counts include test code. The compiler emitted no branch counts. This run excludes the renderer, startup, scripts in other languages and empty domain crates. It cannot establish coverage for later file operations. Gaps include parts of selecting and closing tabs, Linux-only WSL checks, defensive tree invariants, the fixture CLI entry point and bulk generation, a non-directory error path and the privileged symlink branch. The Windows link test exercised a real NTFS junction on this account. The fixture tool assumes a private build tree with no concurrent writers.
+
+## Read-only listings
+
+Use a trusted checkout and a private interactive desktop. Build with `python -I scripts/build-release.py`. The application has no fixture flags.
+
+On Windows, run the explicitly named junction test in addition to the ordinary Rust tests. The harness creates a real, disposable NTFS junction without elevation. It fails if the selected test does not run. The optional local drive image contains only generic drive labels and letters. The smoke driver verifies the picker before capture and stops saving images before opening the disk.
+
+```powershell
+pwsh -NoProfile -File tests/fixtures_windows.ps1
+pwsh -NoProfile -File tests/smoke_windows.ps1 -Shell -HomeLayout -Capture -DriveOverview
+pwsh -NoProfile -File scripts/measure-windows.ps1 -Interactive
+pwsh -NoProfile -File scripts/measure-windows.ps1 -Residency
+pwsh -NoProfile -File tests/profile_windows.ps1
+```
+
+On Linux use the [Xvfb prerequisites](../docs/LINUX_PROFILING.md#reproduction), a private Xauthority file and an empty display. The XTEST extension supplies pointer events only to the isolated server after child and pointer verification. The fixtures need a local filesystem such as ext4. The XDG home is created afresh. The tool saves fixture-only captures inside the Cargo target directory after a successful exit. Run the generator build first, then create a fresh display for each command.
+
+```sh
+cargo build --frozen -p ferric-fs --example fixtures
+run_listing_check() {
+  timeout 175s xvfb-run -a -s '-screen 0 1280x1024x24 -nolisten tcp' \
+    dbus-run-session -- python3 -B tests/browse_linux.py "$@"
+}
+run_listing_check
+run_listing_check --fixture 10k
+run_listing_check --fixture 100k
+run_listing_check --fixture 10k --paired
+```
+
+The first scenario clicks Desktop, a file, a folder and a drive, then checks history and refresh. Each large test checks fixture count, first visible document, resident memory, paging in both directions and Back during refresh. The paired option also measures 30 seconds at Home before loading the directory. For driver coverage use [shutdown and trace checks](../docs/LINUX_SHUTDOWN.md#reproduction). The integrated Linux backend and heap probes require the exact current build digest. The preserved baseline is checked separately for the shutdown comparison and the historical optimization-level comparison.

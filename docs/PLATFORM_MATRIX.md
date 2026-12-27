@@ -4,7 +4,9 @@
 
 | Surface | Windows 11 x64 | Ubuntu 26.04.1 x64 under WSL2 | macOS |
 | --- | --- | --- | --- |
-| Workspace and stripped binary | 35 tests, 13,433,856 bytes | 36 tests, 17,468,720 bytes | Native verification pending |
+| Workspace and stripped binary | 48 tests plus the junction fixture, 13,513,216 bytes | 52 tests, 17,505,488 bytes | Native verification pending |
+| [Read-only listings](screenshots/EVIDENCE_MANIFEST.md#phase-1-read-only-navigation) | Local disk picker, drive navigation, history and reparse-point checks | Private XDG profile, disk navigation, folder and file clicks, refresh, paging with 10k and 100k files | On hold |
+| [Graphics lifecycle](LINUX_SHUTDOWN.md) | Normal shell exits and 6 complete backend profiles including retests | 70 isolated and 20 integrated clean closes, 10 debugger traces without post-close initialization | On hold |
 | [Shell](screenshots/EVIDENCE_MANIFEST.md) | 1120 × 720 at 96 DPI. Pointer navigation, tabs, sidebar, Details, appearance and normal exit | Xvfb and Mesa software rendering. Keyboard navigation and independent histories, sidebar, Details, appearance and normal exit | Pending |
 | Scaling | Layout unit checks. One physical scale exercised | 100–300% in 25-point increments on 3840 × 2400. Compact at 200% and 300% on 1920 × 1080 | Retina pending |
 | [Identity](ICONS.md) | PE resource, native window icons and a 24 px taskbar icon at a clean path | Desktop file validated, X11 class checked and 24 px icon in Rofi | Eleven ICNS representations decoded off-device. No native bundle or Dock check |

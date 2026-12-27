@@ -1,6 +1,17 @@
 # Using Ferric Files
 
-[Build and launch the shell](../README.md#try-the-shell) to open **Home**. No setup, sign-in or folder permissions are needed. The six shortcuts and the sidebar use fixed location names. Selecting one opens a page explaining that browsing is unavailable. Search, sorting, refresh, path editing and file commands are inactive. Recent files stays empty.
+[Launch Ferric Files](../README.md#try-the-shell) to open **Home**. Your folders stay closed until you choose one. Click a Quick access card or a sidebar shortcut to list files. **This PC** shows local disks. Click a disk or folder to enter it. Click a file to select it, then use **Details** to see its name and kind.
+
+## Browse local files
+
+- Scroll with the wheel or use **Page Up** and **Page Down**. The arrows above a long list move by one page. **View** switches between normal and compact rows.
+- Use **↑** and **↓** to select a row and **Enter** to enter a folder or drive. **F6** moves focus to the sidebar. **Alt + Up** returns to the parent, to This PC from a drive root, or to Home from a shortcut.
+- Press **F5** or click the circular arrow to reread a directory. Changes appear after refresh or the next visit. Unavailable or restricted folders show a message. Try another local location if a shortcut points to a disconnected drive, a link or a redirected folder.
+- Local browsing lists names in filesystem order. It does not open files, follow links, modify files or save history on disk. File operations, path editing, sorting, Network, Trash, search and automatic updates remain pending.
+
+Windows shows letters mapped to local disk volumes. Linux shows the local filesystem root and recognized disks mounted under `/media`, `/run/media` or `/mnt`. Virtual, remote and unrecognized mounts may be unavailable. A very large directory can display a partial-list warning at 131,072 entries or 16 MiB of raw names.
+
+![A local folder in the private Linux test profile](screenshots/01-browse/linux-files.png)
 
 ![Home in the dark theme on Windows](screenshots/01-shell/windows-dark.png)
 
@@ -10,7 +21,7 @@
 2. Switch to **Home** in the first tab. The second tab keeps its location and its own Back and Forward history.
 3. Close the Desktop tab and press **Ctrl + Shift + T** to restore it. Closing the last tab closes the window.
 
-![Desktop in the second tab, with Home still available](screenshots/01-shell/windows-tabs.png)
+![This PC in the second tab on Windows](screenshots/01-browse/windows-drives.png)
 
 ## Controls and appearance
 
@@ -30,7 +41,9 @@ On small screens the sidebar collapses into icons. Arrow keys bring hidden locat
 | **Ctrl + Shift + T** | Restore the most recently closed tab, up to 32 per window |
 | **Ctrl + Tab**, **Ctrl + Shift + Tab** | Next or previous tab |
 | **Alt + Left**, **Alt + Right** | Back or forward in the active tab |
-| **Alt + Up** | Go to Home from a section |
+| **Alt + Up** | Go to the parent location |
+| **F5** | Refresh the active listing |
+| **Page Up**, **Page Down** | Move one page through the list |
 | **F6**, **↑** or **↓**, **Enter** | Focus navigation, move through locations and open the focused location |
 | **Esc** | Clear the navigation highlight |
 | **Ctrl + B** | Show or hide navigation |

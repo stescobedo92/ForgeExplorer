@@ -1,10 +1,10 @@
 # Ferric Files
 
-Ferric Files is a native desktop file explorer in development with Rust and WarpUI. **The Phase 1 shell runs on Windows and Linux.** Try tabs, keyboard navigation, a collapsible sidebar, the Details pane and light or dark appearance. Locations are placeholders. This build does not browse or modify your files.
+Ferric Files is a native Rust and WarpUI file explorer. **Phase 1 runs locally on Windows and Linux.** Open **This PC** to browse local disks, or click a folder in **Quick access** to see its contents. Use Back, Forward, Up and Refresh within each tab. Browsing is read-only. Clicking a file selects it and leaves its contents untouched.
 
 ![Ferric Files Home with six shortcut folders in the Windows light theme](docs/screenshots/01-shell/windows-light.png)
 
-[Dark theme](docs/screenshots/01-shell/windows-dark.png) · [Linux at 300%](docs/screenshots/01-shell/linux-compact-300.png) · [Application icon](docs/ICONS.md)
+[Local drives](docs/screenshots/01-browse/windows-drives.png) · [Folder contents](docs/screenshots/01-browse/linux-files.png) · [100,000 files](docs/screenshots/01-browse/linux-100k.png) · [Dark theme](docs/screenshots/01-shell/windows-dark.png) · [Linux at 300%](docs/screenshots/01-shell/linux-compact-300.png) · [Application icon](docs/ICONS.md)
 
 [Project status](docs/PROJECT_STATUS.md) · [Screenshot evidence](docs/screenshots/EVIDENCE_MANIFEST.md) · [User guide](docs/USER_GUIDE.md) · [Developer guide](docs/DEVELOPER_GUIDE.md)
 

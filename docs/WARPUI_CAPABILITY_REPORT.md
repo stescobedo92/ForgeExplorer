@@ -41,3 +41,7 @@ The [backend selection](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0
 | Test and privacy hooks | [Integration driver](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/crates/warpui_core/src/integration/driver.rs#L40-L106) supports real displays. The [core telemetry module](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/crates/warpui_core/src/telemetry/mod.rs) exposes event storage. | Use isolated demo data, assert behavior, then capture actual windows. Keep event recording, identifiers and named logging disabled. Inspect runtime network activity separately. |
 
 This assessment uses the [Context7-indexed architecture overview](https://deepwiki.com/warpdotdev/warp/2.1-ui-framework:-warpui-and-warpui_core) for orientation and the linked revision for exact signatures and target behavior.
+
+## Renderer lifecycle follow-up
+
+The [four-file patch](../vendor/README.md) is confined to the pinned MIT library. The [Linux debugger evidence](LINUX_SHUTDOWN.md) shows why the original final-window close path could leave a graphics worker running as libraries unloaded. The local patch retains initialization ownership, joins before teardown and preserves the recovery path. A stable priority tuple and a single fresh surface-capability snapshot per adapter reduce duplicate initialization work. [Current tests](PERFORMANCE.md#phase-1-local-listing) still miss the memory and Windows launch budgets. Hardware loss and native Wayland need separate verification.

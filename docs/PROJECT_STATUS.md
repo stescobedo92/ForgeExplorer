@@ -1,17 +1,17 @@
 # Ferric Files status
 
-**2026-12-26 · Phase 1 local shell verified on Windows x64 and Linux x64 under WSL2. The full gate remains open.** Startup and memory are unresolved. The owner deferred native macOS and hosted CI until the GitHub remote is approved. The [local security decision](SECURITY.md#phase-1-inspection) passed for the two inspected binaries.
+**2026-12-26 · Phase 1 remains open.** Windows x64 and Linux x64 under WSL2 passed [local navigation](screenshots/EVIDENCE_MANIFEST.md#phase-1-read-only-navigation) and [security review](SECURITY.md#phase-1-shutdown-and-read-only-navigation). Windows launch time and total memory remain above budget. Phase 2, macOS verification and hosted CI are on hold. No GitHub remote is configured.
 
 The initial working directory was empty. `git status` reported no repository. A new repository was initialized on `main` in the owner's existing ForgeExplorer directory. The application is named Ferric Files. No remote has been created or configured. No package, release tag or external publication exists.
 
 ## What runs
 
-The [Windows shell](screenshots/01-shell/windows-light.png) and [Linux shell](screenshots/01-shell/linux-dark.png) provide tabs with independent section history, Home shortcuts, navigation and Details panes, a command bar skeleton, status and session appearance. The shell uses fixed sections and loads no personal files. Address editing, search, actual directory listing, native file-type lookup, file operations and persistent settings are pending.
+The native shell supports Home, six local folder shortcuts, a [drive overview](screenshots/01-browse/windows-drives.png), read-only local directories, single selection, Back, Forward, Up, Refresh and independent tab histories. Only visible rows are rendered. The existing themes, sidebar, Details pane and status bar remain available. Full directory management, sorting, watching, operations, search, networking and persistence remain pending.
 
 | Phase | Section 5 scope or gate | State |
 | --- | --- | --- |
 | 0 | Rust 1.101.0, edition 2024, WarpUI research, eight application crates, compatibility libraries, fixture generator, native startup | Local checks passed. Native macOS evidence outstanding. |
-| 1 | 5.1, 5.2 and 5.10 shell, themes, scale and icons | [Local gate record](#phase-1-local-gate). Performance fixes and platform verification pending. |
+| 1 | 5.1, 5.2, 5.10 and limited 5.11 local read-only browsing | [Local gate record](#phase-1-local-gate). Performance fixes and platform verification pending. |
 | 2 | 5.3 and 5.4 directory model, watching, virtualized views and selection | On hold at the owner’s request |
 | 3 | 5.1, 5.2 and 5.11 tabs, navigation and session state | Planned |
 | 4 | 5.3, 5.4 and 5.8 view modes, columns, previews and details | Planned |
@@ -26,6 +26,18 @@ The [Windows shell](screenshots/01-shell/windows-light.png) and [Linux shell](sc
 [Architecture](ARCHITECTURE.md) defines state transitions, cancellation, background work and trust boundaries. The [WarpUI report](WARPUI_CAPABILITY_REPORT.md) covers widgets, text, rendering, native gaps and six mandatory upstream dependencies replaced locally. [Dependency review](DEPENDENCIES_AND_LICENSES.md) records the exact Git pin, the inventory and remaining license work. The [platform matrix](PLATFORM_MATRIX.md) distinguishes runtime evidence from design decisions.
 
 ## Phase 1 local gate
+
+### Current local follow-up
+
+- The owner requested real files and drives in Phase 1. Click **This PC** to choose a disk, or a shortcut to list local entries. This limited reader does not start the full Phase 2 engine.
+- [Renderer changes](../vendor/README.md) preserve hardware preference, backend order, explicit masks and fallback. [Two Linux shutdown reproductions](LINUX_SHUTDOWN.md) led to 90 clean closes on repaired builds. The original intermittent SIGSEGV has no faulting stack.
+- [Current measurements](PERFORMANCE.md#phase-1-local-listing) include two completed Windows blocks and one Linux block of 20 warm launches each. Serial Windows focused-client p95 was 444.728 ms and Linux p95 was 151.532 ms. Cold presentation remains unverified. RSS rose from 188,383,232 bytes at Home to 192,581,632 with 10,000 files in a paired Linux process. The hard cap remains 80,000,000 bytes. Stripped Windows and Linux binaries are below 20,000,000 bytes and above the 12,000,000-byte stretch goal.
+- Windows passed 48 standard Rust tests and a separate real junction test. Linux passed 52 Rust tests. Both passed frozen Clippy with warnings denied, documentation builds, vendor and graph checks, 14 invalid CLI cases each and release path scans. Windows pointer checks and private Linux X11 mouse and keyboard checks passed. Linux shell checks also passed at 150% and 300%.
+- [The independent inspection](SECURITY.md#phase-1-shutdown-and-read-only-navigation) closed three Medium findings. Two Low issues and one Informational question remain across phases. Local workflow lint passed. The requested remote and platform holds remain in effect.
+
+The local series includes renderer patch `ccbc422d0d5d7120a31ea30cd4e1b86772971abd`, application and UI tests `6b6912b7d92c0489dc6b1eb0c68df9310861a9e0`, and measurement artifacts `b733ea4d5045fcff1e8b7dbd904561980777b272`. The independent verifier checked the 11 new performance reports, all 60 completed warm launch samples, the 15 shutdown records and five [unaltered PNGs](screenshots/EVIDENCE_MANIFEST.md#phase-1-read-only-navigation).
+
+### Earlier shell record
 
 The [evidence manifest](screenshots/EVIDENCE_MANIFEST.md#phase-1-shell) links nine groups to 20 original screenshots, tests, build hashes and [OWASP inspection 1](SECURITY.md#phase-1-inspection). Both releases came from `6fb3e8ef4a941100e00056b69044d7961ebbd485`. The [user guide](USER_GUIDE.md) describes the controls and the [test guide](../tests/README.md) lists setup and exact invocations.
 

@@ -318,3 +318,50 @@ The [reproduction guide](../tests/README.md#local-phase-1-performance-tests) dis
 The [fixture generator](../scripts/fixtures.rs) supplies flat 10k and 100k presets. Recursive and medium-folder fixtures are still required. Criterion targets are planned for enumeration, sorting, filtering, search, icon lookup, thumbnail processing and operation planning. CI needs agreed regression thresholds and stored baselines before it can enforce those measurements. The current benchmark smoke command alone supplies no benchmark evidence.
 
 Measure visible-only list and grid rendering, bounded queues, cancellation, cache hit rates, memory limits and lazy metadata access. Check for blocking I/O on the foreground thread. Profile a representative release workload with Windows Performance Analyzer, Linux perf or Instruments before optimizing. Retest the same workload and all affected security checks afterward.
+
+## Phase 1 local listing
+
+**Gate open on 2026-12-26.** The [read-only candidate](screenshots/EVIDENCE_MANIFEST.md#phase-1-read-only-navigation) uses automatic adapter selection, an owned initialization worker, one stable adapter sort and one surface capability query per candidate. Final close releases graphics without starting another worker. The [Linux regression](LINUX_SHUTDOWN.md) has 70 clean isolated closes and 20 clean integrated closes. A further 12-run repetition of the integrated burst reproduced its JSON exactly. The historical SIGSEGV faulting instruction remains unknown.
+
+### Launch and footprint
+
+The interactive probe verifies a reversible F6 change, then launches 20 processes per completed block. It times client pixels at 1120 × 720 and 96 DPI. The p50 and p95 use ranks 10 and 19. These are warm observations. The original ≤300 ms gate requires controlled cold sessions and actual first interactive presentation. No cache flush, reboot or OS presentation trace was performed.
+
+| Host and series | Warm first client p50 / p95 ms | Warm focused client p50 / p95 ms | Stripped bytes |
+| --- | ---: | ---: | ---: |
+| [Windows x64](measurements/windows-p1-local-interactive.json) | 413.762 / 574.349 | 447.297 / 618.981 | 13,513,216 |
+| [Windows, separate serial block](measurements/windows-p1-quiet-interactive.json) | 363.079 / 413.105 | 399.347 / 444.728 | 13,513,216 |
+| [Ubuntu x64, WSL2 / Xvfb](measurements/linux-p1-local-home.json) | 108.163 / 130.664 | 123.593 / 151.532 | 17,505,488 |
+
+The first Windows attempt timed out on launch 15 with ten focused-state pixels different. The probe discarded that incomplete block. Both later blocks passed the unchanged comparison. The first completed Windows block overlapped the tail of Linux profiling. The serial block ran with no other test process scheduled by the lead. Both Windows results exceed 300 ms. Variation across these runs and earlier builds precludes attributing a launch speedup to the renderer changes. Both binaries fit the decimal 20 MB cap and exceed the 12 MB stretch target. macOS remains unmeasured.
+
+### Real directory workloads
+
+The measurements below use the unchanged release, a single tab, an isolated temporary Linux home and the deterministic Documents fixture. A client poll checks the active shortcut and first document icon after the click. Each row represents one observation. Directory order comes from the filesystem. The views do not yet support sorting.
+
+| Workload | First observed rows | Total RSS after 30 s | Excess over 80,000,000 bytes |
+| --- | ---: | ---: | ---: |
+| [10,000 files](measurements/linux-p1-local-10k.json) | 20.316 ms | 189,980,672 | 109,980,672 |
+| [100,000 files](measurements/linux-p1-local-100k.json) | 21.799 ms | 197,361,664 | 117,361,664 |
+| [10,000 files after 30 s at Home](measurements/linux-p1-paired-10k.json) | 15.062 ms | 192,581,632 | 112,581,632 |
+
+The first two launches overlapped a Windows build. In the third run, Home in the same process already occupied 188,383,232 bytes. The increase of 4,198,400 bytes includes view changes and graphics work along with directory data. Fresh profiles and the regular Home baseline have different cache state. The [ordinary Windows Home sample](measurements/windows-p1-local-residency.json) occupied 163,573,760 bytes at 30 s. The first Windows query finished after 6.207 s, delaying the nominal 5 s sample to 6.222 s. The 30 s observation was on schedule. The Windows medium-folder RSS test still needs a controlled local profile. No personal directory was used as a fixture. Even the ordinary Home samples exceed budget.
+
+### Backend and allocation measurements
+
+Each mask is a diagnostic setting on a child. All product builds retain the full backend search, ranking and fallback. Values below are the pre-query working sets or Linux RSS from separate untouched Home processes after 30 s.
+
+| Backend request | Windows bytes | Linux bytes |
+| --- | ---: | ---: |
+| Automatic | 161,976,320 | 158,240,768 |
+| OpenGL | 143,663,104 | 146,554,880 |
+| Vulkan | 344,735,744 | 134,135,808 |
+| DX12 | 77,529,088 | — |
+| DX12 + OpenGL | 152,371,200 | — |
+| DX12 without DirectComposition | 76,611,584 | — |
+
+The [first Windows profile](measurements/windows-p1-local-allocations-first.json) completed Vulkan and DX12 + OpenGL. Four rows failed during wait or responsive-window verification despite exit code zero. Their original stage marker covered both operations. After separating those markers, [all four repeats](measurements/windows-p1-local-allocations-recheck.json) completed both samples. The table uses only complete rows. The Windows CPU DX12 fallback now requests memory-oriented allocations. The earlier [device experiment](RENDERER_EXPERIMENTS.md) identified a CPU device for restricted DX12 on this host. Forcing that choice would compromise hardware acceleration and gives no medium-folder result.
+
+[Linux RSS](measurements/linux-p1-local-backends.json) and [Heaptrack](measurements/linux-p1-local-heap.json) use separate processes. At about 29 seconds the default probe had 79,239,382 live allocated bytes, including 45,648,313 in lavapipe, 29,714,194 in Gallium and 2,133,589 attributed to the application. OpenGL alone retained 53,144,021 allocated bytes and Vulkan alone 49,274,104. Driver allocations dominate this software-rendered environment. RSS additionally includes code, shared libraries, mapped pages and other resident memory.
+
+Keep the gate open. Next isolate native hardware initialization and shader creation with presentation timestamps, collect the same folder workload on a private Windows profile and examine resource allocation after adapter selection. Any change to probing must preserve explicit masks, stability and power preference, recovery after failure and output equivalence.

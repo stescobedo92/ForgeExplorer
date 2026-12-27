@@ -28,7 +28,7 @@ The Phase 0 captures cover the greeting only. The following section records the 
 
 ## Phase 1 shell
 
-Captured on 2026-12-26 on Windows 11 x64 and Ubuntu 26.04.1 x64 under WSL2. **Every row below uses the same production revision `6fb3e8ef4a941100e00056b69044d7961ebbd485`.** The icon exports and two icon captures are in `2735b31c2dad46cb7aee82d2e0a32e0fb78a154a`. Client captures and interaction tests are in `6e55bcd0744a103329c11ec2bfe5f3184ae5f594`. The tab stress harness and raw profiles are in `bfb97dbd72ad1fcfb8dcbd4491cce3d440120eae`. The [security decision](../SECURITY.md#phase-1-inspection) covers the following two release binaries.
+Captured on 2026-12-26 on Windows 11 x64 and Ubuntu 26.04.1 x64 under WSL2. **Every row in the original shell section uses production revision `6fb3e8ef4a941100e00056b69044d7961ebbd485`.** The icon exports and two icon captures are in `2735b31c2dad46cb7aee82d2e0a32e0fb78a154a`. Client captures and interaction tests are in `6e55bcd0744a103329c11ec2bfe5f3184ae5f594`. The tab stress harness and raw profiles are in `bfb97dbd72ad1fcfb8dcbd4491cce3d440120eae`. The [security decision](../SECURITY.md#phase-1-inspection) covers the following two release binaries.
 
 | Stripped release | Bytes | SHA-256 |
 | --- | ---: | --- |
@@ -81,3 +81,22 @@ The product sources remain at `6fb3e8e`. Diagnostic evidence is recorded in `e82
 | [windows-list.png](01-shell/windows-list.png) | 1120 × 720 | `c75b8ec0c2b32dc9a32e46fc826ed539e6d94222e54d795198c52acadc695582` |
 | [windows-no-recent.png](01-shell/windows-no-recent.png) | 1120 × 720 | `a0a09a13f6b4bd24c4b54352553629386421c6effeb778532ecde0b53ba27abb` |
 | [windows-tabs.png](01-shell/windows-tabs.png) | 1120 × 720 | `349d9529f4e7a86f1dd4cfd46173a13734dcf52a6c82ab300fc772615c406bd0` |
+
+## Phase 1 read-only navigation
+
+Captured on 2026-12-26 from local release builds of the code in `6b6912b7d92c0489dc6b1eb0c68df9310861a9e0` with the renderer from `ccbc422d0d5d7120a31ea30cd4e1b86772971abd`. Every PNG is an unmodified 1120 × 720 client capture at 100% scale. Windows 11 x64 used the dark theme and Ubuntu 26.04 x64 under WSL2 used the light system appearance on a private Xvfb display. [OWASP inspection](../SECURITY.md#phase-1-shutdown-and-read-only-navigation) and [measurements](../PERFORMANCE.md#phase-1-local-listing) apply to these binaries.
+
+| Platform | Stripped bytes | SHA-256 |
+| --- | ---: | --- |
+| Windows MSVC | 13,513,216 | `4e6e7952450dd925c2ff7d23a02fac68539aa6634dcbe8162c7758c2e905bafa` |
+| Linux GNU | 17,505,488 | `91ad932fc54ed26d94161547681492f3f1d8d294e194f9727a30d5a0b8f7fca1` |
+
+The [Windows driver](../../tests/smoke_windows.ps1) confirms This PC before saving the overview. After entering the drive, it checks only toolbar button states for Back, Forward and Up. The [Linux driver](../../tests/browse_linux.py) uses a fresh home and XDG configuration, clicks rows, tests selection and refresh, and verifies nested navigation, drive navigation and paging. The [fixture generator](../../scripts/fixtures.rs) supplies the larger directories. No personal directory or file contents appear in the evidence. See [local reproduction](../../tests/README.md#read-only-listings).
+
+| Capture | Visible behavior | SHA-256 |
+| --- | --- | --- |
+| [windows-drives.png](01-browse/windows-drives.png) | This PC in a second tab before entering the local disk | `dc0cabe16e633e616bee8c174d569fc1ad16948050c43106c10aba286d911db0` |
+| [linux-files.png](01-browse/linux-files.png) | Click Desktop to see three files and a folder | `57f1a7abaecccf9b57bc83439adc2a1c01df88b964db8e4a19e21645acc82510` |
+| [linux-nested.png](01-browse/linux-nested.png) | Click Projects to view its contents and breadcrumb | `883538d8a500522991a8c3d50f1315a9059ea2ce718a0ed7296683f3320d2389` |
+| [linux-10k.png](01-browse/linux-10k.png) | The first 13 rows of the 10,000-file Documents fixture | `49590efdc6736fc20852aeb436d286137e4a34f1721a6385cb4d3924add9e8f7` |
+| [linux-100k.png](01-browse/linux-100k.png) | The first 13 rows of the 100,000-file Documents fixture | `f56cf6ef7b5502fcbc3c9fdfe86e6df39056e0479b9540b35a6d24f40ca57902` |

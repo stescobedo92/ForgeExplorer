@@ -6,7 +6,9 @@ The [workspace manifest](Cargo.toml) defines the application version. No release
 
 ### Phase 1
 
-- Added a native shell with independent tabs, Home shortcuts, section history, a command bar, navigation and Details panes, and a status bar. Files and search are still unavailable.
+- Added a native shell with independent tabs, Home shortcuts, section history, a command bar, navigation and Details panes, and a status bar.
+- Added on-demand browsing for local drives and known folders, with read-only selection, refresh, paging and independent history. Search, automatic watching and file operations remain on hold.
+- Fixed the renderer shutdown race reproduced under Linux OpenGL and the WSL Direct3D bridge. Kept hardware ranking and recovery, joined pending initialization and consolidated adapter sorting and capability queries.
 - Added System, Light and Dark appearance, compact layouts and original vector artwork with ICO, ICNS and PNG exports.
 - Fixed invisible glyphs, a startup key binding error, a Details crash, off-screen tab control retention and oversized windows on small X11 displays.
 - Added local shell, appearance, scaling, security and performance checks. Startup and memory remain above target on the reference Windows desktop. Hosted and macOS verification is pending.
