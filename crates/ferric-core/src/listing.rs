@@ -91,7 +91,7 @@ impl Location {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub enum EntryKind {
     Drive,
     Folder,

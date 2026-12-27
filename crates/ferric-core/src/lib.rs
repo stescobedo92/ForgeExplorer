@@ -1,6 +1,7 @@
 //! Pure window and tab state. Launching the shell never resolves a path.
 //! Section names below are destinations in the UI, not permission to read a directory.
 
+pub mod directory;
 mod listing;
 pub use listing::{Entries, Entry, EntryKind, Location, ReadError, Reader};
 use std::collections::VecDeque;

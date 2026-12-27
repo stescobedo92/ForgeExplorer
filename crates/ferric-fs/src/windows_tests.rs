@@ -54,6 +54,22 @@ fn directory_rejects_a_reparse_point_as_target_and_ancestor() -> io::Result<()> 
         if !matches!(directory(path, &active), Err(ReadError::Denied)) {
             return Err(io::Error::other("Expected junction denial"));
         }
+        if !matches!(
+            open_directory(path, MetadataLevel::Details, &active),
+            Err(ReadError::Denied)
+        ) {
+            return Err(io::Error::other("Details followed a junction"));
+        }
+    }
+    let listed = open_directory(&root, MetadataLevel::Details, &active)
+        .and_then(Iterator::collect::<Result<Vec<_>, _>>)
+        .map_err(|_| io::Error::other("Details listing failed"))?;
+    if !listed.iter().any(|(entry, details)| {
+        entry.name == "alias" && entry.kind == EntryKind::Link && details.is_none()
+    }) {
+        return Err(io::Error::other(
+            "Expected an inert junction without target details",
+        ));
     }
     Ok(())
 }

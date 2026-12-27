@@ -1,6 +1,11 @@
 //! Read-only, worker-owned directory cursors. Dropping the cursor closes every handle.
-use ferric_core::{Entries, Entry, EntryKind, Location, Place, ReadError};
+mod scan;
+use ferric_core::{
+    Entries, Entry, EntryKind, Location, Place, ReadError,
+    directory::{Details, MetadataLevel},
+};
 use ferric_platform::{KnownFolder, known_folder, local_drives};
+pub use scan::{Scan, Watch, scan};
 use std::{
     io,
     path::Path,
@@ -23,18 +28,49 @@ fn check(cancelled: &AtomicBool) -> Result<(), ReadError> {
     }
 }
 
+type Records = Box<dyn Iterator<Item = Result<(Entry, Option<Details>), ReadError>> + Send>;
+
+fn names(records: Records) -> Entries {
+    Box::new(records.map(|item| item.map(|(entry, _)| entry)))
+}
+
+/// Compatibility reader for callers requesting just native names and kinds.
+pub fn list(location: &Location, cancelled: &AtomicBool) -> Result<Entries, ReadError> {
+    open(location, MetadataLevel::Basic, cancelled).map(names)
+}
+
+#[cfg(all(test, any(windows, target_os = "linux")))]
+fn directory(path: &Path, cancelled: &AtomicBool) -> Result<Entries, ReadError> {
+    open_directory(path, MetadataLevel::Basic, cancelled).map(names)
+}
+
+#[cfg(any(windows, target_os = "linux"))]
+fn details(info: &std::fs::Metadata, kind: EntryKind) -> Option<Details> {
+    matches!(kind, EntryKind::File | EntryKind::Folder).then(|| Details {
+        size: (kind == EntryKind::File).then_some(info.len()),
+        modified: info.modified().ok(),
+    })
+}
+
 /// O(mounts + depth). Resolve only an explicit shell request and recheck drive
 /// membership on every visit, including Back and Reopen after a disk removal.
-pub fn list(location: &Location, cancelled: &AtomicBool) -> Result<Entries, ReadError> {
+fn open(
+    location: &Location,
+    level: MetadataLevel,
+    cancelled: &AtomicBool,
+) -> Result<Records, ReadError> {
     check(cancelled)?;
     let mut path = if location.place() == Place::Computer {
         let drives = local_drives().map_err(failure)?;
         let Some(root) = location.drive() else {
             return Ok(Box::new(drives.into_iter().map(|path| {
-                Ok(Entry {
-                    name: path.into_os_string(),
-                    kind: EntryKind::Drive,
-                })
+                Ok((
+                    Entry {
+                        name: path.into_os_string(),
+                        kind: EntryKind::Drive,
+                    },
+                    None,
+                ))
             })));
         };
         drives
@@ -57,19 +93,23 @@ pub fn list(location: &Location, cancelled: &AtomicBool) -> Result<Entries, Read
     if let Some(relative) = location.relative() {
         path.push(relative);
     }
-    directory(&path, cancelled)
+    open_directory(&path, level, cancelled)
 }
 
 #[cfg(target_os = "linux")]
-fn directory(path: &Path, cancelled: &AtomicBool) -> Result<Entries, ReadError> {
-    use rustix::fs::{Dir, FileType, Mode, OFlags, ResolveFlags, fstat, openat2};
+fn open_directory(
+    path: &Path,
+    level: MetadataLevel,
+    cancelled: &AtomicBool,
+) -> Result<Records, ReadError> {
+    use rustix::fs::{Dir, FileType, Mode, OFlags, ResolveFlags, openat2};
     use std::{ffi::OsStr, os::unix::ffi::OsStrExt};
 
     let fd = ferric_platform::open_local_dir(path).map_err(failure)?;
     check(cancelled)?;
     let mut dir = Dir::read_from(&fd).map_err(|e| failure(e.into()))?;
-    // Most filesystems provide d_type in the directory buffer. Only DT_UNKNOWN
-    // needs an extra descriptor-relative lookup, never following a final link.
+    // Basic enumeration uses d_type whenever available. Details use a path-only
+    // descriptor relative to the pinned directory, never the link target.
     Ok(Box::new(std::iter::from_fn(move || {
         loop {
             let entry = match dir.next()? {
@@ -80,35 +120,51 @@ fn directory(path: &Path, cancelled: &AtomicBool) -> Result<Entries, ReadError> 
             if matches!(name.to_bytes(), b"." | b"..") {
                 continue;
             }
-            let ty = match entry.file_type() {
-                FileType::Unknown => openat2(
+            let mut ty = entry.file_type();
+            let info = if ty == FileType::Unknown || level == MetadataLevel::Details {
+                openat2(
                     &fd,
                     name,
                     OFlags::PATH | OFlags::CLOEXEC | OFlags::NOFOLLOW,
                     Mode::empty(),
                     ResolveFlags::BENEATH | ResolveFlags::NO_SYMLINKS | ResolveFlags::NO_XDEV,
                 )
-                .and_then(fstat)
-                .map(|stat| FileType::from_raw_mode(stat.st_mode))
-                .unwrap_or(FileType::Unknown),
-                ty => ty,
+                .ok()
+                .and_then(|child| std::fs::File::from(child).metadata().ok())
+            } else {
+                None
             };
+            if let Some(info) = &info {
+                use std::os::unix::fs::MetadataExt;
+                ty = FileType::from_raw_mode(info.mode());
+            }
             let kind = match ty {
                 FileType::Directory => EntryKind::Folder,
                 FileType::RegularFile => EntryKind::File,
                 FileType::Symlink => EntryKind::Link,
                 _ => EntryKind::Other,
             };
-            return Some(Ok(Entry {
-                name: OsStr::from_bytes(name.to_bytes()).to_owned(),
-                kind,
-            }));
+            let extra = info
+                .as_ref()
+                .filter(|_| level == MetadataLevel::Details)
+                .and_then(|info| details(info, kind));
+            return Some(Ok((
+                Entry {
+                    name: OsStr::from_bytes(name.to_bytes()).to_owned(),
+                    kind,
+                },
+                extra,
+            )));
         }
     })))
 }
 
 #[cfg(windows)]
-fn directory(path: &Path, cancelled: &AtomicBool) -> Result<Entries, ReadError> {
+fn open_directory(
+    path: &Path,
+    level: MetadataLevel,
+    cancelled: &AtomicBool,
+) -> Result<Records, ReadError> {
     use std::{
         fs::{OpenOptions, read_dir},
         os::windows::fs::{MetadataExt, OpenOptionsExt},
@@ -160,15 +216,23 @@ fn directory(path: &Path, cancelled: &AtomicBool) -> Result<Entries, ReadError> 
         } else {
             EntryKind::Other
         };
-        Ok(Entry {
-            name: item.file_name(),
-            kind,
-        })
+        let extra = if level == MetadataLevel::Details {
+            details(&info, kind)
+        } else {
+            None
+        };
+        Ok((
+            Entry {
+                name: item.file_name(),
+                kind,
+            },
+            extra,
+        ))
     })))
 }
 
 #[cfg(not(any(windows, target_os = "linux")))]
-fn directory(_: &Path, _: &AtomicBool) -> Result<Entries, ReadError> {
+fn open_directory(_: &Path, _: MetadataLevel, _: &AtomicBool) -> Result<Records, ReadError> {
     Err(ReadError::Unavailable)
 }
 
