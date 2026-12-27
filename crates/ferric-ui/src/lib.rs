@@ -373,7 +373,7 @@ impl TypedActionView for Shell {
                 } else if let Some(next) = self
                     .listing
                     .selected()
-                    .and_then(|entry| previous.enter(entry))
+                    .and_then(|entry| entry.enter(&previous))
                 {
                     self.tabs.current_mut().navigate(next);
                 }

@@ -1,5 +1,6 @@
 use super::*;
-use ferric_core::{Entry, EntryKind, Location};
+use crate::browse::Row;
+use ferric_core::{EntryKind, Location};
 use std::ffi::OsStr;
 use warpui_core::elements::{DispatchEventResult, EventHandler};
 
@@ -65,13 +66,13 @@ pub(super) fn address(location: &Location, width: f32) -> Cow<'static, str> {
     label(OsStr::new(&text), width * 0.72 - 292.).into()
 }
 
-fn glyph(entry: &Entry) -> &'static str {
+fn glyph(entry: Row<'_>) -> &'static str {
     match entry.kind {
         EntryKind::Folder => "glyphs/folder.svg",
         EntryKind::Drive => "glyphs/drive.svg",
         EntryKind::Link => "glyphs/share.svg",
         EntryKind::File => {
-            let ext = std::path::Path::new(&entry.name)
+            let ext = std::path::Path::new(entry.name)
                 .extension()
                 .and_then(OsStr::to_str)
                 .unwrap_or_default();
@@ -104,7 +105,7 @@ fn listing_status(message: Node, refresh: Option<Node>) -> Node {
 }
 
 impl Frame<'_> {
-    pub(super) fn entry_details(&self, entry: &Entry) -> Node {
+    pub(super) fn entry_details(&self, entry: Row<'_>) -> Node {
         let p = self.p;
         let mut panel = column(16.);
         panel.add_child(self.strong(en::DETAILS, 16., p.text));
@@ -112,7 +113,7 @@ impl Frame<'_> {
             panel.add_child(center(icon(glyph(entry), 48., p.accent)));
         }
         panel.add_child(center(self.strong(
-            label(&entry.name, self.layout.detail - 46.),
+            label(entry.name, self.layout.detail - 46.),
             14.,
             p.text,
         )));
@@ -125,7 +126,7 @@ impl Frame<'_> {
         )
     }
 
-    fn entry(&self, index: usize, entry: &Entry, row_h: f32) -> Node {
+    fn entry(&self, index: usize, entry: Row<'_>, row_h: f32) -> Node {
         let p = self.p;
         let kind = entry.kind;
         let folder = matches!(kind, EntryKind::Drive | EntryKind::Folder);
@@ -138,9 +139,9 @@ impl Frame<'_> {
             let icon_color = if folder { p.accent } else { p.secondary };
             line.add_child(icon(glyph(entry), 19., icon_color));
             let name = if kind == EntryKind::Drive && room >= 210. {
-                format!("{} ({})", en::LOCAL_DISK, label(&entry.name, room - 125.))
+                format!("{} ({})", en::LOCAL_DISK, label(entry.name, room - 125.))
             } else {
-                label(&entry.name, room)
+                label(entry.name, room)
             };
             line.add_child(grow(self.text(name, 14., p.text)));
             if wide {
@@ -260,7 +261,9 @@ impl Frame<'_> {
             ));
         }
         for index in range {
-            page.add_child(self.entry(index, &state.rows[index], row_h));
+            if let Some(entry) = state.rows.get(index) {
+                page.add_child(self.entry(index, entry, row_h));
+            }
         }
         let body = Container::new(page.finish())
             .with_horizontal_padding(12.)

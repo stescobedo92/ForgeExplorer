@@ -1,6 +1,7 @@
 //! One reader in flight per window. Only the latest navigation intent can publish.
 use super::{Action, Shell};
-use ferric_core::{Entries, Entry, Location, ReadError, Reader};
+use ferric_core::{Entries, Entry, EntryKind, Location, ReadError, Reader};
+use std::ffi::OsStr;
 use std::sync::{
     Arc,
     atomic::{AtomicBool, Ordering},
@@ -13,10 +14,111 @@ const BATCH: usize = 512;
 const MAX_ROWS: usize = 131_072;
 const MAX_NAMES: usize = 16 * 1024 * 1024;
 
+/// Borrow display data without allocating a native string for every row.
+/// Navigation still validates the original name through Location::enter.
+#[derive(Clone, Copy)]
+pub(super) struct Row<'a> {
+    pub name: &'a OsStr,
+    pub kind: EntryKind,
+}
+
+impl Row<'_> {
+    pub fn enter(self, current: &Location) -> Option<Location> {
+        if !matches!(self.kind, EntryKind::Drive | EntryKind::Folder) {
+            return None;
+        }
+        current.enter(&Entry {
+            name: self.name.to_owned(),
+            kind: self.kind,
+        })
+    }
+}
+
+// Names are kept byte-for-byte. Valid UTF-8 shares one allocation per batch.
+// A native name that cannot round-trip through str stays in its original form.
+enum Slot {
+    Text {
+        bytes: std::ops::Range<u32>,
+        kind: EntryKind,
+    },
+    Native(u32),
+}
+
+#[derive(Default)]
+struct Page {
+    slots: Vec<Slot>,
+    text: String,
+    native: Vec<Entry>,
+}
+
+impl Page {
+    fn push(&mut self, entry: Entry) -> Result<(), ReadError> {
+        let slot = if let Some(name) = entry.name.to_str() {
+            let start = u32::try_from(self.text.len()).map_err(|_| ReadError::Limit)?;
+            self.text.push_str(name);
+            let end = u32::try_from(self.text.len()).map_err(|_| ReadError::Limit)?;
+            Slot::Text {
+                bytes: start..end,
+                kind: entry.kind,
+            }
+        } else {
+            let index = u32::try_from(self.native.len()).map_err(|_| ReadError::Limit)?;
+            self.native.push(entry);
+            Slot::Native(index)
+        };
+        self.slots.push(slot);
+        Ok(())
+    }
+
+    fn get(&self, index: usize) -> Option<Row<'_>> {
+        match self.slots.get(index)? {
+            Slot::Text { bytes, kind } => Some(Row {
+                name: OsStr::new(self.text.get(bytes.start as usize..bytes.end as usize)?),
+                kind: *kind,
+            }),
+            Slot::Native(i) => {
+                let entry = self.native.get(*i as usize)?;
+                Some(Row {
+                    name: &entry.name,
+                    kind: entry.kind,
+                })
+            }
+        }
+    }
+}
+
+#[derive(Default)]
+pub(super) struct Rows {
+    pages: Vec<Page>,
+    count: usize,
+}
+
+impl Rows {
+    // Each non-final batch owns exactly BATCH slots. Publishing a page
+    // transfers three small vector headers without copying its items.
+    fn append(&mut self, page: Page) {
+        debug_assert!(self.count.is_multiple_of(BATCH));
+        if !page.slots.is_empty() {
+            self.count += page.slots.len();
+            self.pages.push(page);
+        }
+    }
+
+    pub fn len(&self) -> usize {
+        self.count
+    }
+    pub fn is_empty(&self) -> bool {
+        self.count == 0
+    }
+    pub fn get(&self, index: usize) -> Option<Row<'_>> {
+        self.pages.get(index / BATCH)?.get(index % BATCH)
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Listing {
     pub generation: u64,
-    pub rows: Vec<Entry>,
+    pub rows: Rows,
     pub first: usize,
     pub selected: Option<usize>,
     pub error: Option<ReadError>,
@@ -41,7 +143,7 @@ impl Listing {
     fn reset(&mut self, loading: bool) {
         self.cancel();
         self.generation = self.generation.wrapping_add(1);
-        self.rows = Vec::new();
+        self.rows = Rows::default();
         self.first = 0;
         self.names = 0;
         self.selected = None;
@@ -49,7 +151,7 @@ impl Listing {
         self.loading = loading;
     }
 
-    pub fn selected(&self) -> Option<&Entry> {
+    pub fn selected(&self) -> Option<Row<'_>> {
         self.rows.get(self.selected?)
     }
 
@@ -65,7 +167,7 @@ impl Listing {
         }
         let entry = self.rows.get(index)?;
         self.selected = Some(index);
-        current.enter(entry)
+        entry.enter(current)
     }
 
     /// O(1) per page, with no reread or layout for skipped entries.
@@ -81,7 +183,7 @@ impl Listing {
 }
 
 struct Batch {
-    rows: Vec<Entry>,
+    rows: Page,
     names: usize,
     next: Option<Entries>,
 }
@@ -94,7 +196,7 @@ impl Batch {
         used: usize,
         count: usize,
     ) -> Result<Self, ReadError> {
-        let mut rows = Vec::with_capacity(BATCH);
+        let mut rows = Page::default();
         let mut names = used;
         for _ in 0..BATCH {
             if flag.load(Ordering::Relaxed) {
@@ -108,11 +210,13 @@ impl Batch {
                 });
             };
             let entry = item?;
-            names += entry.name.len();
-            if names > MAX_NAMES || count + rows.len() >= MAX_ROWS {
+            names = names
+                .checked_add(entry.name.len())
+                .ok_or(ReadError::Limit)?;
+            if names > MAX_NAMES || count + rows.slots.len() >= MAX_ROWS {
                 return Err(ReadError::Limit);
             }
-            rows.push(entry);
+            rows.push(entry)?;
         }
         Ok(Self {
             rows,
@@ -173,7 +277,7 @@ impl Shell {
                 match result {
                     Ok(batch) => {
                         state.names = batch.names;
-                        state.rows.extend(batch.rows);
+                        state.rows.append(batch.rows);
                         state.loading = batch.next.is_some();
                         // Avoid repainting the same first page for each offscreen batch.
                         let publish = !state.loading
@@ -198,7 +302,7 @@ impl Shell {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ferric_core::{EntryKind, Place};
+    use ferric_core::Place;
 
     fn cursor(n: usize) -> Entries {
         Box::new((0..n).map(|i| {
@@ -213,15 +317,24 @@ mod tests {
     fn batches_resume_in_order_and_stop_at_limits() -> Result<(), ReadError> {
         let flag = AtomicBool::new(false);
         let first = Batch::read(cursor(BATCH + 1), &flag, 0, 0)?;
-        assert_eq!(first.rows.len(), BATCH);
+        assert_eq!(first.rows.slots.len(), BATCH);
         let second = Batch::read(
             first.next.ok_or(ReadError::Missing)?,
             &flag,
             first.names,
             BATCH,
         )?;
-        assert_eq!(second.rows.len(), 1);
-        assert_eq!(second.rows[0].name, BATCH.to_string().as_str());
+        assert_eq!(second.rows.slots.len(), 1);
+        let mut rows = Rows::default();
+        rows.append(first.rows);
+        rows.append(second.rows);
+        assert_eq!(rows.len(), BATCH + 1);
+        for index in 0..=BATCH {
+            let row = rows.get(index).ok_or(ReadError::Missing)?;
+            assert_eq!(row.name, index.to_string().as_str());
+            assert_eq!(row.kind, EntryKind::Folder);
+        }
+        assert!(rows.get(BATCH + 1).is_none());
         assert!(second.next.is_none());
         assert!(matches!(
             Batch::read(cursor(1), &flag, MAX_NAMES, 0),
@@ -235,6 +348,48 @@ mod tests {
     }
 
     #[test]
+    fn compact_pages_preserve_unicode_and_native_boundaries() -> Result<(), ReadError> {
+        use std::ffi::OsString;
+        #[cfg(unix)]
+        use std::os::unix::ffi::OsStringExt;
+        #[cfg(windows)]
+        use std::os::windows::ffi::OsStringExt;
+        #[cfg(windows)]
+        let odd = OsString::from_wide(&[0xd800, 97, 0xdc00]);
+        #[cfg(unix)]
+        let odd = OsString::from_vec(vec![0xff, b'a', 0xfe]);
+        #[cfg(not(any(windows, unix)))]
+        let odd = OsString::from("special");
+
+        let names = [
+            OsString::from("\u{10348}.rs"),
+            odd.clone(),
+            "x\0x".into(),
+            odd,
+            "a/../b".into(),
+        ];
+        let mut page = Page::default();
+        for name in &names {
+            page.push(Entry {
+                name: name.clone(),
+                kind: EntryKind::Folder,
+            })?;
+        }
+        for (i, name) in names.iter().enumerate() {
+            let row = page.get(i).ok_or(ReadError::Missing)?;
+            assert_eq!(row.name, name);
+            if i == 2 || i == 4 {
+                assert!(row.enter(&Location::section(Place::Documents)).is_none());
+            }
+        }
+        assert!(page.get(usize::MAX).is_none());
+        #[cfg(any(unix, windows))]
+        assert_eq!(page.native.len(), 2);
+        assert!(std::mem::size_of::<Slot>() < std::mem::size_of::<Entry>());
+        Ok(())
+    }
+
+    #[test]
     fn navigation_cancels_work_and_invalidates_old_hit_targets() -> Result<(), ReadError> {
         let flag = Arc::new(AtomicBool::new(false));
         let mut state = Listing::default();
@@ -244,7 +399,8 @@ mod tests {
             Batch::read(cursor(3), &flag, 0, 0),
             Err(ReadError::Cancelled)
         ));
-        state.rows = cursor(5).collect::<Result<_, _>>()?;
+        let batch = Batch::read(cursor(5), &AtomicBool::new(false), 0, 0)?;
+        state.rows.append(batch.rows);
         let folder = Location::section(Place::Documents);
         assert!(state.activate(0, 1, &folder).is_none());
         assert!(state.selected().is_none());
