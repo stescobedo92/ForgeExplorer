@@ -148,6 +148,30 @@ jobs:
         run: |
           python3 -I -B tests/smoke_macos.py --test
           python3 -I -B tests/smoke_macos.py
+      - name: Click through the macOS app and verify window-only screenshots
+        if: runner.os == 'macOS'
+        timeout-minutes: 40
+        run: |
+          python3 -I -B tests/navigation_macos.py --test
+          python3 -I -B tests/navigation_macos.py --hosted
+      - name: Upload verified macOS navigation screenshots
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: navigation-${{ matrix.host }}
+          path: |
+            target/macos-navigation/navigation.json
+            target/macos-navigation/macos-home.png
+            target/macos-navigation/macos-documents.png
+            target/macos-navigation/macos-folder.png
+            target/macos-navigation/macos-selection.png
+            target/macos-navigation/macos-details.png
+            target/macos-navigation/macos-drives.png
+            target/macos-navigation/macos-volume.png
+            target/macos-navigation/macos-portfolio.png
+            target/macos-navigation/macos-disk-selection.png
+          if-no-files-found: error
+          retention-days: 14
       - name: Capture the Linux window on an isolated X server
         if: matrix.runner == 'ubuntu-24.04'
         run: |
