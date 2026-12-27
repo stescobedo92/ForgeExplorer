@@ -297,12 +297,13 @@ fn mounted_volume() -> Result<(), ReadError> {
                 .enter(volume.ok_or(ReadError::Missing)?)
                 .ok_or(ReadError::Missing)?;
             assert!(drive == stale && drive.up() == computer);
-            let folder = list(&drive, &active)?
-                .collect::<Result<Vec<_>, _>>()?
-                .into_iter()
-                .find(|e| e.name == "Test Folder")
+            let entries = list(&drive, &active)?.collect::<Result<Vec<_>, _>>()?;
+            let (folder_index, folder) = entries
+                .iter()
+                .enumerate()
+                .find(|(_, e)| e.name == "Test Folder")
                 .ok_or(ReadError::Missing)?;
-            let inside = drive.enter(&folder).ok_or(ReadError::Missing)?;
+            let inside = drive.enter(folder).ok_or(ReadError::Missing)?;
             assert!(inside.up() == drive);
             directory_stamp(&inside, &active)?;
             let rows = page(&inside, MetadataLevel::Details)?;
@@ -312,6 +313,16 @@ fn mounted_volume() -> Result<(), ReadError> {
                 .ok_or(ReadError::Missing)?;
             assert!(file.kind == EntryKind::File && file.enter(&inside).is_none());
             assert_eq!(file.details.and_then(|d| d.size), Some(token.len() as u64));
+            // No other labels may appear in the hosted picker screenshots.
+            // Forward only the two tested row indexes to the native driver.
+            if disks.len() == 2
+                && disks[0].name == "/"
+                && disks[1].name == path
+                && folder_index < 10
+                && rows.len() == 1
+            {
+                println!("\nprivate picker 1 {folder_index}");
+            }
         }
         Ok("detached") => {
             assert!(volume.is_none());

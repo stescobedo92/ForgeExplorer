@@ -58,9 +58,17 @@ def verify(token, state):
     if b"verified test volume" not in run.stdout:
         raise RuntimeError("Missing volume test result")
     print(f"Verified read-only test volume ({state})", flush=True)
+    return run.stdout
 
 
-def exercise():
+def picker(report):
+    targets = re.findall(rb"(?m)^private picker 1 ([0-9])$", report)
+    if len(targets) != 1:
+        raise RuntimeError("Cannot establish private picker contents")
+    return targets[0].decode("ascii")
+
+
+def exercise(on_mount=None):
     if (sys.platform != "darwin" or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"
             or os.environ.get("GITHUB_ACTIONS") != "true"):
         raise RuntimeError("Requires a disposable hosted macOS runner")
@@ -80,11 +88,23 @@ def exercise():
         with attached(image, mount):
             if not mount.is_mount() or not os.statvfs(mount).f_flag & os.ST_RDONLY:
                 raise RuntimeError("Expected a read-only test volume")
-            verify(token, "mounted")
+            report = verify(token, "mounted")
+            if on_mount is not None:
+                index = picker(report)
+                on_mount(mount, index)
+                if picker(verify(token, "mounted")) != index:
+                    raise RuntimeError("Test volume changed during the click sequence")
         verify(token, "detached")
 
 
 class AttachmentTests(unittest.TestCase):
+    def test_picker_requires_a_unique_visible_target(self):
+        mark = b"private picker 1 2\n"
+        self.assertEqual(picker(b"running test\n" + mark), "2")
+        for data in (b"", mark * 2, b"private picker 0 2", b"private picker 1 10", b"private picker 1 -1"):
+            with self.assertRaises(RuntimeError):
+                picker(data)
+
     def test_detach_only_our_attachment(self):
         volume = "/Volumes/Ferric-fixture"
         disk = {"mount-point": volume, "dev-entry": "/dev/disk12s1"}
