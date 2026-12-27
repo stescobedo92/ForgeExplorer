@@ -120,6 +120,40 @@ A dash means the combination was not run. Each shell run reports a fresh folder 
 
 ## Local Phase 1 performance tests
 
+### Windows hardware, recovery and session timing
+
+Use the reference Windows x64 PC with the default desktop, an exclusive checkout on a local drive C, 1120 × 720 client pixels and 96 DPI. Clear any per-process backend overrides for a default run. Do not interact with the window or change the filesystem during measurement. The [native path](../docs/WARPUI_CAPABILITY_REPORT.md#windows-rendering-path) requires a single eligible local Intel UHD Graphics 770. Other environments keep the original selection.
+
+```powershell
+cargo test --frozen -p warpui --lib rendering::
+python -I scripts/build-release.py
+pwsh -NoProfile -File tests/smoke_windows.ps1 -Shell -HomeLayout -Capture -DriveOverview
+pwsh -NoProfile -File scripts/measure-windows.ps1 -Interactive
+pwsh -NoProfile -File tests/profile_windows.ps1 -Backend default
+pwsh -NoProfile -File tests/diagnostics/windows_medium.ps1 -SelfTest
+$sha = (Get-FileHash target/release/ferric-app.exe).Hash
+pwsh -NoProfile -File tests/diagnostics/windows_medium.ps1 -CandidateSha256 $sha
+python -I -B tests/diagnostics/native_recovery.py
+pwsh -NoProfile -File tests/diagnostics/native_recovery.ps1
+```
+
+The [shell test](smoke_windows.ps1) checks for text in the first Home tab on every reference layout. Each saved Home state needs two consecutive pixel and layout checks with identical PNG bytes. To compare the same build across transports, run a second shell capture from a separate PowerShell process with `$env:WGPU_BACKEND = 'gl'`, then pass the two capture directory names to [windows_visual.ps1](diagnostics/windows_visual.ps1) as `-Baseline` and `-Compare`. Require `comparisons_in_input_order[0].exact` and 7,257,600 compared pixels. The stricter historical `-RequireIdentical` switch also checks against the original gallery, whose second tab showed a pre-browsing Desktop placeholder. The optional drive picker is outside the nine Home comparisons. Never save a live drive listing or publish the System appearance frame.
+
+Independently verify the release hash before using it. The [medium test](diagnostics/windows_medium.ps1) requires the first drive to be C, checks simple local directories and repeatedly verifies native row order before clicking. It checks a new, private directory of 10,000 fixed files before and after measurement. It leaves the fixture under ignored `target/00-ferric-10k-*`. Exit 1 means incomplete evidence. Exit 2 means complete evidence above 80,000,000 bytes. Use `-Baseline` only with the original verified `48d17ad` binary in `target/p1-win-baseline-48d17ad/`. The script rejects other hashes there. The live desktop must stay private. Only aggregate data leaves memory. The separate drive overview capture contains drive letters. Pass `-ExerciseRefresh` with a candidate to click a synthetic file, require selection without a navigation change, post eight refreshes, check that the selection resets and the populated list returns, refresh before Back, then check Forward and request close immediately after another refresh. This input follows the timing and memory samples. It cannot establish which tasks were already inside a system call at close.
+
+The [recovery builder](diagnostics/native_recovery.py) requires a fresh `target/native-transport` and stages tracked build inputs. It inserts private debug-only failure markers. The runner requires exact transport markers, two reversible F6 cycles per process and normal shutdown. Never ship the probe. The older `renderer.py` experiments explicitly bypass native probing in **every** variant to keep comparing wgpu policies. Use the historical commit and its lock to reproduce historical numbers.
+
+For a first-launch observation, calibrate once in an earlier session. Keep the same trusted binary, theme, desktop geometry and settings. Preserve the returned token of three SHA-256 digests.
+
+```powershell
+$token = pwsh -NoProfile -File scripts/measure-windows.ps1 -CalibrateSession
+pwsh -NoProfile -File scripts/measure-windows.ps1 -SessionReference $token
+```
+
+Use only the second command with the saved value in a new controlled session. It runs **one** child without a warm-up or a pre-launch executable hash. It compares two calibrated client states and checks the image hash after exit. The token is a consistency check in a trusted checkout. The observation remains `unverified` until matched with independent session and presentation evidence. Archive 20 independent samples, one per cold session. Compute nearest ranks 10 and 19. Repeating this command in one session cannot certify a cold start.
+
+### Earlier wgpu comparisons
+
 Run the [Windows allocation profile](../docs/WINDOWS_ALLOCATIONS.md#reproduce) and the [Linux experiments](../docs/LINUX_PROFILING.md) on the stated platforms. The [Windows renderer lab](../docs/RENDERER_EXPERIMENTS.md) needs a trusted, private checkout, Cargo's populated dependency cache, Git, Rust 1.101.0, Python 3.11+ and PowerShell 7.3+ on a native x64 desktop. Use 96 DPI and enough room for 1120 × 720. Keep the desktop idle and use only the releases you built. No process attachment, global environment changes, cold-cache simulation or working-set trimming is required.
 
 Run the Windows experiments serially after compilation. The scripts create exclusive directories under `target`. Start with fresh destinations. Use a separate clean workspace to repeat a build without disturbing evidence. The counter build alone can fetch its [pinned test dependency](../docs/DEPENDENCIES_AND_LICENSES.md#phase-1-local-diagnostics). The renderer builds use frozen input. Do not package these files.

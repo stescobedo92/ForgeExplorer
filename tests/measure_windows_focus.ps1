@@ -62,6 +62,10 @@ function Read-FerricFocus {
     }
 }
 
+function Get-FerricFocusDigest([string]$Signature) {
+    [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($Signature)))
+}
+
 function Measure-FerricFocus {
     param([Diagnostics.Process]$Child, [Diagnostics.Stopwatch]$Watch, [int]$Run, $Reference)
     $window = $Child.MainWindowHandle
@@ -94,6 +98,7 @@ function Measure-FerricFocus {
                 throw "Run $Run changed geometry before the $state capture."
             }
             if ($Watch.ElapsedMilliseconds -gt 30000) {
+                if ($Reference.PSObject.Properties['hashed']) { throw "Run $Run timed out on $state." }
                 $observed = $frame.signature.Split(',')
                 $expected = $Reference.$state.Split(',')
                 $different = @(for ($i = 0; $i -lt $expected.Count; $i++) {
@@ -101,7 +106,10 @@ function Measure-FerricFocus {
                 })
                 throw "Run $Run timed out on $state with $($different.Count) mismatched pixels."
             }
-            if ($frame.signature -eq $Reference.$state) { break }
+            if ($Reference.PSObject.Properties['hashed']) {
+                if ((Get-FerricFocusDigest $frame.signature) -ceq $Reference.$state) { break }
+            }
+            elseif ($frame.signature -eq $Reference.$state) { break }
             Start-Sleep -Milliseconds 5
         } while ($true)
         if ($state -eq 'initial') {

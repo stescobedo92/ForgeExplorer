@@ -46,6 +46,32 @@ public static class FerricWindowCapture {
             throw new InvalidOperationException("Could not post to the application window.");
     }
 
+    // The 96-DPI reference layout keeps the first Home label in this rectangle
+    // across themes, tab selection and panel toggles. Flat fills can arrive first.
+    public static bool HomeTabText(Bitmap frame) {
+        if (frame.Width != 1120 || frame.Height != 720)
+            throw new InvalidOperationException("Expected the reference client.");
+        int ink = 0;
+        for (int x = 85; x < 125; x++) {
+            int background = frame.GetPixel(x, 10).R;
+            for (int y = 13; y < 31; y++)
+                if (Math.Abs(frame.GetPixel(x, y).R - background) > 60)
+                    ink++;
+        }
+        return ink >= 25;
+    }
+
+    public static void SetMaximized(IntPtr window, uint pid, bool maximized) {
+        // WM_SYSCOMMAND, restricted to maximize/restore on the owned test client.
+        Post(window, pid, 0x112, maximized ? 0xF030u : 0xF120u, 0);
+    }
+
+    public static void RefreshListing(IntPtr window, uint pid) {
+        // VK_F5 with scan code 0x3f. Only post to the verified test client.
+        Post(window, pid, 0x100, 0x74, 0x003f0001);
+        Post(window, pid, 0x101, 0x74, unchecked((int)0xc03f0001));
+    }
+
     public static void PressF6(IntPtr window, uint pid) {
         // VK_F6. One press with scan code 0x40, then the previous-state and release bits.
         Post(window, pid, 0x100, 0x75, 0x00400001);

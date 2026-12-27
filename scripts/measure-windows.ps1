@@ -5,15 +5,23 @@ param(
     [switch]$BackendProfile,
     [switch]$ImageProfile,
     [switch]$Interactive,
-    [switch]$PrewarmComparison
+    [switch]$PrewarmComparison,
+    [switch]$CalibrateSession,
+    [ValidatePattern('\A[0-9A-Fa-f]{64}:[0-9A-Fa-f]{64}:[0-9A-Fa-f]{64}\z')]
+    [string]$SessionReference
 )
 
 $ErrorActionPreference = 'Stop'
 if (-not $IsWindows) {
     throw 'Run this probe on an interactive Windows desktop.'
 }
-$modes = $Residency, $BackendProfile, $ImageProfile, $Interactive, $PrewarmComparison
-if (@($modes | Where-Object IsPresent).Count -gt 1) {
+$sessionProbe = $CalibrateSession -or [bool]$SessionReference
+if ($sessionProbe -and ($env:CI -or ![Environment]::UserInteractive -or
+    (Test-Path Env:WGPU_BACKEND) -or (Test-Path Env:WARP_USE_DIRECT_COMPOSITION))) {
+    throw 'Session measurements require a local interactive desktop with the default backend.'
+}
+$modes = $Residency, $BackendProfile, $ImageProfile, $Interactive, $PrewarmComparison, $CalibrateSession, [bool]$SessionReference
+if (@($modes | Where-Object { [bool]$_ }).Count -gt 1) {
     throw 'Choose a single probe.'
 }
 
@@ -39,7 +47,7 @@ function Get-FerricRelease {
 if ($ImageProfile) {
     Add-Type -LiteralPath (Join-Path $root 'tests/WindowsImageResidency.cs')
 }
-if ($Interactive -or $PrewarmComparison) {
+if ($Interactive -or $PrewarmComparison -or $sessionProbe) {
     . (Join-Path $root 'tests/measure_windows_focus.ps1')
 }
 $binary = Get-FerricRelease
@@ -111,7 +119,7 @@ function Measure-FerricWindow {
             }
             Start-Sleep -Milliseconds 5
         } while ($true)
-        if ($Interactive -or $PrewarmComparison) {
+        if ($Interactive -or $PrewarmComparison -or $sessionProbe) {
             $observations = Measure-FerricFocus $child $watch $Run $Reference
         }
         elseif ($BackendProfile -or $ImageProfile) {
@@ -200,7 +208,33 @@ function Measure-FerricWindow {
     }
 }
 
+# Only use a trusted build in an exclusive checkout. A pre-launch file hash
+# would read all executable pages into cache. Check the identity after close.
+if ($SessionReference) {
+    $expected, $initialDigest, $focused = $SessionReference.ToUpperInvariant().Split(':')
+    if ($initialDigest -ceq $focused) { throw 'Need two distinct states.' }
+    $reference = [pscustomobject]@{
+        geometry = '1120x720@96'; initial = $initialDigest; focused = $focused; hashed = $true
+    }
+    $sample = Measure-FerricWindow -Run 1 -Reference $reference
+    if ($expected -cne (Get-FileHash -LiteralPath $binary.FullName -Algorithm SHA256).Hash) {
+        throw 'The executable does not match the calibrated build.'
+    }
+    [ordered]@{ sha256 = $expected.ToLowerInvariant(); client_geometry_px_at_dpi = $reference.geometry
+        cache_state = 'unverified'; sample = $sample } | ConvertTo-Json -Depth 4
+    return
+}
+
 $digest = (Get-FileHash -LiteralPath $binary.FullName -Algorithm SHA256).Hash
+if ($CalibrateSession) {
+    $reference = Measure-FerricWindow -Run 0
+    if ($reference.geometry -cne '1120x720@96' -or
+        $digest -cne (Get-FileHash -LiteralPath $binary.FullName -Algorithm SHA256).Hash) {
+        throw 'Expected an unchanged build at 1120x720 and 96 DPI.'
+    }
+    $digest, (Get-FerricFocusDigest $reference.initial), (Get-FerricFocusDigest $reference.focused) -join ':'
+    return
+}
 if ($PrewarmComparison) {
     $candidate = Get-FerricRelease -Prewarm
     $candidateDigest = (Get-FileHash -LiteralPath $candidate.FullName -Algorithm SHA256).Hash

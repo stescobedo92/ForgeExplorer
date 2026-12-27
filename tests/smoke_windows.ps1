@@ -111,6 +111,7 @@ function Test-FerricShell {
             if ($Y -lt 0) { $py += $client.height }
             [FerricWindowCapture]::ClickStable($Window, $Child.Id, $px, $py, $dpi, $client.width, $client.height)
         }
+        $previousGood = $null
         $timer = [Diagnostics.Stopwatch]::StartNew()
         do {
             $task = [FerricWindowCapture]::ReadBitmap($Window, $Child.Id)
@@ -155,6 +156,9 @@ function Test-FerricShell {
                 if ($Layout -and -not (Test-FerricHomeLayout $frame $Layout)) {
                     $failure = "Home did not reach the expected $Layout layout ($($client.probes))."
                 }
+                if ($HomeLayout -and -not [FerricWindowCapture]::HomeTabText($frame)) {
+                    $failure = 'First Home tab text missing from the reference frame.'
+                }
                 if ($ComputerFocus) {
                     # Still on Home. Require both edges of the dark focus ring
                     # at This PC before sending any activating click to the rail.
@@ -170,17 +174,26 @@ function Test-FerricShell {
                         }
                     }
                 }
-                if (-not $failure) {
-                    if ($Capture -and $Save) {
-                        $stream = [IO.MemoryStream]::new()
-                        try {
-                            $frame.Save($stream, [Drawing.Imaging.ImageFormat]::Png)
-                            $images[$Save] = $stream.ToArray()
-                        }
-                        finally { $stream.Dispose() }
-                    }
-                    return
+                if ($failure) {
+                    $previousGood = $null
                 }
+                elseif ($Capture -and $Save) {
+                    # Only retain two consecutive, matching, fully checked Home frames.
+                    $stream = [IO.MemoryStream]::new()
+                    try {
+                        $frame.Save($stream, [Drawing.Imaging.ImageFormat]::Png)
+                        $bytes = $stream.ToArray()
+                        $digest = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes))
+                        if ($previousGood -ceq $digest) {
+                            $images[$Save] = $bytes
+                            return
+                        }
+                        $previousGood = $digest
+                        $failure = "The $State capture did not stabilize."
+                    }
+                    finally { $stream.Dispose() }
+                }
+                else { return }
             }
             finally { $frame.Dispose() }
             Start-Sleep -Milliseconds 50
