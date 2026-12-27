@@ -94,6 +94,12 @@ jobs:
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo build --locked --workspace
       - run: cargo test --locked --workspace
+      - name: Navigate a read-only macOS test volume and reject it after detach
+        if: runner.os == 'macOS'
+        timeout-minutes: 6
+        run: |
+          python3 -I -B tests/volume_macos.py --test
+          python3 -I -B tests/volume_macos.py --hosted
       - name: Test the Linux WarpUI rendering paths
         if: runner.os == 'Linux'
         run: 'cargo test --frozen -p warpui --lib rendering::'

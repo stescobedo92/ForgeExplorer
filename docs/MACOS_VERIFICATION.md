@@ -39,3 +39,20 @@ python3 -I -B tests/smoke_macos.py
 The helper and release use an isolated working directory, a minimal environment with private home and temporary paths, and no credentials. WindowServer supplies session metadata. The observer filters on PID first, never reads window titles and retains no unrelated window data. It takes no screenshots, sends no keystrokes and requests no Accessibility or Screen Recording permission. A child-only watchdog supplements normal cleanup.
 
 This checks window registration and orderly shutdown. Pixel correctness, input handling, presentation timing, signing, notarization, package installation and compatibility on older macOS versions require separate evidence. The deployment target alone gives no runtime proof on macOS 13.
+
+## Local navigation
+
+The [provider](../crates/ferric-platform/src/macos/mod.rs) treats the startup filesystem and the hidden APFS Data backing volume as one user-facing root. It offers browsable local APFS, HFS, exFAT, FAT, NTFS, ISO 9660 and UDF mounts directly under `/Volumes`. Access still depends on the current user's permissions. Mount table entries come from [getfsstat](https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/getfsstat.2.html) with cached information. Hidden, automatic, remote, unknown and nested mounts stay excluded. The policy assumes stable mounts during each read. A tab remembers a path and rechecks membership on access. It does not persist a disk serial number across visits.
+
+Run the following checks in a private local checkout on the startup disk with the pinned toolchain.
+
+```sh
+cargo test --locked -p ferric-platform -p ferric-fs
+python3 -I -B tests/volume_macos.py --test
+```
+
+The [native integration test](../crates/ferric-fs/tests/macos_navigation.rs) sets up a private home, walks six shortcuts and a nested directory through two routes, checks native names and metadata, and verifies history, links, cancellation and polling. The [mount policy suite](../crates/ferric-platform/src/macos/mounts/tests.rs) covers physical and logical Data aliases, shadow mounts, case and Unicode variants, truncated snapshots and a changed filesystem ID. Cross-compilation checks types only.
+
+The CI step on [disposable GitHub runners](https://docs.github.com/en/actions/reference/workflows-and-actions/variables) calls [the volume driver](../tests/volume_macos.py) with `--hosted`. It uses [hdiutil](https://manp.gs/mac/1/hdiutil) to create a new read-only HFS+ test image. It runs the explicitly selected `mounted_volume` test twice. The first visit must find the synthetic folder and file. After detach both the drive and the remembered child must be unavailable. Cleanup checks the exact image, volume and device before detaching. Ambiguity fails the check. No device is forcibly unmounted.
+
+These tests use the same public reader, model and directory timestamp probe as the shell. Physical hot-plug, Finder permissions, actual pointer interactions and screenshots of the Mac window still require a separate desktop check.
