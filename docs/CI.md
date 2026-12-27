@@ -1,14 +1,12 @@
 # Build and release checks
 
-The Phase 1 workflow files have been linted locally. No GitHub run,
-package, release, or signing evidence exists. There is no repository URL
-or publishing credential in this configuration.
+The approved [GitHub repository](https://github.com/stescobedo92/ForgeExplorer) tracks `main`. The [first native matrix](https://github.com/stescobedo92/ForgeExplorer/actions/runs/52089854268) exposed incompatible Core Graphics types in both Apple builds and a missing X11 runtime library on Ubuntu x64. The [first inspection](https://github.com/stescobedo92/ForgeExplorer/actions/runs/52089854287) passed both dependency and secret checks. The [next matrix](https://github.com/stescobedo92/ForgeExplorer/actions/runs/52090574852) tests the [Servo pin](DEPENDENCIES_AND_LICENSES.md) and predates the X11 package correction. Current results belong to the exact revision linked in [Actions](https://github.com/stescobedo92/ForgeExplorer/actions). No package, release or signing evidence exists.
 
-## Current local verification
+## Verification scope
 
 The matrix now exercises the Linux WarpUI rendering tests, Windows junction checks and the [native Metal and window observer](MACOS_VERIFICATION.md). Windows also runs synthetic validation of the [cold protocol](WINDOWS_COLD.md). A hosted VM cannot certify cold startup on the reference PC. Ubuntu x64 runs [the 10k view test](../tests/phase2_linux.py) on a private 96 DPI Xvfb server. The artifact allowlist includes only the reviewed synthetic icons, ascending order and range states from this test.
 
-## What runs after an approved sync
+## Workflow triggers
 
 | Workflow | Trigger | Work and evidence |
 | --- | --- | --- |
@@ -35,7 +33,7 @@ Rust host triple to avoid mistaking emulated x64 for ARM64.
 | OS | x64 | ARM64 | Prerequisites |
 | --- | --- | --- | --- |
 | Windows | `windows-2025` | `windows-11-arm` | MSVC and Windows SDK. The launch test needs a desktop session and a compatible graphics backend. |
-| Linux | `ubuntu-24.04` | `ubuntu-24.04-arm` | pkg-config, Fontconfig, FreeType and Wayland/X11 development packages. GUI launch still needs a display and graphics device. |
+| Linux | `ubuntu-24.04` | `ubuntu-24.04-arm` | pkg-config, Fontconfig, FreeType and Wayland/X11 development packages. On Ubuntu, install `libxkbcommon-x11-0` as well. winit loads `libxkbcommon-x11.so.0` on demand. CI checks that exact library before the first build on each Linux architecture. The x64 GUI suite uses an isolated Xvfb display. |
 | macOS | `macos-15-intel` | `macos-15` | Xcode, libclang, Metal and metallib. CI selects `MACOSX_DEPLOYMENT_TARGET=13.0` for consistent host and shader compilation. This is a provisional build setting. |
 
 The [WarpUI build script](https://github.com/warpdotdev/warp/blob/1ee63fe1878495b0a28875e95e1531d5cbb349a5/crates/warpui/build.rs#L68-L143)
@@ -91,7 +89,7 @@ in a disposable checkout.
 
 ### Phase 1 additions
 
-The workflow verifies all platform exports before compilation. It runs the malformed-option suite on each native release. Both Windows targets run the shell interaction test. The x64 jobs upload the five named client PNG variants and two additional System appearance images from the private Linux portal. The taskbar and Rofi tests are local exercises. The Linux job keeps its default launch, runs nine scales at 3840 × 2400 and checks compact 200% and 300% clients at 1920 × 1080. See the [QA protocol](../tests/README.md). None of these hosted jobs has run.
+The workflow verifies all platform exports before compilation. It runs the malformed-option suite on each native release. Both Windows targets run the shell interaction test. The x64 jobs upload the five named client PNG variants and two additional System appearance images from the private Linux portal. The taskbar and Rofi tests are local exercises. The Linux job keeps its default launch, runs nine scales at 3840 × 2400 and checks compact 200% and 300% clients at 1920 × 1080. See the [QA protocol](../tests/README.md).
 
 Local Actionlint checks passed. Six artwork regressions, 14 CLI cases per tested OS and the benchmark harnesses (29 Windows and 30 Linux tests across 15 targets each) passed. No Criterion measurement is implied. The checks below describe the earlier tool and workflow baseline.
 

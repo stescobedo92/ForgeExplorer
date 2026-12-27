@@ -59,7 +59,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             pkg-config libfontconfig1-dev libfreetype6-dev libwayland-dev \
-            libx11-dev libxkbcommon-dev libxcb1-dev libxrandr-dev libxi-dev
+            libx11-dev libxkbcommon-dev libxkbcommon-x11-0 libxcb1-dev libxrandr-dev libxi-dev
+          # winit opens this at runtime. A successful link does not test it.
+          /usr/bin/python3 -I -c 'import ctypes; ctypes.CDLL("libxkbcommon-x11.so.0")'
       - name: Verify the macOS shader toolchain
         if: runner.os == 'macOS'
         run: |
