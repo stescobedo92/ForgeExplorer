@@ -45,9 +45,9 @@ python -I scripts/icons.py
 python -I scripts/icons.py --test
 ```
 
-These commands use the standard library and run offline. The first checks the vector vocabulary, exact catalog, bounded PNG structure and decompression, Windows and macOS container bytes, and [export hashes](../assets/icons/app-icon.sha256). The second runs five regression tests covering active or externally linked SVG, oversized dimensions, insufficient contrast, damaged or mismatched PNGs, Windows directory offsets and macOS chunk boundaries.
+These commands use the standard library and run offline. The first checks the vector vocabulary, exact catalog, bounded PNG structure and decompression, Windows and macOS container bytes, and [export hashes](../assets/icons/app-icon.sha256). The second runs six regression tests covering invisible masks, active or externally linked SVG, oversized dimensions, insufficient contrast, damaged or mismatched PNGs, Windows directory offsets and macOS chunk boundaries.
 
-The five tests passed on Windows and Linux under WSL2. A second export from the vector sources alone in an isolated Windows checkout matched all 12 checksums. Replacing its PNG directory with an NTFS junction caused rejection before any write to the outside sentinel directory. Linux also passed `sha256sum -c app-icon.sha256` from the icon directory.
+The six tests passed on Windows and Linux under WSL2. A second export from the vector sources alone in an isolated Windows checkout matched all 12 checksums. Replacing its PNG directory with an NTFS junction caused rejection before any write to the outside sentinel directory. Linux also passed `sha256sum -c app-icon.sha256` from the icon directory.
 
 An independent read of the generated files using Pillow 12.1.1 decoded seven Windows and eleven macOS representations and matched every RGBA frame to its PNG. Pillow is optional and has no role in producing the assets. The [Windows taskbar](screenshots/01-icon/windows-taskbar.png) and [Linux Rofi launcher](screenshots/01-icon/linux-launcher.png) show the 24 px mark. The Windows check uses the same executable bytes at a new path to avoid a stale Explorer cache. Rofi reads the staged desktop entry and hicolor theme on a private display. The macOS Dock remains unverified. The [evidence manifest](screenshots/EVIDENCE_MANIFEST.md) records captures of the running application.
 

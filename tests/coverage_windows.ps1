@@ -1,5 +1,5 @@
 #Requires -Version 7
-# Source coverage of the Phase 0 adapters and fixture generator on Windows.
+# Source coverage of the adapters, fixture generator and shell state on Windows.
 $ErrorActionPreference = 'Stop'
 if (-not $IsWindows) {
     throw 'This coverage harness expects Windows LLVM executables.'
@@ -28,7 +28,7 @@ try {
     $output = Join-Path $run 'results.jsonl'
     $packages = @(
         'command', 'markdown_parser', 'rstar@0.12.3+ferric', 'string-offset',
-        'sum_tree', 'warp_errors', 'warp_util', 'ferric-fs'
+        'sum_tree', 'warp_errors', 'warp_util', 'ferric-fs', 'ferric-core', 'ferric-settings'
     )
     $selection = foreach ($package in $packages) { '-p'; $package }
     cargo test --locked --target-dir target/qa/coverage @selection --message-format=json > $output

@@ -1,0 +1,30 @@
+{
+  "samples": [
+    ["firstTab", 154, 20],
+    ["secondTab", 365, 20],
+    ["navigationEdge", 4, 200],
+    ["detailsEdge", -10, 200],
+    ["homeRow", 156, 180],
+    ["desktopRow", 156, 262],
+    ["tabBar", 42, 20]
+  ],
+  "light": {
+    "page": "ffffff",
+    "strip": "e9eef2",
+    "rail": "f6f8fa",
+    "selected": "d9f3ed"
+  },
+  "dark": {
+    "page": "191e25",
+    "strip": "10141b",
+    "rail": "141920",
+    "selected": "183e3c"
+  },
+  "states": {
+    "home":      ["page",  "strip", "rail", "page", "selected", "rail",     "strip"],
+    "new-tab":   ["strip", "page",  "rail", "page", "selected", "rail",     "strip"],
+    "desktop":   ["strip", "page",  "rail", "page", "rail",     "selected", "strip"],
+    "hidden-nav":["page",  "strip", "page", "page", "page",     "page",     "strip"],
+    "details":   ["page",  "strip", "rail", "rail", "selected", "rail",     "strip"]
+  }
+}

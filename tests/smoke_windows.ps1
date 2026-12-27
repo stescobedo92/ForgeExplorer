@@ -1,7 +1,7 @@
 # Requires an interactive Windows desktop and python -I scripts/build-release.py.
 # Only the release process launched below receives a close request.
 #Requires -Version 7
-param([switch]$Capture)
+param([switch]$Capture, [switch]$Shell, [switch]$Taskbar, [switch]$DebugBuild, [switch]$HomeLayout)
 
 $ErrorActionPreference = 'Stop'
 if (-not $IsWindows) {
@@ -10,146 +10,328 @@ if (-not $IsWindows) {
 
 $root = Split-Path -Parent $PSScriptRoot
 $target = Join-Path $root 'target'
-$release = Join-Path $target 'release'
+$profileDir = if ($DebugBuild) { 'debug' } else { 'release' }
+$release = Join-Path $target $profileDir
 $binary = Join-Path $release 'ferric-app.exe'
 if (-not (Test-Path -LiteralPath $binary -PathType Leaf)) {
-    throw 'Build the release executable before running the smoke test.'
+    throw 'Build the selected executable before running the smoke test.'
 }
 $file = Get-Item -LiteralPath $binary
 if (($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $file.Length -eq 0) {
-    throw 'Expected a nonempty regular release executable.'
+    throw 'Expected a nonempty regular executable.'
 }
 
-if ($Capture) {
+if ($HomeLayout -and -not $Shell) { throw 'Use -HomeLayout with -Shell.' }
+if ($Taskbar -and (-not $Shell -or -not $Capture -or $DebugBuild -or $env:CI)) {
+    throw 'Taskbar capture requires -Shell -Capture on a clean, private local release desktop.'
+}
+if ($Capture -or $Shell) {
     foreach ($directory in @($target, $release)) {
         if ((Get-Item -LiteralPath $directory).Attributes -band [IO.FileAttributes]::ReparsePoint) {
             throw 'Capture requires a local build directory without links.'
         }
     }
-    # Newer .NET versions split some Drawing types into private Windows assemblies.
-    $refs = @([System.Drawing.Bitmap].Assembly.Location, [System.Drawing.Point].Assembly.Location)
-    $refs += @(Get-ChildItem -LiteralPath $PSHOME -Filter 'System.Private.Windows.*.dll' |
+    . (Join-Path $PSScriptRoot 'load_windows_capture.ps1')
+}
+if ($Shell) {
+    $spec = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'shell_frames.json') |
+        ConvertFrom-Json -AsHashtable
+    $icons = Join-Path $root 'assets/icons'
+}
+if ($Taskbar) {
+    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, WindowsBase
+    $taskbarRefs = @([Drawing.Bitmap].Assembly.Location, [Drawing.Point].Assembly.Location,
+        [Windows.Automation.AutomationElement].Assembly.Location,
+        [Windows.Automation.ControlType].Assembly.Location, [Windows.Point].Assembly.Location)
+    $taskbarRefs += @(Get-ChildItem -LiteralPath $PSHOME -Filter 'System.Private.Windows.*.dll' |
         Select-Object -ExpandProperty FullName)
-    Add-Type -ReferencedAssemblies $refs -TypeDefinition @'
-using System;
-using System.Drawing;
-using System.Drawing.Imaging;
-using System.IO;
-using System.Runtime.InteropServices;
-using System.Threading.Tasks;
+    Add-Type -ReferencedAssemblies $taskbarRefs -LiteralPath (Join-Path $PSScriptRoot 'WindowsTaskbar.cs')
+}
 
-public static class FerricWindowCapture {
-    [StructLayout(LayoutKind.Sequential)]
-    private struct Rect { public int Left, Top, Right, Bottom; }
+function Assert-FerricWindow {
+    param([Diagnostics.Process]$Child, [IntPtr]$Window)
+    $Child.Refresh()
+    if ($Child.HasExited -or $Window -eq [IntPtr]::Zero -or $Child.MainWindowHandle -ne $Window -or
+        $Child.MainWindowTitle -cne 'Ferric Files' -or -not $Child.Responding) {
+        throw 'The application window disappeared, changed title or stopped responding.'
+    }
+}
 
-    [DllImport("user32.dll", ExactSpelling = true)]
-    private static extern uint GetWindowThreadProcessId(IntPtr window, out uint owner);
-    [DllImport("user32.dll", ExactSpelling = true)]
-    private static extern bool GetClientRect(IntPtr window, out Rect bounds);
-    [DllImport("user32.dll", ExactSpelling = true)]
-    private static extern bool PrintWindow(IntPtr window, IntPtr dc, uint flags);
+function Test-FerricShell {
+    param([Diagnostics.Process]$Child, [IntPtr]$Window, [string]$Theme)
+    [FerricWindowCapture]::VerifyIcons($Window, $Child.Id, (Join-Path $icons 'app-icon.ico'))
+    $dpi = [FerricWindowCapture]::Dpi($Window, $Child.Id)
+    $scale = $dpi / 96.0
+    $client = @{}
 
-    private static void VerifyOwner(IntPtr window, uint pid) {
-        if (GetWindowThreadProcessId(window, out uint owner) == 0 || owner != pid)
-            throw new InvalidOperationException("Window ownership changed.");
+    # Extra full-height checks target two regions away from dividers and text.
+    # The grid has Downloads on the right. The list has Videos in row six.
+    function Test-FerricHomeLayout {
+        param([Drawing.Bitmap]$Frame, [string]$Expected)
+        if ($Frame.Width -ne 1120 -or $Frame.Height -ne 720 -or $dpi -ne 96) {
+            throw 'Home layout checks require the 1120x720 reference client at 96 DPI.'
+        }
+        $grid = 0
+        $list = 0
+        $recent = 0
+        for ($x = 0; $x -lt 64; $x += 2) {
+            for ($y = 0; $y -lt 36; $y += 2) {
+                $a = $Frame.GetPixel(544 + $x, 290 + $y)
+                # Stop above the Recent label, whose hover tint can be blue.
+                $b = $Frame.GetPixel(248 + $x, 454 + $y)
+                if ($a.G - $a.R -gt 35) { $grid++ }
+                if ($b.B - $b.R -gt 35) { $list++ }
+                if ($Frame.GetPixel(640 + $x, 557 + $y).R -lt 254) { $recent++ }
+            }
+        }
+        $client.probes = "grid $grid, list $list, Recent $recent"
+        switch ($Expected) {
+            'grid'      { return $grid -gt 50 -and !$list -and $recent -gt 100 }
+            'list'      { return !$grid -and $list -gt 30 }
+            'collapsed' { return !$grid -and !$list }
+            'no-recent' { return $grid -gt 50 -and !$list -and !$recent }
+            default     { throw 'Unknown Home layout.' }
+        }
     }
 
-    // PrintWindow is synchronous. The worker owns the DC until the call returns,
-    // even if the harness times out and terminates its unresponsive child.
-    public static Task<byte[]> Read(IntPtr window, uint pid) => Task.Run(() => {
-        VerifyOwner(window, pid);
-        if (!GetClientRect(window, out Rect r) || r.Left != 0 || r.Top != 0 ||
-            r.Right < 300 || r.Right > 2048 || r.Bottom < 200 || r.Bottom > 2048)
-            throw new InvalidOperationException("Unexpected client bounds.");
-        using var image = new Bitmap(r.Right, r.Bottom, PixelFormat.Format24bppRgb);
-        using (var graphics = Graphics.FromImage(image)) {
-            var dc = graphics.GetHdc();
+    # Poll stable colors in both tabs, pane edges, selection and tab bar.
+    # Negative coordinates count from the right or bottom of the client.
+    function Assert-FerricFrame {
+        param([string]$State, [int]$X, [int]$Y, [string]$Save, [string]$Palette = 'light',
+            [string]$Layout)
+        Assert-FerricWindow $Child $Window
+        if ($X -or $Y) {
+            $px = [int]($X * $scale)
+            $py = [int]($Y * $scale)
+            if ($X -lt 0) { $px += $client.width }
+            if ($Y -lt 0) { $py += $client.height }
+            [FerricWindowCapture]::Click($Window, $Child.Id, $px, $py)
+        }
+        $timer = [Diagnostics.Stopwatch]::StartNew()
+        do {
+            $task = [FerricWindowCapture]::ReadBitmap($Window, $Child.Id)
+            if (-not $task.Wait(10000)) { throw 'Window capture timed out.' }
+            $frame = $task.Result
             try {
-                const uint PW_CLIENTONLY = 1, PW_RENDERFULLCONTENT = 2;
-                VerifyOwner(window, pid);
-                if (!PrintWindow(window, dc, PW_CLIENTONLY | PW_RENDERFULLCONTENT))
-                    throw new InvalidOperationException("Could not capture the client window.");
-                VerifyOwner(window, pid);
-            } finally {
-                graphics.ReleaseHdc(dc);
+                Assert-FerricWindow $Child $Window
+                if (!$client.Count) {
+                    $client.width = $frame.Width
+                    $client.height = $frame.Height
+                    if ($client.width / $scale -lt 760 -or $client.height / $scale -lt 360 -or
+                        $client.width / $scale -gt 1121 -or $client.height / $scale -gt 721) {
+                        throw "Expected a 760x360 to 1120x720 logical client, saw $($frame.Size) at $dpi DPI."
+                    }
+                    $client.row = [Math]::Clamp(($client.height / $scale - 196) / 10, 26.0, 36.0)
+                }
+                if ($client.width -ne $frame.Width -or $client.height -ne $frame.Height -or
+                    [FerricWindowCapture]::Dpi($Window, $Child.Id) -ne $dpi) {
+                    throw 'Window dimensions or scale changed during the test.'
+                }
+                $failure = $null
+                $compact = $client.height / $scale -lt 690 -or
+                    ($State -eq 'details' -and $client.width / $scale -lt 940)
+                for ($i = 0; $i -lt $spec.samples.Count; $i++) {
+                    $name, $sampleX, $sampleY = $spec.samples[$i]
+                    if ($compact -and $name -in 'homeRow', 'desktopRow') {
+                        # When hidden, check the newly exposed page margin away from labels.
+                        $sampleX = if ($State -eq 'hidden-nav') { 4 } else { 44 }
+                        $offset = if ($name -eq 'homeRow') { 0.5 } else { 1.5 }
+                        $sampleY = 155 + $client.row * $offset
+                    }
+                    $sx = [int]($sampleX * $scale)
+                    if ($sampleX -lt 0) { $sx += $client.width }
+                    $color = $frame.GetPixel($sx, [int]($sampleY * $scale))
+                    $actual = ($color.ToArgb() -band 0xffffff).ToString('x6')
+                    $expected = $spec[$Palette][$spec.states[$State][$i]]
+                    if ($actual -cne $expected) {
+                        $failure = "$Palette $State $name expected $expected, got $actual."
+                        break
+                    }
+                }
+                if ($Layout -and -not (Test-FerricHomeLayout $frame $Layout)) {
+                    $failure = "Home did not reach the expected $Layout layout ($($client.probes))."
+                }
+                if (-not $failure) {
+                    if ($Capture -and $Save) {
+                        $stream = [IO.MemoryStream]::new()
+                        try {
+                            $frame.Save($stream, [Drawing.Imaging.ImageFormat]::Png)
+                            $images[$Save] = $stream.ToArray()
+                        }
+                        finally { $stream.Dispose() }
+                    }
+                    return
+                }
             }
-        }
-        using var png = new MemoryStream();
-        image.Save(png, ImageFormat.Png);
-        return png.ToArray();
-    });
-}
-'@
+            finally { $frame.Dispose() }
+            Start-Sleep -Milliseconds 50
+        } while ($timer.ElapsedMilliseconds -lt 5000)
+        throw $failure
+    }
+
+    if ($Theme -eq 'system') {
+        $preference = Get-ItemPropertyValue -LiteralPath 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme
+        if ($preference -notin 0, 1) { throw 'Unexpected application theme preference.' }
+        $palette = if ($preference) { 'light' } else { 'dark' }
+        Assert-FerricFrame home -Palette $palette -Save system
+        Write-Output "PASS. The System palette matched the Windows application preference."
+        return
+    }
+    if ($Theme -eq 'dark') {
+        Assert-FerricFrame home -Palette dark -Save dark
+        return
+    }
+    Assert-FerricFrame home -Save x64
+    if ($Taskbar) {
+        Assert-FerricWindow $Child $Window
+        $read = [FerricTaskbar]::Read($binary, $Window, $Child.Id, (Join-Path $icons 'png'))
+        if (-not $read.Wait(10000)) { throw 'Taskbar capture timed out.' }
+        Assert-FerricWindow $Child $Window
+        $images['taskbar'] = $read.Result
+    }
+    Assert-FerricFrame new-tab 260 22
+    if ($client.height / $scale -lt 690) {
+        Assert-FerricFrame desktop 32 (155 + $client.row * 1.5) -Save tabs
+    }
+    else {
+        Assert-FerricFrame desktop 80 262 -Save tabs
+    }
+    Assert-FerricFrame home 142 22
+    Assert-FerricFrame desktop 323 22
+    Assert-FerricFrame home 424 22
+    Assert-FerricFrame hidden-nav 32 72 -Save hidden-nav
+    Assert-FerricFrame home 32 72
+    Assert-FerricFrame details -60 125 -Save details
+    Assert-FerricFrame home -60 125
+    if ($HomeLayout) {
+        Assert-FerricFrame home -Layout grid
+        Assert-FerricFrame home 474 124 -Layout list -Save list
+        Assert-FerricFrame home 474 124 -Layout grid
+        Assert-FerricFrame home 260 239 -Layout collapsed -Save collapsed
+        Assert-FerricFrame home 260 239 -Layout grid
+        Assert-FerricFrame home 260 498 -Layout no-recent -Save no-recent
+        Assert-FerricFrame home 260 498 -Layout grid
+        Write-Output 'PASS. Home list, grid and both collapsible sections.'
+    }
+    Assert-FerricFrame home -45 -17 -Palette dark
+    Write-Output "PASS. $($client.width)x$($client.height) at $dpi DPI, native icons, independent tabs, navigation, details and theme toggle."
 }
 
-$start = [System.Diagnostics.ProcessStartInfo]::new()
-$start.FileName = $binary
-$start.WorkingDirectory = $release
-$start.UseShellExecute = $false
-$app = [System.Diagnostics.Process]::Start($start)
-try {
-    $timer = [System.Diagnostics.Stopwatch]::StartNew()
-    do {
-        if ($app.WaitForExit(100)) {
-            throw "The application exited during startup with code $($app.ExitCode)."
-        }
-        $app.Refresh()
-        if ($timer.ElapsedMilliseconds -gt 30000) {
-            throw 'No visible Ferric Files window appeared within 30 seconds.'
-        }
-    } until ($app.MainWindowHandle -ne [IntPtr]::Zero -and $app.MainWindowTitle -ceq 'Ferric Files')
-
-    # Do not treat a short-lived window as a successful launch.
-    if ($app.WaitForExit(1000)) {
-        throw 'The application closed before the responsiveness check.'
-    }
-    $app.Refresh()
-    if ($app.MainWindowHandle -eq [IntPtr]::Zero -or
-        $app.MainWindowTitle -cne 'Ferric Files' -or -not $app.Responding) {
-        throw 'The welcome window disappeared, changed title or stopped responding.'
-    }
-    if ($Capture) {
-        $window = $app.MainWindowHandle
-        $task = [FerricWindowCapture]::Read($window, $app.Id)
-        if (-not $task.Wait(10000)) {
-            throw 'Window capture timed out.'
-        }
-        $app.Refresh()
-        if ($app.HasExited -or $app.MainWindowHandle -ne $window -or $app.MainWindowTitle -cne 'Ferric Files') {
-            throw 'The application window changed during capture.'
-        }
-    }
-    if (-not $app.CloseMainWindow() -or -not $app.WaitForExit(10000)) {
-        throw 'The window did not close normally within 10 seconds.'
-    }
-    if ($app.ExitCode -ne 0) {
-        throw "Abnormal shutdown with exit code $($app.ExitCode)."
-    }
-    if ($Capture) {
-        $folder = Join-Path $target ('smoke-' + [guid]::NewGuid().ToString('N'))
-        $null = New-Item -ItemType Directory -Path $folder
-        $path = Join-Path $folder 'windows-x64.png'
-        $stream = [IO.File]::Open($path, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
-        try {
-            $stream.Write($task.Result, 0, $task.Result.Length)
-        }
-        finally {
-            $stream.Dispose()
-        }
-        Write-Output "Evidence at $path"
-    }
-    Write-Output 'PASS. Ferric Files opened, responded and closed normally with exit code 0.'
-}
-finally {
+function Invoke-FerricSmoke {
+    param([string]$Theme)
+    $start = [Diagnostics.ProcessStartInfo]::new()
+    $start.FileName = $binary
+    $start.WorkingDirectory = $release
+    $start.UseShellExecute = $false
+    if ($Theme) { $start.ArgumentList.Add("--theme=$Theme") }
+    $app = [Diagnostics.Process]::Start($start)
     try {
-        if (-not $app.HasExited) {
-            $app.Kill()
-            if (-not $app.WaitForExit(5000)) {
-                throw 'Cleanup failed for the child process.'
+        $timer = [Diagnostics.Stopwatch]::StartNew()
+        do {
+            if ($app.WaitForExit(100)) {
+                throw "The application exited during startup with code $($app.ExitCode)."
             }
+            $app.Refresh()
+            if ($timer.ElapsedMilliseconds -gt 30000) {
+                throw 'No visible Ferric Files window appeared within 30 seconds.'
+            }
+        } until ($app.MainWindowHandle -ne [IntPtr]::Zero -and $app.MainWindowTitle -ceq 'Ferric Files')
+        $window = $app.MainWindowHandle
+        if ($app.WaitForExit(1000)) { throw 'The application closed before the responsiveness check.' }
+        Assert-FerricWindow $app $window
+        if ($Shell) {
+            Test-FerricShell $app $window $Theme
+        }
+        elseif ($Capture) {
+            $task = [FerricWindowCapture]::Read($window, $app.Id)
+            if (-not $task.Wait(10000)) { throw 'Window capture timed out.' }
+            $images['x64'] = $task.Result
+        }
+        Assert-FerricWindow $app $window
+        if (-not $app.CloseMainWindow() -or -not $app.WaitForExit(10000)) {
+            throw 'The window did not close normally within 10 seconds.'
+        }
+        if ($app.ExitCode -ne 0) {
+            throw "Abnormal shutdown with exit code $($app.ExitCode)."
         }
     }
     finally {
-        $app.Dispose()
+        try {
+            if (-not $app.HasExited) {
+                $app.Kill()
+                if (-not $app.WaitForExit(5000)) {
+                    throw 'Cleanup failed for the child process.'
+                }
+            }
+        }
+        finally { $app.Dispose() }
     }
 }
+
+function Invoke-FerricTaskbar {
+    # Explorer can retain the old icon at the original path. Test a clean path
+    # without modifying the user's cache. Scope the path override to this call.
+    $releaseFile = $binary
+    $digest = (Get-FileHash -LiteralPath $releaseFile -Algorithm SHA256).Hash
+    $launch = Join-Path $target ('qa-taskbar-' + [guid]::NewGuid().ToString('N'))
+    $null = New-Item -ItemType Directory -Path $launch
+    $binary = Join-Path $launch 'ferric-app.exe'
+    $copied = $false
+    try {
+        [IO.File]::Copy($releaseFile, $binary, $false)
+        $copied = $true
+        if ((Get-FileHash -LiteralPath $binary -Algorithm SHA256).Hash -ne $digest) {
+            throw 'Taskbar executable differs from the release build.'
+        }
+        if (-not [FerricTaskbar]::Preflight($binary).Wait(10000)) {
+            throw 'Taskbar preflight timed out.'
+        }
+        Invoke-FerricSmoke light
+        if ((Get-FileHash -LiteralPath $releaseFile -Algorithm SHA256).Hash -ne $digest) {
+            throw 'The release build changed during capture.'
+        }
+    }
+    finally {
+        # Only remove this run's verified copy and its now-empty directory.
+        $dir = Get-Item -LiteralPath $launch
+        if ($dir.Parent.FullName -cne $target -or $dir.Name -cnotmatch '^qa-taskbar-[0-9a-f]{32}$' -or
+            ($dir.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+            ($dir.Parent.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw 'Refusing cleanup of a changed launch directory.'
+        }
+        if ($copied) {
+            $file = Get-Item -LiteralPath $binary
+            if ($file.PSIsContainer -or $file.DirectoryName -cne $dir.FullName -or
+                $file.Name -cne 'ferric-app.exe' -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+                (Get-FileHash -LiteralPath $binary -Algorithm SHA256).Hash -ne $digest) {
+                throw 'Refusing cleanup of a changed taskbar executable.'
+            }
+            Remove-Item -LiteralPath $binary
+        }
+        [IO.Directory]::Delete($dir.FullName, $false)
+    }
+    Write-Output "Verified taskbar executable SHA-256 $digest."
+}
+
+$images = [ordered]@{}
+if ($Shell) {
+    if ($Taskbar) { Invoke-FerricTaskbar }
+    else { Invoke-FerricSmoke light }
+    Invoke-FerricSmoke dark
+    if ($HomeLayout) { Invoke-FerricSmoke system }
+}
+else {
+    Invoke-FerricSmoke
+}
+if ($Capture) {
+    $folder = Join-Path $target ('smoke-' + [guid]::NewGuid().ToString('N'))
+    $null = New-Item -ItemType Directory -Path $folder
+    foreach ($name in $images.Keys) {
+        $path = Join-Path $folder "windows-$name.png"
+        $stream = [IO.File]::Open($path, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+        try { $stream.Write($images[$name], 0, $images[$name].Length) }
+        finally { $stream.Dispose() }
+        Write-Output "Evidence at $path"
+    }
+}
+Write-Output 'PASS. Ferric Files opened, responded and closed normally with exit code 0.'
