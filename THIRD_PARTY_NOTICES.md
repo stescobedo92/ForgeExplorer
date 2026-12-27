@@ -14,6 +14,8 @@ Ferric Files uses the packages in the [resolved inventory](docs/dependencies.csv
 | tracing 0.1.45 | [Source](https://docs.rs/crate/tracing/0.1.45/source/) · [MIT](docs/licenses/tracing-MIT.txt) |
 | bounded-vec-deque 0.1.1 | Copyright © 2019 Moongoodboy. [BSD-3-Clause](docs/licenses/bounded-vec-deque-BSD.txt) |
 
+The local [WarpUI copy and renderer changes](vendor/README.md) retain the [upstream MIT notice](vendor/warpui/LICENSE-MIT). The pinned Core package is fetched by Cargo.
+
 ## Roboto Regular
 
 The pinned UI library includes a 181,716-byte font in its SVG fallback. SHA-256 is `747e6a2e82926f4cc92aef1cd1a4de05e43bbd61ca1c8eade85386c1d6e71bf1`. The [upstream directory](https://github.com/warpdotdev/warp/tree/1ee63fe1878495b0a28875e95e1531d5cbb349a5/app/assets/bundled/fonts/roboto) supplies [SIL OFL 1.1](docs/licenses/Roboto-OFL.txt), copyright 2011 The Roboto Project Authors. The font's internal records identify copyright 2011 Google Inc. and [Apache-2.0](docs/licenses/Apache-2.0.txt). Retain both notices pending provenance verification. No font binary is vendored in this checkout.
