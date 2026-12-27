@@ -1,0 +1,121 @@
+{
+  "sha256": "10cdd2bef7f1d4805ac6900c3278b2409314111f33de0663487e733cbb28021e",
+  "scenario": "trace",
+  "gl_single_cpu": false,
+  "passed": false,
+  "samples": [
+    {
+      "round": 1,
+      "mode": "default",
+      "loaded": [
+        "libvulkan_lvp",
+        "libgallium",
+        "libEGL"
+      ],
+      "workers_at_exit": [
+        [
+          "loader",
+          "libc",
+          "loader",
+          "libc",
+          "libc!dlopen",
+          "executable_or_unknown",
+          "libc"
+        ]
+      ],
+      "new_threads_before_exit": 1,
+      "exit": 0
+    },
+    {
+      "round": 1,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "workers_at_exit": [
+        [
+          "Expat",
+          "Expat!XML_ParseBuffer",
+          "Gallium",
+          "Gallium!driCreateNewScreen3",
+          "EGL",
+          "executable_or_unknown",
+          "libc"
+        ]
+      ],
+      "new_threads_before_exit": 1,
+      "exit": 0
+    },
+    {
+      "round": 1,
+      "mode": "vulkan",
+      "loaded": [
+        "libvulkan_lvp"
+      ],
+      "workers_at_exit": [
+        [
+          "loader",
+          "libc",
+          "loader",
+          "libc",
+          "libc!dlopen",
+          "Vulkan",
+          "Vulkan!vkCreateInstance",
+          "executable_or_unknown",
+          "libc"
+        ]
+      ],
+      "new_threads_before_exit": 1,
+      "exit": 0
+    },
+    {
+      "round": 1,
+      "mode": "gl_d3d12",
+      "loaded": [
+        "libgallium",
+        "libEGL",
+        "libd3d12",
+        "libdxcore"
+      ],
+      "workers_at_exit": [
+        [
+          "loader",
+          "libc",
+          "loader",
+          "libc",
+          "libc!dlopen",
+          "Gallium",
+          "Gallium!driCreateNewScreen3",
+          "EGL",
+          "executable_or_unknown",
+          "libc"
+        ]
+      ],
+      "new_threads_before_exit": 1,
+      "signal": "SIGABRT",
+      "fault_thread": [
+        "libc!pthread_kill",
+        "libc!raise",
+        "libc!abort",
+        "DXCore",
+        "DXCore!DXCoreCreateAdapterFactory",
+        "Gallium",
+        "Gallium!driCreateNewScreen3",
+        "EGL",
+        "executable_or_unknown",
+        "libc"
+      ],
+      "fault_after_close_spawn": true,
+      "main_thread": [
+        "LLVM!_fini",
+        "loader",
+        "libc",
+        "libc!exit",
+        "executable_or_unknown",
+        "libc",
+        "executable_or_unknown"
+      ]
+    }
+  ]
+}

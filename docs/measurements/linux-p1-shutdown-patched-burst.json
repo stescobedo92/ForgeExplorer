@@ -1,0 +1,464 @@
+{
+  "sha256": "c46c07b1cacaac5c62693a8435dce46ce75f8982666b545db8a59ef5fffdfebd",
+  "scenario": "burst",
+  "gl_single_cpu": false,
+  "passed": true,
+  "samples": [
+    {
+      "round": 1,
+      "mode": "default",
+      "loaded": [
+        "libvulkan_lvp",
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 1,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 1,
+      "mode": "vulkan",
+      "loaded": [
+        "libvulkan_lvp"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 1,
+      "mode": "gl_d3d12",
+      "loaded": [
+        "libgallium",
+        "libEGL",
+        "libd3d12",
+        "libdxcore"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 2,
+      "mode": "default",
+      "loaded": [
+        "libvulkan_lvp",
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 2,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 2,
+      "mode": "vulkan",
+      "loaded": [
+        "libvulkan_lvp"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 2,
+      "mode": "gl_d3d12",
+      "loaded": [
+        "libgallium",
+        "libEGL",
+        "libd3d12",
+        "libdxcore"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 3,
+      "mode": "default",
+      "loaded": [
+        "libvulkan_lvp",
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 3,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 3,
+      "mode": "vulkan",
+      "loaded": [
+        "libvulkan_lvp"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 3,
+      "mode": "gl_d3d12",
+      "loaded": [
+        "libgallium",
+        "libEGL",
+        "libd3d12",
+        "libdxcore"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 4,
+      "mode": "default",
+      "loaded": [
+        "libvulkan_lvp",
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 4,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 4,
+      "mode": "vulkan",
+      "loaded": [
+        "libvulkan_lvp"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 4,
+      "mode": "gl_d3d12",
+      "loaded": [
+        "libgallium",
+        "libEGL",
+        "libd3d12",
+        "libdxcore"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 5,
+      "mode": "default",
+      "loaded": [
+        "libvulkan_lvp",
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 5,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 5,
+      "mode": "vulkan",
+      "loaded": [
+        "libvulkan_lvp"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 5,
+      "mode": "gl_d3d12",
+      "loaded": [
+        "libgallium",
+        "libEGL",
+        "libd3d12",
+        "libdxcore"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 6,
+      "mode": "default",
+      "loaded": [
+        "libvulkan_lvp",
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 6,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 6,
+      "mode": "vulkan",
+      "loaded": [
+        "libvulkan_lvp"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 6,
+      "mode": "gl_d3d12",
+      "loaded": [
+        "libgallium",
+        "libEGL",
+        "libd3d12",
+        "libdxcore"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 7,
+      "mode": "default",
+      "loaded": [
+        "libvulkan_lvp",
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 7,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 7,
+      "mode": "vulkan",
+      "loaded": [
+        "libvulkan_lvp"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 7,
+      "mode": "gl_d3d12",
+      "loaded": [
+        "libgallium",
+        "libEGL",
+        "libd3d12",
+        "libdxcore"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 8,
+      "mode": "default",
+      "loaded": [
+        "libvulkan_lvp",
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 8,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 8,
+      "mode": "vulkan",
+      "loaded": [
+        "libvulkan_lvp"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 8,
+      "mode": "gl_d3d12",
+      "loaded": [
+        "libgallium",
+        "libEGL",
+        "libd3d12",
+        "libdxcore"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 9,
+      "mode": "default",
+      "loaded": [
+        "libvulkan_lvp",
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 9,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 9,
+      "mode": "vulkan",
+      "loaded": [
+        "libvulkan_lvp"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 9,
+      "mode": "gl_d3d12",
+      "loaded": [
+        "libgallium",
+        "libEGL",
+        "libd3d12",
+        "libdxcore"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 10,
+      "mode": "default",
+      "loaded": [
+        "libvulkan_lvp",
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 10,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 10,
+      "mode": "vulkan",
+      "loaded": [
+        "libvulkan_lvp"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 10,
+      "mode": "gl_d3d12",
+      "loaded": [
+        "libgallium",
+        "libEGL",
+        "libd3d12",
+        "libdxcore"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 11,
+      "mode": "default",
+      "loaded": [
+        "libvulkan_lvp",
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 11,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 11,
+      "mode": "vulkan",
+      "loaded": [
+        "libvulkan_lvp"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 11,
+      "mode": "gl_d3d12",
+      "loaded": [
+        "libgallium",
+        "libEGL",
+        "libd3d12",
+        "libdxcore"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 12,
+      "mode": "default",
+      "loaded": [
+        "libvulkan_lvp",
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 12,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 12,
+      "mode": "vulkan",
+      "loaded": [
+        "libvulkan_lvp"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 12,
+      "mode": "gl_d3d12",
+      "loaded": [
+        "libgallium",
+        "libEGL",
+        "libd3d12",
+        "libdxcore"
+      ],
+      "exit": 0
+    }
+  ]
+}

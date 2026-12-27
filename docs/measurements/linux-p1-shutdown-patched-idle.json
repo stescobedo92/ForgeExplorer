@@ -1,0 +1,46 @@
+{
+  "sha256": "c46c07b1cacaac5c62693a8435dce46ce75f8982666b545db8a59ef5fffdfebd",
+  "scenario": "idle",
+  "gl_single_cpu": false,
+  "passed": true,
+  "samples": [
+    {
+      "round": 1,
+      "mode": "default",
+      "loaded": [
+        "libvulkan_lvp",
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 1,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 1,
+      "mode": "vulkan",
+      "loaded": [
+        "libvulkan_lvp"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 1,
+      "mode": "gl_d3d12",
+      "loaded": [
+        "libgallium",
+        "libEGL",
+        "libd3d12",
+        "libdxcore"
+      ],
+      "exit": 0
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "sha256": "10cdd2bef7f1d4805ac6900c3278b2409314111f33de0663487e733cbb28021e",
+  "scenario": "trace",
+  "gl_single_cpu": true,
+  "passed": false,
+  "samples": [
+    {
+      "round": 1,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "workers_at_exit": [
+        [
+          "libc",
+          "XCB",
+          "XCB!xcb_request_check",
+          "EGL",
+          "executable_or_unknown",
+          "libc"
+        ]
+      ],
+      "new_threads_before_exit": 1,
+      "exit": 0
+    }
+  ]
+}

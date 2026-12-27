@@ -1,0 +1,19 @@
+{
+  "sha256": "91ad932fc54ed26d94161547681492f3f1d8d294e194f9727a30d5a0b8f7fca1",
+  "scenario": "trace",
+  "gl_single_cpu": true,
+  "passed": true,
+  "samples": [
+    {
+      "round": 1,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "workers_at_exit": [],
+      "new_threads_before_exit": 0,
+      "exit": 0
+    }
+  ]
+}

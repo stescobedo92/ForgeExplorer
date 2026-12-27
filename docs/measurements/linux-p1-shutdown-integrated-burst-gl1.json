@@ -1,0 +1,35 @@
+{
+  "sha256": "91ad932fc54ed26d94161547681492f3f1d8d294e194f9727a30d5a0b8f7fca1",
+  "scenario": "burst",
+  "gl_single_cpu": true,
+  "passed": true,
+  "samples": [
+    {
+      "round": 1,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 2,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    },
+    {
+      "round": 3,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "exit": 0
+    }
+  ]
+}

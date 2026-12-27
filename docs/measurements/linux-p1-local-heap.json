@@ -1,0 +1,102 @@
+{
+  "samples": [
+    {
+      "allocation_events": 138268,
+      "backend": "default",
+      "cumulative_requested_bytes": 173000249,
+      "heaptrack_print_peak_bytes": 79240684,
+      "idle": {
+        "at_ms": 29001,
+        "groups": {
+          "application": 2133589,
+          "font_system": 169832,
+          "gallium": 29714194,
+          "graphics": 153172,
+          "lavapipe": 45648313,
+          "llvm": 161312,
+          "other": 375591,
+          "runtime": 73728,
+          "vulkan_loader": 86689,
+          "x11": 722962
+        },
+        "live_bytes": 79239382
+      },
+      "peak_groups": {
+        "application": 2134691,
+        "font_system": 169832,
+        "gallium": 29714194,
+        "graphics": 153172,
+        "lavapipe": 45648545,
+        "llvm": 161312,
+        "other": 375591,
+        "runtime": 73728,
+        "vulkan_loader": 86689,
+        "x11": 722930
+      },
+      "peak_live_bytes": 79240684
+    },
+    {
+      "allocation_events": 129564,
+      "backend": "gl",
+      "cumulative_requested_bytes": 124917245,
+      "heaptrack_print_peak_bytes": 58672980,
+      "idle": {
+        "at_ms": 29001,
+        "groups": {
+          "application": 2134862,
+          "font_system": 169832,
+          "gallium": 49207440,
+          "graphics": 154916,
+          "llvm": 322572,
+          "other": 357981,
+          "runtime": 73728,
+          "x11": 722690
+        },
+        "live_bytes": 53144021
+      },
+      "peak_groups": {
+        "application": 2204938,
+        "font_system": 169832,
+        "gallium": 52836626,
+        "graphics": 154964,
+        "llvm": 2152089,
+        "other": 357981,
+        "runtime": 73728,
+        "x11": 722822
+      },
+      "peak_live_bytes": 58672980
+    },
+    {
+      "allocation_events": 100859,
+      "backend": "vulkan",
+      "cumulative_requested_bytes": 117530014,
+      "heaptrack_print_peak_bytes": 49275406,
+      "idle": {
+        "at_ms": 29004,
+        "groups": {
+          "application": 2129760,
+          "font_system": 169840,
+          "lavapipe": 45644985,
+          "llvm": 132588,
+          "other": 313776,
+          "runtime": 73728,
+          "vulkan_loader": 86689,
+          "x11": 722738
+        },
+        "live_bytes": 49274104
+      },
+      "peak_groups": {
+        "application": 2130862,
+        "font_system": 169840,
+        "lavapipe": 45645217,
+        "llvm": 132588,
+        "other": 313776,
+        "runtime": 73728,
+        "vulkan_loader": 86689,
+        "x11": 722706
+      },
+      "peak_live_bytes": 49275406
+    }
+  ],
+  "sha256": "91ad932fc54ed26d94161547681492f3f1d8d294e194f9727a30d5a0b8f7fca1"
+}

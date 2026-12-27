@@ -1,0 +1,54 @@
+{
+  "sha256": "c46c07b1cacaac5c62693a8435dce46ce75f8982666b545db8a59ef5fffdfebd",
+  "scenario": "trace",
+  "gl_single_cpu": false,
+  "passed": true,
+  "samples": [
+    {
+      "round": 1,
+      "mode": "default",
+      "loaded": [
+        "libvulkan_lvp",
+        "libgallium",
+        "libEGL"
+      ],
+      "workers_at_exit": [],
+      "new_threads_before_exit": 0,
+      "exit": 0
+    },
+    {
+      "round": 1,
+      "mode": "gl",
+      "loaded": [
+        "libgallium",
+        "libEGL"
+      ],
+      "workers_at_exit": [],
+      "new_threads_before_exit": 0,
+      "exit": 0
+    },
+    {
+      "round": 1,
+      "mode": "vulkan",
+      "loaded": [
+        "libvulkan_lvp"
+      ],
+      "workers_at_exit": [],
+      "new_threads_before_exit": 0,
+      "exit": 0
+    },
+    {
+      "round": 1,
+      "mode": "gl_d3d12",
+      "loaded": [
+        "libgallium",
+        "libEGL",
+        "libd3d12",
+        "libdxcore"
+      ],
+      "workers_at_exit": [],
+      "new_threads_before_exit": 0,
+      "exit": 0
+    }
+  ]
+}

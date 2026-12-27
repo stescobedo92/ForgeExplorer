@@ -21,7 +21,8 @@ from smoke_linux import (
     close_window, focus_window, require_xvfb, send_key, verify_window, wait_for_window,
 )
 
-SHA256 = "10cdd2bef7f1d4805ac6900c3278b2409314111f33de0663487e733cbb28021e"
+BASELINE_SHA256 = "10cdd2bef7f1d4805ac6900c3278b2409314111f33de0663487e733cbb28021e"
+SHA256 = "91ad932fc54ed26d94161547681492f3f1d8d294e194f9727a30d5a0b8f7fca1"
 MODES = ("default", "gl", "vulkan")
 ICD = Path("/usr/share/vulkan/icd.d/lvp_icd.json")
 
@@ -33,8 +34,8 @@ class ChildExit(RuntimeError):
         self.code = code
 
 
-def check_release():
-    if digest(BINARY) != SHA256:
+def check_release(baseline):
+    if digest(BINARY) != (BASELINE_SHA256 if baseline else SHA256):
         raise RuntimeError("Expected the accepted Phase 1 Linux build")
 
 
@@ -53,9 +54,9 @@ def environment(mode):
 
 
 @contextmanager
-def isolated_display():
+def isolated_display(*, baseline=False):
     require_xvfb()
-    check_release()
+    check_release(baseline)
     if resource.getrlimit(resource.RLIMIT_CORE)[0] != 0:
         raise RuntimeError("Require a zero core limit for the probe")
     if Path("/proc/sys/kernel/core_pattern").read_text().strip() != "core":
@@ -68,7 +69,7 @@ def isolated_display():
         yield server
     finally:
         server.close()
-    check_release()
+    check_release(baseline)
 
 
 @contextmanager

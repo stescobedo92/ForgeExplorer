@@ -86,6 +86,7 @@ function Invoke-FerricAllocationRun {
             $stage = "wait-$second"
             $remaining = [Math]::Max(0L, $second * 1000 - $clock.ElapsedMilliseconds)
             if ($child.WaitForExit([int]$remaining)) { throw 'Early child exit.' }
+            $stage = "verify-$second"
             Assert-FerricProfileWindow $child $window
             $stage = "query-$second"
             $began = $clock.ElapsedMilliseconds

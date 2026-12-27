@@ -1,0 +1,39 @@
+{
+  "sha256": "91ad932fc54ed26d94161547681492f3f1d8d294e194f9727a30d5a0b8f7fca1",
+  "fixture": "100k",
+  "first_observed_rows_ms": 21.799,
+  "residency": [
+    {
+      "target_second": 1,
+      "query_start_ms": 1000.792,
+      "query_end_ms": 1003.57,
+      "rss_bytes": 197361664,
+      "private_resident_bytes": 142327808,
+      "proportional_resident_bytes": 168246272
+    },
+    {
+      "target_second": 5,
+      "query_start_ms": 5000.619,
+      "query_end_ms": 5003.001,
+      "rss_bytes": 197361664,
+      "private_resident_bytes": 142327808,
+      "proportional_resident_bytes": 168203264
+    },
+    {
+      "target_second": 15,
+      "query_start_ms": 15000.688,
+      "query_end_ms": 15003.044,
+      "rss_bytes": 197361664,
+      "private_resident_bytes": 142258176,
+      "proportional_resident_bytes": 168114176
+    },
+    {
+      "target_second": 30,
+      "query_start_ms": 30001.503,
+      "query_end_ms": 30005.698,
+      "rss_bytes": 197361664,
+      "private_resident_bytes": 142327808,
+      "proportional_resident_bytes": 168265728
+    }
+  ]
+}

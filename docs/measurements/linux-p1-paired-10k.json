@@ -1,0 +1,73 @@
+{
+  "sha256": "91ad932fc54ed26d94161547681492f3f1d8d294e194f9727a30d5a0b8f7fca1",
+  "fixture": "10k",
+  "first_observed_rows_ms": 15.062,
+  "residency": [
+    {
+      "target_second": 1,
+      "query_start_ms": 1000.555,
+      "query_end_ms": 1003.695,
+      "rss_bytes": 192581632,
+      "private_resident_bytes": 137560064,
+      "proportional_resident_bytes": 163481600
+    },
+    {
+      "target_second": 5,
+      "query_start_ms": 5001.959,
+      "query_end_ms": 5005.42,
+      "rss_bytes": 192581632,
+      "private_resident_bytes": 137560064,
+      "proportional_resident_bytes": 163481600
+    },
+    {
+      "target_second": 15,
+      "query_start_ms": 15000.526,
+      "query_end_ms": 15002.849,
+      "rss_bytes": 192581632,
+      "private_resident_bytes": 121819136,
+      "proportional_resident_bytes": 142754816
+    },
+    {
+      "target_second": 30,
+      "query_start_ms": 30000.766,
+      "query_end_ms": 30003.234,
+      "rss_bytes": 192581632,
+      "private_resident_bytes": 137560064,
+      "proportional_resident_bytes": 163469312
+    }
+  ],
+  "home": [
+    {
+      "target_second": 1,
+      "query_start_ms": 1001.395,
+      "query_end_ms": 1004.943,
+      "rss_bytes": 188383232,
+      "private_resident_bytes": 133361664,
+      "proportional_resident_bytes": 159272960
+    },
+    {
+      "target_second": 5,
+      "query_start_ms": 5000.878,
+      "query_end_ms": 5003.159,
+      "rss_bytes": 188383232,
+      "private_resident_bytes": 133361664,
+      "proportional_resident_bytes": 159283200
+    },
+    {
+      "target_second": 15,
+      "query_start_ms": 15000.651,
+      "query_end_ms": 15002.855,
+      "rss_bytes": 188383232,
+      "private_resident_bytes": 133361664,
+      "proportional_resident_bytes": 159283200
+    },
+    {
+      "target_second": 30,
+      "query_start_ms": 30000.519,
+      "query_end_ms": 30002.742,
+      "rss_bytes": 188383232,
+      "private_resident_bytes": 133361664,
+      "proportional_resident_bytes": 159283200
+    }
+  ]
+}

@@ -11,7 +11,7 @@ import linux_backends as probe
 import security_cli
 
 DIGESTS = {
-    "3": probe.SHA256,
+    "3": probe.BASELINE_SHA256,
     "s": "7cbf5fc96c1438ccb6a1d47befbf89462eb2b6da4989bd59b5165855e8f7034a",
     "z": "13f261c8a25bec478b6917f9d67848c863b1d2c585c56abdfe7f2e5cc517bb96",
 }
@@ -90,7 +90,7 @@ def run(server):
 
 if __name__ == "__main__":
     try:
-        with probe.isolated_display() as display:
+        with probe.isolated_display(baseline=True) as display:
             report = run(display)
     except (OSError, subprocess.SubprocessError) as exc:
         sys.exit(f"Local build or child check failed ({type(exc).__name__})")
