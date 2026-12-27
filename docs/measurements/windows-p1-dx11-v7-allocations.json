@@ -1,0 +1,281 @@
+{
+  "sha256": "1758adc65bbab1e3171d0eaef62409939141ac810565214e623b9bdc8586c08e",
+  "runs": [
+    {
+      "backend_request": "default",
+      "samples": [
+        {
+          "target_second": 3,
+          "query_start_ms": 3027,
+          "query_end_ms": 3049,
+          "snapshot": {
+            "before": {
+              "working_set_bytes": 77266944,
+              "peak_working_set_bytes": 77266944,
+              "private_resident_bytes": 44908544,
+              "private_commit_bytes": 72536064,
+              "shared_commit_bytes": 14381056
+            },
+            "after": {
+              "working_set_bytes": 77266944,
+              "peak_working_set_bytes": 77266944,
+              "private_resident_bytes": 44908544,
+              "private_commit_bytes": 72536064,
+              "shared_commit_bytes": 14381056
+            },
+            "page_size": 4096,
+            "regions_visited": 837,
+            "all": {
+              "allocations": 187,
+              "committed_bytes": 287703040,
+              "charge_bytes": 71520256,
+              "resident_bytes": 77234176,
+              "private_resident_bytes": 44875776,
+              "executable_resident_bytes": 23691264,
+              "writable_nonexec_resident_bytes": 44322816
+            },
+            "by_source": {
+              "private": {
+                "allocations": 77,
+                "committed_bytes": 64135168,
+                "charge_bytes": 64135168,
+                "resident_bytes": 42717184,
+                "private_resident_bytes": 42708992,
+                "executable_resident_bytes": 0,
+                "writable_nonexec_resident_bytes": 42708992
+              },
+              "mapped_pagefile": {
+                "allocations": 26,
+                "committed_bytes": 6348800,
+                "charge_bytes": 294912,
+                "resident_bytes": 1208320,
+                "private_resident_bytes": 0,
+                "executable_resident_bytes": 0,
+                "writable_nonexec_resident_bytes": 24576
+              },
+              "mapped_file": {
+                "allocations": 26,
+                "committed_bytes": 32759808,
+                "charge_bytes": 0,
+                "resident_bytes": 942080,
+                "private_resident_bytes": 0,
+                "executable_resident_bytes": 0,
+                "writable_nonexec_resident_bytes": 0
+              },
+              "image": {
+                "allocations": 58,
+                "committed_bytes": 184459264,
+                "charge_bytes": 7090176,
+                "resident_bytes": 32366592,
+                "private_resident_bytes": 2166784,
+                "executable_resident_bytes": 23691264,
+                "writable_nonexec_resident_bytes": 1589248
+              }
+            },
+            "private_by_commit": {
+              "le_64_KiB": {
+                "allocations": 60,
+                "committed_bytes": 1703936,
+                "charge_bytes": 1703936,
+                "resident_bytes": 630784,
+                "private_resident_bytes": 622592,
+                "executable_resident_bytes": 0,
+                "writable_nonexec_resident_bytes": 622592
+              },
+              "gt_256_KiB_to_1_MiB": {
+                "allocations": 4,
+                "committed_bytes": 3436544,
+                "charge_bytes": 3436544,
+                "resident_bytes": 3395584,
+                "private_resident_bytes": 3395584,
+                "executable_resident_bytes": 0,
+                "writable_nonexec_resident_bytes": 3395584
+              },
+              "gt_64_to_256_KiB": {
+                "allocations": 2,
+                "committed_bytes": 245760,
+                "charge_bytes": 245760,
+                "resident_bytes": 102400,
+                "private_resident_bytes": 102400,
+                "executable_resident_bytes": 0,
+                "writable_nonexec_resident_bytes": 102400
+              },
+              "gt_1_to_4_MiB": {
+                "allocations": 8,
+                "committed_bytes": 21970944,
+                "charge_bytes": 21970944,
+                "resident_bytes": 12361728,
+                "private_resident_bytes": 12361728,
+                "executable_resident_bytes": 0,
+                "writable_nonexec_resident_bytes": 12361728
+              },
+              "gt_4_to_16_MiB": {
+                "allocations": 2,
+                "committed_bytes": 17833984,
+                "charge_bytes": 17833984,
+                "resident_bytes": 9445376,
+                "private_resident_bytes": 9445376,
+                "executable_resident_bytes": 0,
+                "writable_nonexec_resident_bytes": 9445376
+              },
+              "gt_16_MiB": {
+                "allocations": 1,
+                "committed_bytes": 18944000,
+                "charge_bytes": 18944000,
+                "resident_bytes": 16781312,
+                "private_resident_bytes": 16781312,
+                "executable_resident_bytes": 0,
+                "writable_nonexec_resident_bytes": 16781312
+              }
+            },
+            "private_with_guard": {
+              "allocations": 36,
+              "committed_bytes": 1200128,
+              "charge_bytes": 1200128,
+              "resident_bytes": 413696,
+              "private_resident_bytes": 413696,
+              "executable_resident_bytes": 0,
+              "writable_nonexec_resident_bytes": 413696
+            }
+          }
+        },
+        {
+          "target_second": 30,
+          "query_start_ms": 30019,
+          "query_end_ms": 30034,
+          "snapshot": {
+            "before": {
+              "working_set_bytes": 76308480,
+              "peak_working_set_bytes": 77357056,
+              "private_resident_bytes": 43896832,
+              "private_commit_bytes": 71528448,
+              "shared_commit_bytes": 14381056
+            },
+            "after": {
+              "working_set_bytes": 76308480,
+              "peak_working_set_bytes": 77357056,
+              "private_resident_bytes": 43896832,
+              "private_commit_bytes": 71528448,
+              "shared_commit_bytes": 14381056
+            },
+            "page_size": 4096,
+            "regions_visited": 839,
+            "all": {
+              "allocations": 187,
+              "committed_bytes": 286695424,
+              "charge_bytes": 70512640,
+              "resident_bytes": 76275712,
+              "private_resident_bytes": 43864064,
+              "executable_resident_bytes": 23740416,
+              "writable_nonexec_resident_bytes": 43311104
+            },
+            "by_source": {
+              "private": {
+                "allocations": 77,
+                "committed_bytes": 63127552,
+                "charge_bytes": 63127552,
+                "resident_bytes": 41705472,
+                "private_resident_bytes": 41697280,
+                "executable_resident_bytes": 0,
+                "writable_nonexec_resident_bytes": 41697280
+              },
+              "mapped_pagefile": {
+                "allocations": 26,
+                "committed_bytes": 6348800,
+                "charge_bytes": 294912,
+                "resident_bytes": 1212416,
+                "private_resident_bytes": 0,
+                "executable_resident_bytes": 0,
+                "writable_nonexec_resident_bytes": 24576
+              },
+              "mapped_file": {
+                "allocations": 26,
+                "committed_bytes": 32759808,
+                "charge_bytes": 0,
+                "resident_bytes": 942080,
+                "private_resident_bytes": 0,
+                "executable_resident_bytes": 0,
+                "writable_nonexec_resident_bytes": 0
+              },
+              "image": {
+                "allocations": 58,
+                "committed_bytes": 184459264,
+                "charge_bytes": 7090176,
+                "resident_bytes": 32415744,
+                "private_resident_bytes": 2166784,
+                "executable_resident_bytes": 23740416,
+                "writable_nonexec_resident_bytes": 1589248
+              }
+            },
+            "private_by_commit": {
+              "le_64_KiB": {
+                "allocations": 61,
+                "committed_bytes": 1724416,
+                "charge_bytes": 1724416,
+                "resident_bytes": 638976,
+                "private_resident_bytes": 630784,
+                "executable_resident_bytes": 0,
+                "writable_nonexec_resident_bytes": 630784
+              },
+              "gt_256_KiB_to_1_MiB": {
+                "allocations": 3,
+                "committed_bytes": 2396160,
+                "charge_bytes": 2396160,
+                "resident_bytes": 2363392,
+                "private_resident_bytes": 2363392,
+                "executable_resident_bytes": 0,
+                "writable_nonexec_resident_bytes": 2363392
+              },
+              "gt_64_to_256_KiB": {
+                "allocations": 2,
+                "committed_bytes": 245760,
+                "charge_bytes": 245760,
+                "resident_bytes": 102400,
+                "private_resident_bytes": 102400,
+                "executable_resident_bytes": 0,
+                "writable_nonexec_resident_bytes": 102400
+              },
+              "gt_1_to_4_MiB": {
+                "allocations": 8,
+                "committed_bytes": 21970944,
+                "charge_bytes": 21970944,
+                "resident_bytes": 12361728,
+                "private_resident_bytes": 12361728,
+                "executable_resident_bytes": 0,
+                "writable_nonexec_resident_bytes": 12361728
+              },
+              "gt_4_to_16_MiB": {
+                "allocations": 2,
+                "committed_bytes": 17833984,
+                "charge_bytes": 17833984,
+                "resident_bytes": 9445376,
+                "private_resident_bytes": 9445376,
+                "executable_resident_bytes": 0,
+                "writable_nonexec_resident_bytes": 9445376
+              },
+              "gt_16_MiB": {
+                "allocations": 1,
+                "committed_bytes": 18956288,
+                "charge_bytes": 18956288,
+                "resident_bytes": 16793600,
+                "private_resident_bytes": 16793600,
+                "executable_resident_bytes": 0,
+                "writable_nonexec_resident_bytes": 16793600
+              }
+            },
+            "private_with_guard": {
+              "allocations": 37,
+              "committed_bytes": 1220608,
+              "charge_bytes": 1220608,
+              "resident_bytes": 421888,
+              "private_resident_bytes": 421888,
+              "executable_resident_bytes": 0,
+              "writable_nonexec_resident_bytes": 421888
+            }
+          }
+        }
+      ],
+      "exit_code": 0
+    }
+  ]
+}

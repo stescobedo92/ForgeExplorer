@@ -100,3 +100,29 @@ The [Windows driver](../../tests/smoke_windows.ps1) confirms This PC before savi
 | [linux-nested.png](01-browse/linux-nested.png) | Click Projects to view its contents and breadcrumb | `883538d8a500522991a8c3d50f1315a9059ea2ce718a0ed7296683f3320d2389` |
 | [linux-10k.png](01-browse/linux-10k.png) | The first 13 rows of the 10,000-file Documents fixture | `49590efdc6736fc20852aeb436d286137e4a34f1721a6385cb4d3924add9e8f7` |
 | [linux-100k.png](01-browse/linux-100k.png) | The first 13 rows of the 100,000-file Documents fixture | `f56cf6ef7b5502fcbc3c9fdfe86e6df39056e0479b9540b35a6d24f40ca57902` |
+
+## Phase 1 hardware and memory
+
+Captured 2026-12-26 at 1120 × 720 pixels and 96 DPI. The runtime changes are in `5ef5dfdf5962935a7a1418c2068a84e4604beb68` and `7baf12158fc54d3b0939cb6b1c4ef091ee37f05c`. Windows 11 Pro x64 used the default hardware renderer on Intel UHD 770. Ubuntu 26.04 x64 on WSL2 used private Xvfb and Mesa software rendering. The [measurement report](../WINDOWS_HARDWARE.md) separates the observed client frames from physical presentation. Every PNG is an unedited image of the running release client.
+
+| Release | Stripped bytes | SHA-256 |
+| --- | ---: | --- |
+| Windows MSVC | 13,415,936 | `1758adc65bbab1e3171d0eaef62409939141ac810565214e623b9bdc8586c08e` |
+| Linux GNU | 17,325,776 | `66576f0b2afbcb96c26f846b7ab8627e3a1376eb8a8032632848f52ae9085b98` |
+
+The [independent security review](../SECURITY.md#phase-1-windows-hardware-review) covers both builds. The scripts in `ee9f22f65288cfa0a154224f7661712e091223dc` identify the test conditions. The [Windows smoke test](../../tests/smoke_windows.ps1) checked titles, icon resources, colors, panel state and tab navigation. The drive picker was captured before navigating into the drive. Only the synthetic Linux [Documents fixture](../../tests/browse_linux.py) is shown as a file listing. Windows directory navigation and selection are covered by the [10,000-file test](../../tests/diagnostics/windows_medium.ps1), which exports aggregate measurements.
+
+| Capture | Visible behavior | SHA-256 |
+| --- | --- | --- |
+| [windows-light.png](01-gpu/windows-light.png) | Light Home with all six folder shortcuts | `443911cb59776567bc99c7b71a70fab47abfe251be748ebc3807d6f87bdfce22` |
+| [windows-dark.png](01-gpu/windows-dark.png) | Dark Home with the same layout | `369c7eedf45748aead75d18657a03597373f22f2661910ca8e7fd4387f3fdf36` |
+| [windows-tabs.png](01-gpu/windows-tabs.png) | Two independent Home tabs before navigating | `748026e425fe1db238f14410066311df2585876a077987981c820ae3fa1a6081` |
+| [windows-drives.png](01-gpu/windows-drives.png) | This PC in the second tab, local drive visible | `dc0cabe16e633e616bee8c174d569fc1ad16948050c43106c10aba286d911db0` |
+| [windows-collapsed.png](01-gpu/windows-collapsed.png) | Quick access folded with Recent visible | `a5f469eb12200fabf0abd30de5da97b31b145b06cb2050c42e30adf403d320c1` |
+| [windows-no-recent.png](01-gpu/windows-no-recent.png) | Recent folded with Quick access visible | `a0a09a13f6b4bd24c4b54352553629386421c6effeb778532ecde0b53ba27abb` |
+| [windows-taskbar.png](01-gpu/windows-taskbar.png) | Verified button center, 32 × 32 pixels at 100% | `54a6cb0c7c4b48417149e571942a35bc02d30f641f94a504721ad9e6ef2ffa3c` |
+| [linux-light.png](01-gpu/linux-light.png) | Light Home on X11 | `0ca0680fbc83df62745c9a175a0e7507aa75e73946a2e28b5099d96e3a996eac` |
+| [linux-dark.png](01-gpu/linux-dark.png) | Dark Home on X11 | `6a9b1f732f9eaf69a4f9f8a8279dbf873da2c0182fb9ddd64e68a70603caae5e` |
+| [linux-10k.png](01-gpu/linux-10k.png) | Documents with 13 rows visible, 10,000 synthetic files loaded | `1f302b3c0f198d7783d9234738cc4b15869f1abc85efaaf29a7c4fb20dcf9cd1` |
+
+The separate `-Shell -HomeLayout -Capture -Taskbar` run verified the executable digest before and after a launch from a clean path. The [taskbar helper](../../tests/WindowsTaskbar.cs) retained only the checked application icon. The [nine Home views](../measurements/windows-p1-dx11-v7-taskbar-rgb.json) also matched the first default run. Existing Explorer cache behavior remains untested.

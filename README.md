@@ -2,7 +2,7 @@
 
 Ferric Files is a native Rust and WarpUI file explorer. **Phase 1 runs locally on Windows and Linux.** Open **This PC** to browse local disks, or click a folder in **Quick access** to see its contents. Use Back, Forward, Up and Refresh within each tab. Browsing is read-only. Clicking a file selects it and leaves its contents untouched.
 
-![Ferric Files Home with six shortcut folders in the Windows light theme](docs/screenshots/01-shell/windows-light.png)
+![Ferric Files Home with six shortcut folders in the Windows light theme](docs/screenshots/01-gpu/windows-light.png)
 
 [Local drives](docs/screenshots/01-browse/windows-drives.png) · [Folder contents](docs/screenshots/01-browse/linux-files.png) · [100,000 files](docs/screenshots/01-browse/linux-100k.png) · [Dark theme](docs/screenshots/01-shell/windows-dark.png) · [Linux at 300%](docs/screenshots/01-shell/linux-compact-300.png) · [Application icon](docs/ICONS.md)
 
@@ -27,7 +27,7 @@ python3 -I scripts/build-release.py && ./target/release/ferric-app
 
 The build script remaps private source paths and checks the executable for leaked paths. The commands assume Cargo's default target directory. On Windows and most Linux desktops, use **Alt + F4** to close the window. Try **Ctrl + T** to open a tab and **Ctrl + Shift + L** to cycle through appearance settings. System appearance is the default. See the [keyboard guide](docs/USER_GUIDE.md#keyboard-controls).
 
-The project is local. There is no published installer or release. macOS and hosted CI checks await approval of the GitHub remote. Startup and memory budgets remain open.
+The project is local. There is no published installer or release. macOS and hosted CI checks await approval of the GitHub remote. The [Windows release](docs/WINDOWS_HARDWARE.md) used 79.49 MB and 78.71 MB at idle with 10,000 files on the reference PC. [Cold startup and Linux memory](docs/PERFORMANCE.md#phase-1-windows-hardware-follow-up) remain open.
 
 ## Build and license boundaries
 

@@ -1,0 +1,267 @@
+{
+  "sha256": "0f6a3a46b92e0de4c97402692d69e232e4d078a7d71a1f51a834884505768b69",
+  "reference_sha256": "91ad932fc54ed26d94161547681492f3f1d8d294e194f9727a30d5a0b8f7fca1",
+  "screen_size": "3840x2400@300%",
+  "status": "Diagnostic only. No tracked source changes.",
+  "initial": "Both stock shell checks passed. First candidate Tabs captured before row icons appeared.",
+  "retry": "Stock candidate and second stock reference rerun passed. First stock reference rerun failed at Ctrl+W.",
+  "failures": {
+    "refrepeat300": "tests/smoke_linux.py:185 first Ctrl+W did not restore Home in 5s",
+    "stable300": "tests/smoke_linux.py:185 first Ctrl+W did not restore Home in 5s"
+  },
+  "stable300": "Extra two consecutive PNG equality requirement, unchanged key dispatch timing.",
+  "spaced300": "250ms pause before each key plus two consecutive equal PNGs at least 200ms apart.",
+  "ref_prefix": "reference binary",
+  "icon_counts": {
+    "full300": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "repeat300": [
+      [
+        0,
+        804,
+        0
+      ],
+      [
+        0,
+        716,
+        0
+      ],
+      [
+        0,
+        716,
+        0
+      ],
+      [
+        653,
+        0,
+        0
+      ]
+    ],
+    "spaced300": [
+      [
+        0,
+        804,
+        0
+      ],
+      [
+        0,
+        716,
+        0
+      ],
+      [
+        0,
+        716,
+        0
+      ],
+      [
+        653,
+        0,
+        0
+      ]
+    ],
+    "reffull300": [
+      [
+        0,
+        804,
+        0
+      ],
+      [
+        0,
+        716,
+        0
+      ],
+      [
+        0,
+        716,
+        0
+      ],
+      [
+        653,
+        0,
+        0
+      ]
+    ],
+    "refretry300": [
+      [
+        0,
+        804,
+        0
+      ],
+      [
+        0,
+        716,
+        0
+      ],
+      [
+        0,
+        716,
+        0
+      ],
+      [
+        653,
+        0,
+        0
+      ]
+    ],
+    "refspaced300": [
+      [
+        0,
+        804,
+        0
+      ],
+      [
+        0,
+        716,
+        0
+      ],
+      [
+        0,
+        716,
+        0
+      ],
+      [
+        653,
+        0,
+        0
+      ]
+    ]
+  },
+  "icon_rgb": [
+    "006c60",
+    "536475",
+    "1c2935"
+  ],
+  "stock_repeat": {
+    "tabs": {
+      "width": 3360,
+      "height": 2160,
+      "reference_png": "5ea8b0c102730f7bf1c59e9b8650634522e1708c2d7b792f952e8579ba15bd46",
+      "current_png": "86b5033f3ebc533cd8018327051e2d9d1e7ee7100d5e3086776e7889641c1ce9",
+      "changed_pixels": 7261,
+      "changed_channels": 21709,
+      "absolute_sum": 2135874,
+      "maximum": 172,
+      "over_two_pixels": 6876,
+      "bounds": [
+        49,
+        49,
+        2105,
+        2138
+      ]
+    }
+  },
+  "spaced_totals": {
+    "changed_pixels": 620,
+    "changed_channels": 1365,
+    "absolute_sum": 1410,
+    "over_two_pixels": 0,
+    "maximum": 2
+  },
+  "spaced_records": {
+    "x64": {
+      "width": 3360,
+      "height": 2160,
+      "reference_png": "06763740e4f7b0e461e9bdf0f5badc081b849f863b092c12d1ca1446ff02b1e6",
+      "current_png": "8b5f45835686e20606693380f413709c2a3177a6bbc1ab33a66a75f577e7557d",
+      "changed_pixels": 171,
+      "changed_channels": 352,
+      "absolute_sum": 357,
+      "maximum": 2,
+      "over_two_pixels": 0,
+      "bounds": [
+        104,
+        674,
+        1872,
+        2121
+      ]
+    },
+    "tabs": {
+      "width": 3360,
+      "height": 2160,
+      "reference_png": "5ea8b0c102730f7bf1c59e9b8650634522e1708c2d7b792f952e8579ba15bd46",
+      "current_png": "9dd96f895cf9a594c35963e6521c02cb590b0cc254cd45e0070505af601a802a",
+      "changed_pixels": 118,
+      "changed_channels": 283,
+      "absolute_sum": 285,
+      "maximum": 2,
+      "over_two_pixels": 0,
+      "bounds": [
+        181,
+        49,
+        932,
+        2116
+      ]
+    },
+    "dark": {
+      "width": 3360,
+      "height": 2160,
+      "reference_png": "58722ad0947a980184865d69625479e94bf4b46f4d2a2b1ffec85792b4067746",
+      "current_png": "767a42ec16bbeb18ffcdb53f100737a35d607637f3eff3dfd12595eeaeb07224",
+      "changed_pixels": 165,
+      "changed_channels": 368,
+      "absolute_sum": 402,
+      "maximum": 2,
+      "over_two_pixels": 0,
+      "bounds": [
+        104,
+        674,
+        1872,
+        2121
+      ]
+    },
+    "hidden-nav": {
+      "width": 3360,
+      "height": 2160,
+      "reference_png": "61b1d07c49786a24cab0ccc0fa24ee2acee583abace00ecabb377d801f212898",
+      "current_png": "244b6f0abc66e6b4752f307cb6b53319490a30f4b07cf3ba80f60f85bcf7a3d6",
+      "changed_pixels": 60,
+      "changed_channels": 129,
+      "absolute_sum": 130,
+      "maximum": 2,
+      "over_two_pixels": 0,
+      "bounds": [
+        104,
+        1201,
+        485,
+        2121
+      ]
+    },
+    "details": {
+      "width": 3360,
+      "height": 2160,
+      "reference_png": "ebff85aeab6ca127e0042b4808c9c7c17563c66cf16d518cb129e1651794af00",
+      "current_png": "dd3b0505070af864a5042e327400890290da176e931178fc5928fba915c193d3",
+      "changed_pixels": 106,
+      "changed_channels": 233,
+      "absolute_sum": 236,
+      "maximum": 2,
+      "over_two_pixels": 0,
+      "bounds": [
+        104,
+        674,
+        236,
+        2121
+      ]
+    }
+  }
+}

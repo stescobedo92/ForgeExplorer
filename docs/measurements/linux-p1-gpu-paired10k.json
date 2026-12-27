@@ -1,0 +1,73 @@
+{
+  "sha256": "66576f0b2afbcb96c26f846b7ab8627e3a1376eb8a8032632848f52ae9085b98",
+  "fixture": "10k",
+  "first_observed_rows_ms": 141.925,
+  "residency": [
+    {
+      "target_second": 1,
+      "query_start_ms": 1001.022,
+      "query_end_ms": 1009.251,
+      "rss_bytes": 157986816,
+      "private_resident_bytes": 103124992,
+      "proportional_resident_bytes": 129062912
+    },
+    {
+      "target_second": 5,
+      "query_start_ms": 5002.201,
+      "query_end_ms": 5009.82,
+      "rss_bytes": 157970432,
+      "private_resident_bytes": 103116800,
+      "proportional_resident_bytes": 129051648
+    },
+    {
+      "target_second": 15,
+      "query_start_ms": 15001.1,
+      "query_end_ms": 15019.136,
+      "rss_bytes": 156303360,
+      "private_resident_bytes": 103116800,
+      "proportional_resident_bytes": 128690176
+    },
+    {
+      "target_second": 30,
+      "query_start_ms": 30003.279,
+      "query_end_ms": 30016.544,
+      "rss_bytes": 152530944,
+      "private_resident_bytes": 101081088,
+      "proportional_resident_bytes": 126389248
+    }
+  ],
+  "home": [
+    {
+      "target_second": 1,
+      "query_start_ms": 1000.543,
+      "query_end_ms": 1002.821,
+      "rss_bytes": 154025984,
+      "private_resident_bytes": 99164160,
+      "proportional_resident_bytes": 125102080
+    },
+    {
+      "target_second": 5,
+      "query_start_ms": 5000.69,
+      "query_end_ms": 5003.413,
+      "rss_bytes": 154025984,
+      "private_resident_bytes": 99164160,
+      "proportional_resident_bytes": 125102080
+    },
+    {
+      "target_second": 15,
+      "query_start_ms": 15000.991,
+      "query_end_ms": 15003.242,
+      "rss_bytes": 154025984,
+      "private_resident_bytes": 99164160,
+      "proportional_resident_bytes": 125071360
+    },
+    {
+      "target_second": 30,
+      "query_start_ms": 30003.158,
+      "query_end_ms": 30017.372,
+      "rss_bytes": 154017792,
+      "private_resident_bytes": 99155968,
+      "proportional_resident_bytes": 125093888
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Ferric Files status
 
-**2026-12-26 · Phase 1 remains open.** Windows x64 and Linux x64 under WSL2 passed [local navigation](screenshots/EVIDENCE_MANIFEST.md#phase-1-read-only-navigation) and [security review](SECURITY.md#phase-1-shutdown-and-read-only-navigation). Windows launch time and total memory remain above budget. Phase 2, macOS verification and hosted CI are on hold. No GitHub remote is configured.
+**2026-12-26 · Phase 1 remains open.** The Windows release passed the [80 MB idle test](WINDOWS_HARDWARE.md#release-results) twice with 10,000 files. The 300 ms cold presentation budget remains unverified. Linux under WSL2 exceeds the memory limit. The [security review](SECURITY.md#phase-1-windows-hardware-review) passed locally. Phase 2, macOS verification and hosted CI are on hold. No GitHub remote is configured.
 
 The initial working directory was empty. `git status` reported no repository. A new repository was initialized on `main` in the owner's existing ForgeExplorer directory. The application is named Ferric Files. No remote has been created or configured. No package, release tag or external publication exists.
 
@@ -11,7 +11,7 @@ The native shell supports Home, six local folder shortcuts, a [drive overview](s
 | Phase | Section 5 scope or gate | State |
 | --- | --- | --- |
 | 0 | Rust 1.101.0, edition 2024, WarpUI research, eight application crates, compatibility libraries, fixture generator, native startup | Local checks passed. Native macOS evidence outstanding. |
-| 1 | 5.1, 5.2, 5.10 and limited 5.11 local read-only browsing | [Local gate record](#phase-1-local-gate). Performance fixes and platform verification pending. |
+| 1 | 5.1, 5.2, 5.10 and limited 5.11 local read-only browsing | [Local gate record](#phase-1-local-gate). Cold timing, Linux memory and platform verification pending. |
 | 2 | 5.3 and 5.4 directory model, watching, virtualized views and selection | On hold at the owner’s request |
 | 3 | 5.1, 5.2 and 5.11 tabs, navigation and session state | Planned |
 | 4 | 5.3, 5.4 and 5.8 view modes, columns, previews and details | Planned |
@@ -28,6 +28,13 @@ The native shell supports Home, six local folder shortcuts, a [drive overview](s
 ## Phase 1 local gate
 
 ### Current local follow-up
+
+- [Renderer and startup](WINDOWS_HARDWARE.md) · The eligible local Intel UHD 770 uses the WarpUI D3D11 transport. The original wgpu path handles overrides, unavailable devices and failures. Eight injected and control cases passed. GL and the default release matched across nine stable Home states. The [manifest](screenshots/EVIDENCE_MANIFEST.md#phase-1-hardware-and-memory) records ten reviewed screenshots including the taskbar icon, a drive overview and the synthetic Linux listing.
+- [Local performance](PERFORMANCE.md#phase-1-windows-hardware-follow-up) · Windows V7 warm focused-client p50/p95 was 231.313/248.850 ms over 20 launches. The two 10k workloads stayed below 80,000,000 bytes at 15 and 30 s. Both peaks exceeded the idle target. Linux software rendering used 152,530,944 and 152,289,280 bytes at 30 s. The 20 controlled cold presentations, native Linux GPU evidence and high-DPI timing follow-up remain open. Both binaries met the 20 MB size limit and missed the 12 MB stretch target.
+- [Test guide](../tests/README.md#windows-hardware-recovery-and-session-timing) · Windows passed 53 workspace tests and one separate junction case. Linux passed 55 workspace tests. Both passed frozen Clippy with warnings denied, 14 rejected CLI cases each and four standalone rendering tests each. Cargo reported 12 upstream warnings during release builds and four while linting the patched Core dependency. Seven Linux cursor-theme tests passed after replacing an unavailable upstream test fixture. Linux passed 20 more shutdown checks. [Independent security review](SECURITY.md#phase-1-windows-hardware-review) passed locally. Two historical Low findings remain. Earlier binaries containing the unverified font remain on hold.
+- Runtime changes are in `ee90d89`, `5ef5dfd` and `7baf121`. The [local test tools](../tests/diagnostics) are in `ee9f22f`. Local workflow lint passed. No remote, hosted run or distribution was authorized.
+
+### Earlier read-only browsing record
 
 - The owner requested real files and drives in Phase 1. Click **This PC** to choose a disk, or a shortcut to list local entries. This limited reader does not start the full Phase 2 engine.
 - [Renderer changes](../vendor/README.md) preserve hardware preference, backend order, explicit masks and fallback. [Two Linux shutdown reproductions](LINUX_SHUTDOWN.md) led to 90 clean closes on repaired builds. The original intermittent SIGSEGV has no faulting stack.

@@ -1,5 +1,28 @@
 # Performance and size
 
+## Phase 1 Windows hardware follow-up
+
+**2026-12-26 · Windows memory passed locally. Cold startup remains open.** The [experiment log](WINDOWS_HARDWARE.md) records build hashes, diagnostic controls, fixture and observer limitations. The [reference PC](#phase-0-scope) retained its system configuration. The release used its default hardware path and a 1120 × 720 client at 96 DPI. The baseline and candidate were measured in separate blocks. No change to the [budgets and protocols](#budget-checks-for-subsequent-gates) was made.
+
+| Release | Warm F6 response from process launch p50 / p95 ms | One tab, 10,000 files, 30 s RSS in bytes | Stripped bytes |
+| --- | ---: | ---: | ---: |
+| [Windows before](measurements/windows-p1-quiet-interactive.json) | 399.347 / 444.728 | [168,869,888](measurements/windows-p1-before-10k.json) | 13,513,216 |
+| [Windows V7](measurements/windows-p1-dx11-v7-interactive.json) | 231.313 / 248.850 | [79,491,072](measurements/windows-p1-dx11-v7-medium.json) and [78,712,832](measurements/windows-p1-dx11-v7-repeat.json) | 13,415,936 |
+| [Linux under WSL2, Xvfb](measurements/linux-p1-gpu-warm.json) | 292.365 / 344.094 | [152,530,944](measurements/linux-p1-gpu-paired10k.json) | 17,325,776 |
+| [Linux repeat](measurements/linux-p1-gpu-repeatwarm.json) | 96.943 / 107.059 | [152,289,280](measurements/linux-p1-gpu-repeat10k.json) | 17,325,776 |
+
+Windows used a fresh directory of fixed regular text files each time. Total working set at 15 s and 30 s was below the 80,000,000-byte idle limit on both V7 runs. Peaks of 80,855,040 and 80,719,872 bytes occurred before settling. First rows were observed after 39.718 and 38.669 ms. Each warm timing block contains 20 fresh processes after calibration. Interactive cold presentation within 300 ms needs separate evidence. The 20 MB binary limit passed on both systems. Both missed the 12 MB stretch target.
+
+### Local Linux regression
+
+Ubuntu 26.04 x64 on WSL2 used Xvfb and Mesa software rendering. Memory exceeds the budget in this configuration. The first 10k trial spent 30 seconds at Home and the repeat spent one second there. Observed first rows took 141.925 and 17.698 ms respectively. The difference in preconditions and changing host load preclude treating the second observation as a fix. Sorting and presentation timing are unverified.
+
+The candidate passed [read-only browsing](measurements/linux-p1-gpu-browse.json) and [navigation to index 512](measurements/linux-p1-gpu-native513.json) through native names containing invalid UTF-8. In [eight reference views](measurements/linux-p1-gpu-baseline-rgb.json), 524 pixels changed by at most two RGB levels per channel. [Earlier 300% checks](measurements/linux-p1-gpu-early-300.json) found intermittent Ctrl+W timeouts on both a reference and an intermediate candidate. Extra key spacing in a diagnostic run cannot certify unmodified 300% behavior. The final comparison covers 96 DPI.
+
+Shutdown checks produced 20 clean exits across [12 burst cases](measurements/linux-p1-gpu-shutdown-burst.json), [three single-CPU GL cases](measurements/linux-p1-gpu-shutdown-burst-single.json), [four traces](measurements/linux-p1-gpu-shutdown-trace.json) and [one single-CPU GL trace](measurements/linux-p1-gpu-shutdown-trace-single.json). All traces showed zero new workers between the close marker and exit. The [earlier crash analysis](LINUX_SHUTDOWN.md) explains the remaining attribution gap.
+
+The sections below preserve earlier baselines and experiments in chronological order.
+
 ## Phase 0 scope
 
 Phase 0 opened a single WarpUI welcome window. That release had no folder model, file operations or benchmark targets. Binary size was the only product budget measurable with that surface. A responsive native window alone does not establish that the first frame has been painted or that input has been handled.

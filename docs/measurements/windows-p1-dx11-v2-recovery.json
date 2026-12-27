@@ -1,0 +1,85 @@
+{
+  "probe": {
+    "debug_sha256": "a743d3dae18f556d95957e31c06b4265e0f78674e6b4efa89ec3baddb8aed7da",
+    "lock": "a0e7ebf950dff996ed90c27165ddbe7656596dab8ba11b060e92e89d15cb354e",
+    "modified": {
+      "crates/ferric-platform/src/windows/d3d11.rs": "cdd65c0ad397479442d5f4a6532a23cd9377b20d602fe51ff3cc5167914e6023",
+      "vendor/warpui/src/rendering/wgpu/resources.rs": "f349e0b2a6ab30787c57c6a87b844cf4bd1efd3cffa9237118a7b54d243e03de"
+    }
+  },
+  "trials": [
+    {
+      "case": "control",
+      "dx11_present_count": 15,
+      "outcome": [],
+      "geometry": "1120x720@96",
+      "reversible_f6_cycles": 2,
+      "exit_code": 0
+    },
+    {
+      "case": "device",
+      "dx11_present_count": 0,
+      "outcome": [
+        "rejected device",
+        "selected Gl IntegratedGpu"
+      ],
+      "geometry": "1120x720@96",
+      "reversible_f6_cycles": 2,
+      "exit_code": 0
+    },
+    {
+      "case": "target",
+      "dx11_present_count": 0,
+      "outcome": [
+        "rejected target",
+        "selected Gl IntegratedGpu"
+      ],
+      "geometry": "1120x720@96",
+      "reversible_f6_cycles": 2,
+      "exit_code": 0
+    },
+    {
+      "case": "first",
+      "dx11_present_count": 0,
+      "outcome": [
+        "rejected first",
+        "selected Gl IntegratedGpu"
+      ],
+      "geometry": "1120x720@96",
+      "reversible_f6_cycles": 2,
+      "exit_code": 0
+    },
+    {
+      "case": "after",
+      "dx11_present_count": 1,
+      "outcome": [
+        "rejected after",
+        "selected Gl IntegratedGpu"
+      ],
+      "geometry": "1120x720@96",
+      "reversible_f6_cycles": 2,
+      "exit_code": 0
+    },
+    {
+      "case": "resize",
+      "dx11_present_count": 6,
+      "outcome": [
+        "rejected resize",
+        "selected Gl IntegratedGpu"
+      ],
+      "geometry": "1120x720@96",
+      "reversible_f6_cycles": 2,
+      "exit_code": 0
+    },
+    {
+      "case": "mask",
+      "dx11_present_count": 0,
+      "outcome": [
+        "selected Gl IntegratedGpu"
+      ],
+      "geometry": "1120x720@96",
+      "reversible_f6_cycles": 2,
+      "exit_code": 0
+    }
+  ]
+}

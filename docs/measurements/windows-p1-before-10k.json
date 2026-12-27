@@ -1,0 +1,192 @@
+{
+  "sha256": "4e6e7952450dd925c2ff7d23a02fac68539aa6634dcbe8162c7758c2e905bafa",
+  "executable_bytes": 13513216,
+  "backend_request": "default",
+  "width": 1120,
+  "height": 720,
+  "dpi": 96,
+  "tabs": 1,
+  "fixture_files": 10000,
+  "home": [
+    {
+      "target_second": 1,
+      "query_start_ms": 1015,
+      "query_end_ms": 1042,
+      "before": {
+        "working_set_bytes": 178954240,
+        "peak_working_set_bytes": 178954240,
+        "private_resident_bytes": 79896576,
+        "private_commit_bytes": 110125056,
+        "shared_commit_bytes": 46604288
+      },
+      "after": {
+        "working_set_bytes": 178954240,
+        "peak_working_set_bytes": 178954240,
+        "private_resident_bytes": 79896576,
+        "private_commit_bytes": 110125056,
+        "shared_commit_bytes": 46604288
+      }
+    },
+    {
+      "target_second": 5,
+      "query_start_ms": 5006,
+      "query_end_ms": 5025,
+      "before": {
+        "working_set_bytes": 178954240,
+        "peak_working_set_bytes": 178954240,
+        "private_resident_bytes": 79896576,
+        "private_commit_bytes": 107900928,
+        "shared_commit_bytes": 46604288
+      },
+      "after": {
+        "working_set_bytes": 178954240,
+        "peak_working_set_bytes": 178954240,
+        "private_resident_bytes": 79896576,
+        "private_commit_bytes": 107900928,
+        "shared_commit_bytes": 46604288
+      }
+    },
+    {
+      "target_second": 15,
+      "query_start_ms": 15004,
+      "query_end_ms": 15023,
+      "before": {
+        "working_set_bytes": 171364352,
+        "peak_working_set_bytes": 178954240,
+        "private_resident_bytes": 72306688,
+        "private_commit_bytes": 99917824,
+        "shared_commit_bytes": 46604288
+      },
+      "after": {
+        "working_set_bytes": 171364352,
+        "peak_working_set_bytes": 178954240,
+        "private_resident_bytes": 72306688,
+        "private_commit_bytes": 99917824,
+        "shared_commit_bytes": 46604288
+      }
+    },
+    {
+      "target_second": 30,
+      "query_start_ms": 30005,
+      "query_end_ms": 30023,
+      "before": {
+        "working_set_bytes": 171319296,
+        "peak_working_set_bytes": 178954240,
+        "private_resident_bytes": 72286208,
+        "private_commit_bytes": 99885056,
+        "shared_commit_bytes": 46538752
+      },
+      "after": {
+        "working_set_bytes": 171319296,
+        "peak_working_set_bytes": 178954240,
+        "private_resident_bytes": 72286208,
+        "private_commit_bytes": 99885056,
+        "shared_commit_bytes": 46538752
+      }
+    }
+  ],
+  "first_observed_page_ms": 66.414,
+  "listing": [
+    {
+      "target_second": 1,
+      "query_start_ms": 1003,
+      "query_end_ms": 1024,
+      "before": {
+        "working_set_bytes": 172597248,
+        "peak_working_set_bytes": 178954240,
+        "private_resident_bytes": 73506816,
+        "private_commit_bytes": 101277696,
+        "shared_commit_bytes": 46538752
+      },
+      "after": {
+        "working_set_bytes": 172597248,
+        "peak_working_set_bytes": 178954240,
+        "private_resident_bytes": 73506816,
+        "private_commit_bytes": 101277696,
+        "shared_commit_bytes": 46538752
+      }
+    },
+    {
+      "target_second": 5,
+      "query_start_ms": 5011,
+      "query_end_ms": 5030,
+      "before": {
+        "working_set_bytes": 172482560,
+        "peak_working_set_bytes": 178954240,
+        "private_resident_bytes": 73392128,
+        "private_commit_bytes": 101163008,
+        "shared_commit_bytes": 46538752
+      },
+      "after": {
+        "working_set_bytes": 172482560,
+        "peak_working_set_bytes": 178954240,
+        "private_resident_bytes": 73392128,
+        "private_commit_bytes": 101163008,
+        "shared_commit_bytes": 46538752
+      }
+    },
+    {
+      "target_second": 15,
+      "query_start_ms": 15013,
+      "query_end_ms": 15038,
+      "before": {
+        "working_set_bytes": 168910848,
+        "peak_working_set_bytes": 178954240,
+        "private_resident_bytes": 69820416,
+        "private_commit_bytes": 97591296,
+        "shared_commit_bytes": 46538752
+      },
+      "after": {
+        "working_set_bytes": 168910848,
+        "peak_working_set_bytes": 178954240,
+        "private_resident_bytes": 69820416,
+        "private_commit_bytes": 97591296,
+        "shared_commit_bytes": 46538752
+      }
+    },
+    {
+      "target_second": 30,
+      "query_start_ms": 30016,
+      "query_end_ms": 30033,
+      "before": {
+        "working_set_bytes": 168869888,
+        "peak_working_set_bytes": 178954240,
+        "private_resident_bytes": 69779456,
+        "private_commit_bytes": 97521664,
+        "shared_commit_bytes": 46538752
+      },
+      "after": {
+        "working_set_bytes": 168869888,
+        "peak_working_set_bytes": 178954240,
+        "private_resident_bytes": 69779456,
+        "private_commit_bytes": 97521664,
+        "shared_commit_bytes": 46538752
+      }
+    }
+  ],
+  "focus_toggle_ms": [
+    30.459,
+    31.093,
+    17.585,
+    34.324,
+    29.631,
+    17.254,
+    33.908,
+    33.649,
+    29.416,
+    17.931,
+    31.288,
+    35.891,
+    32.829,
+    34.222,
+    30.336,
+    33.981,
+    31.906,
+    18.414,
+    28.436,
+    20.087
+  ],
+  "rss_limit_bytes": 80000000,
+  "rss_at_30s_within_limit": false,
+  "exit_code": 0
+}

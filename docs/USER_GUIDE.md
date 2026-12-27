@@ -13,7 +13,7 @@ Windows shows letters mapped to local disk volumes. Linux shows the local filesy
 
 ![A local folder in the private Linux test profile](screenshots/01-browse/linux-files.png)
 
-![Home in the dark theme on Windows](screenshots/01-shell/windows-dark.png)
+![Home in the dark theme on Windows](screenshots/01-gpu/windows-dark.png)
 
 ## Try two tabs
 
@@ -21,7 +21,7 @@ Windows shows letters mapped to local disk volumes. Linux shows the local filesy
 2. Switch to **Home** in the first tab. The second tab keeps its location and its own Back and Forward history.
 3. Close the Desktop tab and press **Ctrl + Shift + T** to restore it. Closing the last tab closes the window.
 
-![This PC in the second tab on Windows](screenshots/01-browse/windows-drives.png)
+![This PC in the second tab on Windows](screenshots/01-gpu/windows-drives.png)
 
 ## Controls and appearance
 

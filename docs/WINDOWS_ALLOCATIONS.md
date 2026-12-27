@@ -1,5 +1,7 @@
 # Windows Phase 1 allocation profile
 
+This historical comparison predates the native Windows renderer and real directory listing. See the [current hardware and workload results](WINDOWS_HARDWARE.md).
+
 **The unrestricted Home shell used 163.05 MB at 30 seconds.** Executable images and pagefile mappings alone accounted for 93.57 MB. Even eliminating every resident private allocation in that snapshot would leave the process above the 80 MB target.
 
 The `dx12` request brought the working set to 76.61 MB, but raised private commit by 215.81 MB. Keep the current selection policy until the presentation, fallback and commit costs are understood. This is an idle shell comparison. The [acceptance workload](PERFORMANCE.md#budget-checks-for-subsequent-gates) still needs a populated directory.

@@ -1,0 +1,142 @@
+{
+  "sha256": "66576f0b2afbcb96c26f846b7ab8627e3a1376eb8a8032632848f52ae9085b98",
+  "reference_sha256": "91ad932fc54ed26d94161547681492f3f1d8d294e194f9727a30d5a0b8f7fca1",
+  "frames": {
+    "light": {
+      "width": 1120,
+      "height": 720,
+      "reference_png": "6b2444eceb8c775253c4609326be934ad40483319da8ae61d436671feb9aedc5",
+      "current_png": "0ca0680fbc83df62745c9a175a0e7507aa75e73946a2e28b5099d96e3a996eac",
+      "changed_pixels": 75,
+      "changed_channels": 204,
+      "absolute_sum": 207,
+      "maximum": 2,
+      "over_two_pixels": 0,
+      "bounds": [
+        62,
+        122,
+        1074,
+        705
+      ]
+    },
+    "dark": {
+      "width": 1120,
+      "height": 720,
+      "reference_png": "59feaaf8ad523f0dd862799e66024ace79ec0a958f744d76b8377d8042ee3c8a",
+      "current_png": "6a9b1f732f9eaf69a4f9f8a8279dbf873da2c0182fb9ddd64e68a70603caae5e",
+      "changed_pixels": 68,
+      "changed_channels": 176,
+      "absolute_sum": 206,
+      "maximum": 2,
+      "over_two_pixels": 0,
+      "bounds": [
+        62,
+        122,
+        1074,
+        705
+      ]
+    },
+    "details": {
+      "width": 1120,
+      "height": 720,
+      "reference_png": "c0a440ae6bf621ef257c515f24077dd9e7234ded82bd1d05a6b6e1fcc4f6c578",
+      "current_png": "7f2d9c5e17f2b0fc8913d766853374e7ab40df73639d0419a4a1b80b595dda49",
+      "changed_pixels": 73,
+      "changed_channels": 187,
+      "absolute_sum": 191,
+      "maximum": 2,
+      "over_two_pixels": 0,
+      "bounds": [
+        62,
+        122,
+        1074,
+        705
+      ]
+    },
+    "hidden-nav": {
+      "width": 1120,
+      "height": 720,
+      "reference_png": "1b99eee749c7c6086587c401a24e2c9f730caf5e696202b2824ff1d78629ac7d",
+      "current_png": "625b9cbba3096f142a4e747acc34f7a62cb74b86cadf6707c4aa9edf3be354fd",
+      "changed_pixels": 21,
+      "changed_channels": 58,
+      "absolute_sum": 59,
+      "maximum": 2,
+      "over_two_pixels": 0,
+      "bounds": [
+        69,
+        122,
+        1074,
+        705
+      ]
+    },
+    "tabs": {
+      "width": 1120,
+      "height": 720,
+      "reference_png": "3e92bc393f9cdeac6736cd73d9426f5528bafe1bba91351544ef414c68b4c483",
+      "current_png": "7d9e0835c88537d04ac3ca92979033a7af1a1dc3b115fbd1a090e818e0a4f6bf",
+      "changed_pixels": 98,
+      "changed_channels": 263,
+      "absolute_sum": 266,
+      "maximum": 2,
+      "over_two_pixels": 0,
+      "bounds": [
+        62,
+        122,
+        1074,
+        703
+      ]
+    },
+    "files": {
+      "width": 1120,
+      "height": 720,
+      "reference_png": "57f1a7abaecccf9b57bc83439adc2a1c01df88b964db8e4a19e21645acc82510",
+      "current_png": "f4d6b62028a99101f4ab37e4954b888973de368ceb2d170b35448c659cdd66fa",
+      "changed_pixels": 63,
+      "changed_channels": 172,
+      "absolute_sum": 175,
+      "maximum": 2,
+      "over_two_pixels": 0,
+      "bounds": [
+        62,
+        122,
+        1074,
+        582
+      ]
+    },
+    "nested": {
+      "width": 1120,
+      "height": 720,
+      "reference_png": "883538d8a500522991a8c3d50f1315a9059ea2ce718a0ed7296683f3320d2389",
+      "current_png": "256643c6ff74da2a90b513a3d06e80f875d583a005e8b0cd33542df21c2e6b3c",
+      "changed_pixels": 63,
+      "changed_channels": 172,
+      "absolute_sum": 175,
+      "maximum": 2,
+      "over_two_pixels": 0,
+      "bounds": [
+        62,
+        122,
+        1074,
+        582
+      ]
+    },
+    "10k": {
+      "width": 1120,
+      "height": 720,
+      "reference_png": "4aad1d1b8fd77b138d7978f7249773ce399bf3945b034399a9b96d4adfb17099",
+      "current_png": "1f302b3c0f198d7783d9234738cc4b15869f1abc85efaaf29a7c4fb20dcf9cd1",
+      "changed_pixels": 63,
+      "changed_channels": 171,
+      "absolute_sum": 174,
+      "maximum": 2,
+      "over_two_pixels": 0,
+      "bounds": [
+        62,
+        122,
+        1074,
+        705
+      ]
+    }
+  }
+}
