@@ -49,7 +49,8 @@ def launch(server, binary, fixture=None):
     env = os.environ.copy()
     if fixture is not None:
         env.update(fixture)
-    for name in ("WAYLAND_DISPLAY", "WGPU_BACKEND"):
+    for name in ("WAYLAND_DISPLAY", "WAYLAND_SOCKET", "WGPU_BACKEND",
+                 "WGPU_ADAPTER_NAME", "WGPU_POWER_PREF"):
         env.pop(name, None)
     start = time.perf_counter_ns()
     with subprocess.Popen([str(binary)], cwd=binary.parent, env=env) as app:

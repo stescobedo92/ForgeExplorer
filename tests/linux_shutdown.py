@@ -24,6 +24,8 @@ LIBRARIES = {
 }
 MODES = (*probe.MODES, "gl_d3d12")
 BUILDS = {
+    "phase2": ("target",
+               "281a1fb0efc93aee0fcd313d887eed73f13e762fda8a48672e0696a7c8d0280e"),
     "original": ("phase1-shutdown/original", probe.BASELINE_SHA256),
     "patched": ("phase1-shutdown/patched",
                 "c46c07b1cacaac5c62693a8435dce46ce75f8982666b545db8a59ef5fffdfebd"),

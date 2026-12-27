@@ -95,6 +95,9 @@ jobs:
       - name: Test the Linux WarpUI rendering paths
         if: runner.os == 'Linux'
         run: 'cargo test --frozen -p warpui --lib rendering::'
+      - name: Reject incomplete or inconsistent startup evidence
+        if: runner.os == 'Windows'
+        run: python -I -B tests/diagnostics/cold_tests.py
       - name: Verify rejection of Windows junctions as target and ancestor
         if: runner.os == 'Windows'
         shell: pwsh
@@ -156,6 +159,12 @@ jobs:
             timeout 90s xvfb-run -a -s '-screen 0 1920x1080x24 -nolisten tcp' \
               dbus-run-session -- /usr/bin/python3 -I tests/smoke_linux.py --shell --scale "$scale"
           done
+      - name: Exercise virtual lists, icons and selection on a private desktop
+        if: matrix.runner == 'ubuntu-24.04'
+        run: |
+          cargo build --frozen -p ferric-fs --example fixtures
+          timeout 175s xvfb-run -a -s '-screen 0 1280x1024x24 -nolisten tcp -dpi 96' \
+            dbus-run-session -- /usr/bin/python3 -EsB tests/phase2_linux.py
       - name: Upload x64 window evidence
         if: matrix.capture != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -169,6 +178,9 @@ jobs:
             target/smoke-*/${{ matrix.capture }}-details.png
             target/smoke-*/linux-system-light.png
             target/smoke-*/linux-system-dark.png
+            target/phase2-*/linux-icons.png
+            target/phase2-*/linux-ascending.png
+            target/phase2-*/linux-range.png
           if-no-files-found: error
           retention-days: 14
       - name: Smoke test benchmark harnesses
