@@ -1,0 +1,409 @@
+{
+  "builds": {
+    "control": {
+      "variant": "control",
+      "revision": "1ee63fe1878495b0a28875e95e1531d5cbb349a5",
+      "tree": "02e67ea5c79d213c9f261b28c767c1bbfc992692aac421bccaf9d415f0434fe5",
+      "manifest": "ea289aef78e19408d79379c64d204531333a938f40bf106348266043102a934c",
+      "graph": "fb3ae1df89d4bac3e7fcc30d3ceba771eeadfe0cf3dab37540bc32a163b41a9f",
+      "packages": 618,
+      "resource_before": "a51763ae63b80ffecae911249c5fe94cf83e3fa85d7dcc93a80ce4b72cea8f7c",
+      "resource_after": "a51763ae63b80ffecae911249c5fe94cf83e3fa85d7dcc93a80ce4b72cea8f7c",
+      "lock": "1411aa4a69034c69e96e85fa3e3963d7d0308403411da51c9c3f5523e96b9160",
+      "sha256": "a7c112bad7077e7717ae851eb104ee34c13b5c9e0841abfe04894bfa86ccdc6a",
+      "size": 13432320
+    },
+    "memory": {
+      "variant": "memory",
+      "revision": "1ee63fe1878495b0a28875e95e1531d5cbb349a5",
+      "tree": "02e67ea5c79d213c9f261b28c767c1bbfc992692aac421bccaf9d415f0434fe5",
+      "manifest": "ea289aef78e19408d79379c64d204531333a938f40bf106348266043102a934c",
+      "graph": "fb3ae1df89d4bac3e7fcc30d3ceba771eeadfe0cf3dab37540bc32a163b41a9f",
+      "packages": 618,
+      "resource_before": "a51763ae63b80ffecae911249c5fe94cf83e3fa85d7dcc93a80ce4b72cea8f7c",
+      "resource_after": "f9c51d4c71fc9db5ff85c97f750fc7f198c87b69c95612f891f1c85d7bcbed30",
+      "lock": "1411aa4a69034c69e96e85fa3e3963d7d0308403411da51c9c3f5523e96b9160",
+      "sha256": "190d43440cf1929239efa7aac731bf10294d660b1416171a0277fe910e94d46c",
+      "size": 13432320
+    }
+  },
+  "mode": "visual",
+  "results": {
+    "default": {
+      "control_vs_checked_in": {
+        "exact": true,
+        "total_pixels": 6451200,
+        "changed_pixels": 0,
+        "pixels_over_two": 0,
+        "frames": {
+          "light": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "dark": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "tabs": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "hidden-nav": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "details": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "list": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "collapsed": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "no-recent": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          }
+        }
+      },
+      "memory_vs_control": {
+        "exact": true,
+        "total_pixels": 7257600,
+        "changed_pixels": 0,
+        "pixels_over_two": 0,
+        "frames": {
+          "light": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "dark": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "system": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "tabs": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "hidden-nav": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "details": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "list": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "collapsed": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "no-recent": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          }
+        }
+      }
+    },
+    "dx12": {
+      "control_vs_checked_in": {
+        "exact": false,
+        "total_pixels": 6451200,
+        "changed_pixels": 51851,
+        "pixels_over_two": 0,
+        "frames": {
+          "light": {
+            "changed_pixels": 7460,
+            "red_max": 2,
+            "green_max": 2,
+            "blue_max": 2,
+            "absolute_channel_sum": 9778,
+            "changed_channels": 9770,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "dark": {
+            "changed_pixels": 6989,
+            "red_max": 2,
+            "green_max": 2,
+            "blue_max": 2,
+            "absolute_channel_sum": 9336,
+            "changed_channels": 9318,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "tabs": {
+            "changed_pixels": 5586,
+            "red_max": 2,
+            "green_max": 2,
+            "blue_max": 2,
+            "absolute_channel_sum": 7168,
+            "changed_channels": 7160,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "hidden-nav": {
+            "changed_pixels": 5434,
+            "red_max": 2,
+            "green_max": 2,
+            "blue_max": 1,
+            "absolute_channel_sum": 7132,
+            "changed_channels": 7122,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "details": {
+            "changed_pixels": 7934,
+            "red_max": 2,
+            "green_max": 2,
+            "blue_max": 2,
+            "absolute_channel_sum": 10183,
+            "changed_channels": 10169,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "list": {
+            "changed_pixels": 6589,
+            "red_max": 2,
+            "green_max": 2,
+            "blue_max": 2,
+            "absolute_channel_sum": 8535,
+            "changed_channels": 8525,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "collapsed": {
+            "changed_pixels": 5236,
+            "red_max": 2,
+            "green_max": 2,
+            "blue_max": 2,
+            "absolute_channel_sum": 6689,
+            "changed_channels": 6683,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "no-recent": {
+            "changed_pixels": 6623,
+            "red_max": 2,
+            "green_max": 2,
+            "blue_max": 1,
+            "absolute_channel_sum": 8620,
+            "changed_channels": 8616,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          }
+        }
+      },
+      "memory_vs_control": {
+        "exact": true,
+        "total_pixels": 7257600,
+        "changed_pixels": 0,
+        "pixels_over_two": 0,
+        "frames": {
+          "light": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "dark": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "system": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "tabs": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "hidden-nav": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "details": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "list": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "collapsed": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          },
+          "no-recent": {
+            "changed_pixels": 0,
+            "red_max": 0,
+            "green_max": 0,
+            "blue_max": 0,
+            "absolute_channel_sum": 0,
+            "changed_channels": 0,
+            "pixels_over_two": 0,
+            "bounds_over_two": null
+          }
+        }
+      }
+    }
+  }
+}
