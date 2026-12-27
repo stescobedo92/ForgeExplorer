@@ -90,6 +90,19 @@ fn glyph(entry: &Entry) -> &'static str {
     }
 }
 
+fn listing_status(message: Node, refresh: Option<Node>) -> Node {
+    // The body gives this column a finite viewport. An outer centering
+    // row would measure its child with unbounded width.
+    let mut panel = Flex::column()
+        .with_main_axis_size(MainAxisSize::Max)
+        .with_main_axis_alignment(MainAxisAlignment::Center)
+        .with_cross_axis_alignment(CrossAxisAlignment::Center)
+        .with_spacing(12.)
+        .with_child(message);
+    panel.extend(refresh);
+    panel.finish()
+}
+
 impl Frame<'_> {
     pub(super) fn entry_details(&self, entry: &Entry) -> Node {
         let p = self.p;
@@ -167,17 +180,9 @@ impl Frame<'_> {
             } else {
                 en::EMPTY_FOLDER
             };
-            let mut panel = column(12.);
-            panel.add_child(center(self.text(message, 14., p.secondary)));
-            if !state.loading && self.layout.height >= 240. {
-                panel.add_child(center(self.tool(
-                    Action::Refresh,
-                    "glyphs/refresh.svg",
-                    en::REFRESH,
-                    true,
-                )));
-            }
-            return center(panel.finish());
+            let refresh = (!state.loading && self.layout.height >= 240.)
+                .then(|| self.tool(Action::Refresh, "glyphs/refresh.svg", en::REFRESH, true));
+            return listing_status(self.text(message, 14., p.secondary), refresh);
         }
 
         let h = self.layout.height;
@@ -275,6 +280,62 @@ impl Frame<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use warpui_core::{
+        App, AppContext, Entity, TypedActionView, View, geometry::vector::vec2f,
+        platform::WindowStyle,
+    };
+
+    // Fixed-size stand-ins keep this independent of installed fonts and I/O timing.
+    struct StatusView {
+        refresh: bool,
+    }
+
+    impl Entity for StatusView {
+        type Event = ();
+    }
+
+    impl TypedActionView for StatusView {
+        type Action = ();
+    }
+
+    impl View for StatusView {
+        fn ui_name() -> &'static str {
+            "listing_status_test"
+        }
+
+        fn render(&self, _: &AppContext) -> Node {
+            let message = size(80., 20., blank());
+            let refresh = self.refresh.then(|| size(40., 16., blank()));
+            size(240., 120., listing_status(message, refresh))
+        }
+    }
+
+    #[test]
+    fn loading_and_empty_status_stay_centered() -> Result<(), &'static str> {
+        App::test((), |mut app| async move {
+            let (window, view) =
+                app.add_window(WindowStyle::Normal, |_| StatusView { refresh: false });
+            for (refresh, expected) in [
+                (false, vec![vec2f(80., 50.)]),
+                (true, vec![vec2f(80., 36.), vec2f(100., 68.)]),
+            ] {
+                view.update(&mut app, |view, ctx| {
+                    view.refresh = refresh;
+                    ctx.notify();
+                });
+                let presenter = app.presenter(window).ok_or("missing presenter")?;
+                let presenter = presenter.borrow();
+                let scene = presenter.scene().ok_or("missing scene")?;
+                let origins: Vec<_> = scene
+                    .layers()
+                    .flat_map(|layer| &layer.rects)
+                    .map(|rect| rect.bounds.origin())
+                    .collect();
+                assert_eq!(origins, expected);
+            }
+            Ok(())
+        })
+    }
 
     #[test]
     fn control_and_bidi_marks_cannot_reorder_the_extension() {
